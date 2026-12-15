@@ -540,7 +540,7 @@ public class MainActivity extends Activity {
         addPerm(inf, "استثناء البطارية", "لمنع النظام من إيقافه في الخلفية", batteryOk(), new View.OnClickListener() {
             public void onClick(View v) { askBattery(); }
         });
-        if (prefs.appLock()) {
+        if (!BuildConfig.STORE_EDITION && prefs.appLock()) {
             addPerm(inf, "خدمة قفل التطبيقات", "لمعرفة التطبيق المفتوح", accessibilityOk(), new View.OnClickListener() {
                 public void onClick(View v) { openAccessibilitySettings(); }
             });

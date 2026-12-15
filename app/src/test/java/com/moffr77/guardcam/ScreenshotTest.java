@@ -268,4 +268,10 @@ public class ScreenshotTest {
     private static boolean realDevice() {
         return !"robolectric".equals(android.os.Build.FINGERPRINT);
     }
+
+    @Test
+    public void renderConsentScreen() throws Exception {
+        Activity a = Robolectric.buildActivity(ConsentActivity.class).setup().get();
+        shootAt(a, "consent", 1080, 1920);
+    }
 }

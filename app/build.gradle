@@ -14,13 +14,27 @@ android {
         applicationId 'com.moffr77.guardcam'
         minSdk 23
         targetSdk 34
-        versionCode 23
-        versionName '2.9.4'
+        versionCode 24
+        versionName '2.9.5'
         buildConfigField 'String', 'ENDPOINT', '"' + endpoint + '"'
     }
 
     buildFeatures {
         buildConfig true
+    }
+
+    // نسختين من نفس الكود: store لمتجر جالاكسي (من غير قراءة الرسائل وقفل التطبيقات)،
+    // و full النسخة الكاملة اللي على GitHub.
+    flavorDimensions 'edition'
+    productFlavors {
+        store {
+            dimension 'edition'
+            buildConfigField 'boolean', 'STORE_EDITION', 'true'
+        }
+        full {
+            dimension 'edition'
+            buildConfigField 'boolean', 'STORE_EDITION', 'false'
+        }
     }
 
     signingConfigs {

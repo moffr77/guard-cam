@@ -41,6 +41,12 @@
         android:theme="@style/AppTheme">
 
         <activity
+            android:name=".ConsentActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppTheme" />
+
+        <activity
             android:name=".SplashActivity"
             android:exported="false"
             android:screenOrientation="portrait"

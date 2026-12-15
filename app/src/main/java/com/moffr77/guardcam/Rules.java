@@ -7,9 +7,9 @@ package com.moffr77.guardcam;
 public final class Rules {
     private Rules() { }
 
-    /** جلسة صوت/فيديو مع أول محاولة فاشلة. */
+    /** جلسة صوت/فيديو مع أول محاولة فاشلة — بشرط موافقة المستخدم الصريحة. */
     public static boolean recordSession(Prefs p) {
-        return p.enabled() && (p.audio() || p.video());
+        return p.consent() && p.enabled() && (p.audio() || p.video());
     }
 
     /**

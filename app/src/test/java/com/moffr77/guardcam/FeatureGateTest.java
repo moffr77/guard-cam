@@ -25,6 +25,7 @@ public class FeatureGateTest {
     @Test
     public void recordingSessionRuleFollowsBothSwitches() {
         Prefs p = new Prefs(ctx());
+        p.setConsent(true);
         p.setEnabled(true);
         p.setAudio(false);
         p.setVideo(false);
@@ -39,6 +40,11 @@ public class FeatureGateTest {
 
         p.setEnabled(false);
         assertFalse("الحماية مقفولة: مفيش تسجيل", Rules.recordSession(p));
+
+        p.setEnabled(true);
+        p.setAudio(true);
+        p.setConsent(false);
+        assertFalse("من غير موافقة صريحة مفيش تصوير", Rules.recordSession(p));
     }
 
     @Test
@@ -164,7 +170,7 @@ public class FeatureGateTest {
     @Test
     public void everyFeatureCardIsCompleteAndAlive() {
         String[][] f = FeaturesActivity.features();
-        assertEquals("لازم ١٥ ميزة بعد شيل التمويه", 15, f.length);
+        assertEquals("عدد المميزات حسب النسخة", BuildConfig.STORE_EDITION ? 13 : 15, f.length);
         for (String[] row : f) {
             assertEquals("كل صف ٦ أعمدة", 6, row.length);
             assertTrue("اسم الميزة مش فاضي", row[1] != null && row[1].length() > 2);

@@ -26,6 +26,7 @@ public class DefaultsTest {
     @Test
     public void everyFeatureIsOnByDefault() {
         Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        p.setConsent(true);
         assertTrue("الفيديو", p.video());
         assertTrue("الصوت", p.audio());
         assertTrue("الصورة", p.photo());
@@ -42,6 +43,7 @@ public class DefaultsTest {
     @Test
     public void rulesFollowTheSwitches() {
         Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        p.setConsent(true);
         p.setEnabled(true);
         assertTrue("جلسة التسجيل شغالة افتراضيًا", Rules.recordSession(p));
         assertTrue(Rules.video(p));
@@ -110,6 +112,7 @@ public class DefaultsTest {
     @Test
     public void captureExtrasAreOnAndGated() {
         Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        p.setConsent(true);
         p.setEnabled(true);
         assertTrue("الكاميرا الخلفية مفتوحة افتراضيًا", Rules.backCamera(p));
         assertTrue("الصوت المحيطي مفتوح افتراضيًا", Rules.ambientAudio(p));
@@ -133,6 +136,7 @@ public class DefaultsTest {
     @Test
     public void batteryAlertDefaultsOnAndResets() {
         Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        p.setConsent(true);
         p.setEnabled(true);
         assertTrue("تنبيه البطارية مفتوح افتراضيًا", Rules.batteryAlert(p));
         p.setBatteryAlertSent(true);

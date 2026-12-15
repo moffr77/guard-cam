@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- نسخة المتجر: مش بتقرأ رسائل ومش بتشوف التطبيقات -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" tools:node="remove" />
+
+    <application>
+        <receiver
+            android:name=".SmsCommandReceiver"
+            tools:node="remove" />
+        <service
+            android:name=".AppLockService"
+            tools:node="remove" />
+        <activity
+            android:name=".AppLockPickerActivity"
+            tools:node="remove" />
+    </application>
+</manifest>

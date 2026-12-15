@@ -756,6 +756,7 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/txtRemoteHelp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -814,6 +815,7 @@
                 android:textSize="14sp" />
         </LinearLayout>
         <LinearLayout
+            android:id="@+id/boxAppLockTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
@@ -833,6 +835,7 @@
                 android:text="قفل التطبيقات" />
         </LinearLayout>
         <LinearLayout
+            android:id="@+id/boxAppLock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"

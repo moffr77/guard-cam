@@ -51,6 +51,10 @@ public class Prefs {
         sp.edit().putString("autoCheckJson", json == null ? "" : json).putLong("autoCheckAt", at).apply();
     }
 
+    /** موافقة صريحة على تصوير محاولة الفتح الخاطئ (شاشة أول تشغيل). */
+    public boolean consent() { return sp.getLong("consentAt", 0L) > 0L; }
+    public void setConsent(boolean v) { sp.edit().putLong("consentAt", v ? System.currentTimeMillis() : 0L).apply(); }
+
     /** تشغيل تلقائي بعد إعادة تشغيل التليفون (قبل فتح الشاشة). */
     public boolean autoStart() { return sp.getBoolean("autoStart", true); }
     public void setAutoStart(boolean v) { sp.edit().putBoolean("autoStart", v).apply(); }

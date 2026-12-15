@@ -28,7 +28,9 @@ public class SplashActivity extends Activity {
         if (isTest) return;
         new Handler().postDelayed(new Runnable() {
             public void run() {
-                startActivity(new Intent(SplashActivity.this, MainActivity.class));
+                boolean agreed = new Prefs(SplashActivity.this).consent();
+                startActivity(new Intent(SplashActivity.this,
+                        agreed ? MainActivity.class : ConsentActivity.class));
                 finish();
             }
         }, 1200);

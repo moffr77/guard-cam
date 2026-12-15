@@ -15,6 +15,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -94,5 +95,14 @@ public class ScreensTest {
     public void appLockPickerOpens() {
         Activity a = Robolectric.buildActivity(AppLockPickerActivity.class).setup().get();
         assertNotNull(a);
+    }
+
+    @Test
+    public void consentScreenIsRequiredAndSavesAgreement() {
+        Activity a = Robolectric.buildActivity(ConsentActivity.class).setup().get();
+        Prefs p = new Prefs(a);
+        assertFalse("مفيش موافقة قبل الدوس", p.consent());
+        a.findViewById(R.id.btnAgree).performClick();
+        assertTrue("الموافقة بتتحفظ", new Prefs(a).consent());
     }
 }

@@ -20,6 +20,8 @@ public class FeaturesActivity extends Activity {
     private static final int NONE = 0, SETTINGS = 1, MAIN = 2, MAP = 3, SETUP = 4, HOWTO = 5;
 
     /** الأعمدة: الأيقونة، الاسم، الحالة، الشرح، إزاي تفعّلها، الشاشة اللي فيها المفتاح. */
+    private String[][] list;
+
     private static final String[][] FEATURES = new String[][] {
             { "🛡", "تصوير صامت مزدوج", "مُفعّلة",
               "صورة بالكاميرا الأمامية وصورة بالخلفية في نفس لحظة المحاولة الخاطئة، بدون صوت وبدون معاينة.",
@@ -83,8 +85,18 @@ public class FeaturesActivity extends Activity {
               "" + MAIN },
     };
 
-    /** للاختبارات: كل ميزة لازم يكون ليها شرح وطريقة تفعيل. */
-    static String[][] features() { return FEATURES; }
+    /** للاختبارات: كل ميزة لازم يكون ليها شرح وطريقة تفعيل.
+     *  في نسخة المتجر بنشيل الميزتين اللي محتاجين صلاحيات مرفوضة في المتاجر. */
+    static String[][] features() {
+        if (!BuildConfig.STORE_EDITION) return FEATURES;
+        java.util.ArrayList<String[]> out = new java.util.ArrayList<String[]>();
+        for (String[] row : FEATURES) {
+            String name = row[1];
+            if (name.contains("قفل التطبيق") || name.contains("التحكم عن بُعد")) continue;
+            out.add(row);
+        }
+        return out.toArray(new String[0][]);
+    }
 
     private static int colorFor(String state) {
         if ("مُفعّلة".equals(state)) return Color.parseColor("#2FD97A");
@@ -101,8 +113,9 @@ public class FeaturesActivity extends Activity {
         LinearLayout grid = (LinearLayout) findViewById(R.id.featuresGrid);
         int dp = (int) getResources().getDisplayMetrics().density;
 
+        list = features();
         LinearLayout row = null;
-        for (int i = 0; i < FEATURES.length; i++) {
+        for (int i = 0; i < list.length; i++) {
             if (i % 2 == 0) {
                 row = new LinearLayout(this);
                 row.setOrientation(LinearLayout.HORIZONTAL);
@@ -124,13 +137,13 @@ public class FeaturesActivity extends Activity {
             card.setLayoutParams(lp);
 
             TextView icon = new TextView(this);
-            icon.setText(FEATURES[i][0]);
+            icon.setText(list[i][0]);
             icon.setTextSize(20);
             icon.setGravity(Gravity.RIGHT);
             card.addView(icon);
 
             TextView name = new TextView(this);
-            name.setText(FEATURES[i][1]);
+            name.setText(list[i][1]);
             name.setTextSize(12);
             name.setTextColor(Color.parseColor("#F7F2F3"));
             name.setGravity(Gravity.RIGHT);
@@ -141,9 +154,9 @@ public class FeaturesActivity extends Activity {
             card.addView(name);
 
             TextView state = new TextView(this);
-            state.setText(FEATURES[i][2]);
+            state.setText(list[i][2]);
             state.setTextSize(11);
-            state.setTextColor(colorFor(FEATURES[i][2]));
+            state.setTextColor(colorFor(list[i][2]));
             state.setGravity(Gravity.RIGHT);
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -170,7 +183,7 @@ public class FeaturesActivity extends Activity {
     }
 
     private void show(int idx) {
-        final String[] f = FEATURES[idx];
+        final String[] f = list[idx];
         String body = f[3] + "\n\nكيف تفعّلها:\n" + f[4] + "\n\nالحالة: " + f[2];
         AlertDialog.Builder b = new AlertDialog.Builder(this);
         b.setTitle(f[0] + " " + f[1]);

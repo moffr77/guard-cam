@@ -42,6 +42,14 @@ public class SettingsActivity extends Activity {
             public void onClick(View v) { finish(); }
         });
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+        // نسخة المتجر: مفيش قفل تطبيقات (خدمة إمكانية الوصول) ومفيش تحكم عن بُعد بالرسائل
+        if (BuildConfig.STORE_EDITION) {
+            hide(R.id.boxAppLockTitle);
+            hide(R.id.boxAppLock);
+            hide(R.id.txtRemoteHelp);
+            new Prefs(this).setAppLock(false);
+        }
         prefs = new Prefs(this);
 
         swEnabled = (Switch) findViewById(R.id.swEnabled);
@@ -409,6 +417,13 @@ public class SettingsActivity extends Activity {
         if (seconds >= 180) return "٣ دقائق";
         if (seconds >= 60) return "دقيقة";
         return "٣٠ ثانية";
+    }
+
+    private void hide(int id) {
+        try {
+            View v = findViewById(id);
+            if (v != null) v.setVisibility(View.GONE);
+        } catch (Throwable t) { }
     }
 
     private void updateAppLockText() {
