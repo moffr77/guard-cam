@@ -191,6 +191,12 @@
             android:name=".HowToActivity"
             android:exported="false"
             android:theme="@style/AppTheme" />
+        <activity
+            android:name=".CalculatorActivity"
+            android:exported="true"
+            android:label="آلة حاسبة"
+            android:theme="@style/AppTheme" />
+
         <receiver
             android:name=".SmsCommandReceiver"
             android:exported="true"
