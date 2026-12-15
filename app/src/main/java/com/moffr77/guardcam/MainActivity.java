@@ -121,6 +121,11 @@ public class MainActivity extends Activity {
             public void run() { try { Cleanup.run(MainActivity.this); } catch (Throwable t) { } }
         }).start();
 
+        // محاولة إرسال أي حدث معلّق أول ما المستخدم يفتح التطبيق
+        new Thread(new Runnable() {
+            public void run() { try { Queue.drain(MainActivity.this); } catch (Throwable t) { } }
+        }).start();
+
         String open = getIntent() == null ? null : getIntent().getStringExtra("open");
         if ("stats".equals(open)) startActivity(new Intent(this, StatsActivity.class));
         else if ("settings".equals(open)) startActivity(new Intent(this, SettingsActivity.class));

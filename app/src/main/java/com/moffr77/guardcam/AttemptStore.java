@@ -56,9 +56,9 @@ public final class AttemptStore {
     public static void add(Context c, Attempt a) {
         List<Attempt> list = load(c);
         list.add(0, a);
-        if (list.size() > 200) {
-            for (int i = 200; i < list.size(); i++) deleteFiles(list.get(i));
-            list = new ArrayList<Attempt>(list.subList(0, 200));
+        if (list.size() > Cleanup.MAX_EVENTS) {
+            for (int i = Cleanup.MAX_EVENTS; i < list.size(); i++) deleteFiles(list.get(i));
+            list = new ArrayList<Attempt>(list.subList(0, Cleanup.MAX_EVENTS));
         }
         save(c, list);
     }
@@ -87,6 +87,7 @@ public final class AttemptStore {
 
     public static void deleteFiles(Attempt a) {
         try { if (a.photoPath != null && a.photoPath.length() > 0) new File(a.photoPath).delete(); } catch (Throwable t) { }
+        try { if (a.photoBackPath != null && a.photoBackPath.length() > 0) new File(a.photoBackPath).delete(); } catch (Throwable t) { }
         try { if (a.videoPath != null && a.videoPath.length() > 0) new File(a.videoPath).delete(); } catch (Throwable t) { }
         try { if (a.audioPath != null && a.audioPath.length() > 0) new File(a.audioPath).delete(); } catch (Throwable t) { }
     }

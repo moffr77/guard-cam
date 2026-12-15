@@ -517,8 +517,7 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        findViewById(R.id.btnPauseToggle).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
+        findViewById(R.id.btnPauseToggle).setOnClickListener(new View.OnClickListener() {            public void onClick(View v) {
                 Prefs q = new Prefs(SettingsActivity.this);
                 if (q.paused()) q.resumeNow();
                 else q.pauseFor(PauseReceiver.MINUTES);
@@ -526,6 +525,10 @@ public class SettingsActivity extends Activity {
             }
         });
         refreshPause();
+
+        findViewById(R.id.btnAbout).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(SettingsActivity.this, AboutActivity.class)); }
+        });
 
         findViewById(R.id.btnCleanup).setOnClickListener(new View.OnClickListener() {
             public void onClick(final View v) {
