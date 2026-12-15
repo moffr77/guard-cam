@@ -242,6 +242,17 @@
             android:textSize="13sp" />
 
         <Button
+            android:id="@+id/btnShareEvent"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/btn_outline"
+            android:stateListAnimator="@null"
+            android:text="مشاركة الحدث كنص"
+            android:textColor="@color/accent"
+            android:textSize="14sp" />
+
+        <Button
             android:id="@+id/btnDelete"
             android:layout_width="match_parent"
             android:layout_height="50dp"

@@ -232,6 +232,21 @@ public class DetailActivity extends Activity {
             }
         });
 
+        Button btnShareEvent = (Button) findViewById(R.id.btnShareEvent);
+        if (btnShareEvent != null) {
+            btnShareEvent.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("text/plain");
+                        i.putExtra(Intent.EXTRA_SUBJECT, "حدث كاشف اللصوص");
+                        i.putExtra(Intent.EXTRA_TEXT, AttemptFilter.summary(attempt));
+                        startActivity(Intent.createChooser(i, "ابعت الحدث"));
+                    } catch (Throwable t) { }
+                }
+            });
+        }
+
         Button btnDeletePhoto = (Button) findViewById(R.id.btnDeletePhoto);
         if (btnDeletePhoto != null) {
             btnDeletePhoto.setOnClickListener(new View.OnClickListener() {

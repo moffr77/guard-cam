@@ -13,8 +13,9 @@ public final class AttemptFilter {
         if (a == null) return false;
         String q = query == null ? "" : query.trim().toLowerCase(Locale.US);
         if (q.length() == 0) return true;
+        String coords = a.hasLoc ? String.format(Locale.US, "%.5f %.5f", a.lat, a.lon) : "";
         String hay = nz(a.address) + " " + nz(a.note) + " " + typeLabel(a.type) + " "
-                + dateText(a.ts) + " " + nz(a.error) + " " + nz(a.locSource);
+                + dateText(a.ts) + " " + nz(a.error) + " " + nz(a.locSource) + " " + coords;
         return hay.toLowerCase(Locale.US).contains(q);
     }
 
@@ -34,6 +35,20 @@ public final class AttemptFilter {
         } catch (Throwable t) {
             return "";
         }
+    }
+
+    /** ملخص نصي لحدث واحد، للمشاركة. */
+    public static String summary(Attempt a) {
+        if (a == null) return "";
+        StringBuilder sb = new StringBuilder();
+        sb.append("حدث كاشف اللصوص\n");
+        sb.append("النوع: ").append(typeLabel(a.type)).append('\n');
+        sb.append("الوقت: ").append(dateText(a.ts)).append('\n');
+        if (a.address != null && a.address.length() > 0) sb.append("المكان: ").append(a.address).append('\n');
+        if (a.hasLoc) sb.append(String.format(Locale.US, "الإحداثيات: %.6f, %.6f%n", a.lat, a.lon));
+        sb.append("الحالة: ").append(a.status).append('\n');
+        sb.append("صور: ").append(a.photoPath != null && a.photoPath.length() > 0 ? "نعم" : "لا");
+        return sb.toString();
     }
 
     private static String nz(String s) {

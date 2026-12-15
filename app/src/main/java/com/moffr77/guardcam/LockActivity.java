@@ -64,6 +64,20 @@ public class LockActivity extends Activity {
             name = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)).toString();
         } catch (Throwable t) { }
         title.setText(gate ? "كاشف اللصوص مقفل" : (name + " مقفل"));
+        try {
+            int fails = prefs.failCount();
+            if (!gate && fails > 0) {
+                TextView sub = new TextView(this);
+                sub.setText("محاولة فاشلة رقم " + (fails + 1));
+                sub.setTextSize(12);
+                sub.setTextColor(0xFFFF8A95);
+                sub.setGravity(android.view.Gravity.CENTER);
+                sub.setPadding(0, 6, 0, 0);
+                if (title.getParent() instanceof android.widget.LinearLayout) {
+                    ((android.widget.LinearLayout) title.getParent()).addView(sub);
+                }
+            }
+        } catch (Throwable t) { }
 
         findViewById(R.id.btnUnlock).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
