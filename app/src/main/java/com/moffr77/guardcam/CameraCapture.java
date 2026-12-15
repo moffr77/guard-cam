@@ -136,7 +136,10 @@ public final class CameraCapture {
 
             imageLatch.await(timeoutMs, TimeUnit.MILLISECONDS);
             if (out[0] == null || out[0].length == 0) throw new Exception("لم تصل الصورة من الكاميرا");
-            return out[0];
+            Integer sensor = ch.get(CameraCharacteristics.SENSOR_ORIENTATION);
+            int rot = Rotation.degrees(sensor == null ? 0 : sensor.intValue(),
+                    Rotation.deviceDegrees(ctx), front);
+            return Rotation.fixJpeg(out[0], rot);
         } finally {
             try { if (sessionRef[0] != null) sessionRef[0].close(); } catch (Throwable t) { }
             try { if (deviceRef[0] != null) deviceRef[0].close(); } catch (Throwable t) { }

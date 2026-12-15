@@ -144,4 +144,9 @@ public class DefaultsTest {
         p.setEnabled(false);
         assertFalse("الحماية مقفولة = مفيش تنبيه", Rules.batteryAlert(p));
     }
+
+    @Test
+    public void lockOverlayShowsForFourSeconds() {
+        assertEquals("مدة عرض صورة اللي حاول يفتح", 4000L, LockActivity.SHOW_MS);
+    }
 }

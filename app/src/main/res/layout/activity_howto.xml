@@ -73,10 +73,10 @@
             android:orientation="vertical"
             android:padding="10dp">
 
-            <VideoView
-                android:id="@+id/videoHowTo"
+            <FrameLayout
+                android:id="@+id/videoHost"
                 android:layout_width="match_parent"
-                android:layout_height="220dp"
+                android:layout_height="240dp"
                 android:background="@drawable/thumb_bg" />
 
             <TextView

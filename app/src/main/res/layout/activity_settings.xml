@@ -728,6 +728,17 @@
                 android:textSize="14sp" />
 
             <Button
+                android:id="@+id/btnTestSms"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/btn_dark"
+                android:stateListAnimator="@null"
+                android:text="إرسال رسالة SMS تجريبية الآن"
+                android:textColor="@color/accent"
+                android:textSize="13sp" />
+
+            <Button
                 android:id="@+id/btnSaveSms"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"

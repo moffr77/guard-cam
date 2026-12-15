@@ -2,10 +2,12 @@ package com.moffr77.guardcam;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
@@ -779,6 +781,26 @@ public class MainActivity extends Activity {
         v.animate().alpha(1f).translationY(0f).setStartDelay(delayMs).setDuration(340L).start();
     }
 
+    /** لو الإذن مرفوض نهائيًا، النظام مش هيعرض نافذة تاني — بنفتح إعدادات التطبيق على طول. */
+    private void openAppSettings() {
+        try {
+            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            i.setData(Uri.parse("package:" + getPackageName()));
+            startActivity(i);
+        } catch (Throwable t) {
+            try { startActivity(new Intent(Settings.ACTION_SETTINGS)); } catch (Throwable t2) { }
+        }
+    }
+
+    private boolean permanentlyDenied(String perm) {
+        try {
+            return checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED
+                    && !shouldShowRequestPermissionRationale(perm);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     private void requestPerms() {
         List<String> perms = new ArrayList<String>();
         perms.add(Manifest.permission.CAMERA);
@@ -788,6 +810,24 @@ public class MainActivity extends Activity {
         perms.add(Manifest.permission.READ_PHONE_STATE);
         perms.add(Manifest.permission.SEND_SMS);
         if (Build.VERSION.SDK_INT >= 33) perms.add("android.permission.POST_NOTIFICATIONS");
+        // لو كله مرفوض نهائيًا، نافذة النظام مش هتظهر — نوديه لإعدادات التطبيق
+        boolean anyAskable = false;
+        for (int i = 0; i < perms.size(); i++) {
+            String pm = perms.get(i);
+            if (checkSelfPermission(pm) == PackageManager.PERMISSION_GRANTED) continue;
+            if (!permanentlyDenied(pm)) { anyAskable = true; break; }
+        }
+        if (!anyAskable) {
+            new AlertDialog.Builder(this)
+                    .setTitle("الصلاحيات مرفوضة نهائيًا")
+                    .setMessage("أندرويد مش هيعرض نافذة الطلب تاني. افتح إعدادات التطبيق ← الصلاحيات ← اسمح بكل الصلاحيات.")
+                    .setPositiveButton("فتح إعدادات التطبيق", new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface d, int w) { openAppSettings(); }
+                    })
+                    .setNegativeButton("إغلاق", null)
+                    .show();
+            return;
+        }
         requestPermissions(perms.toArray(new String[perms.size()]), REQ_PERMS);
     }
 
@@ -829,6 +869,21 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "لن تعمل الميزة دون منح الإذن", Toast.LENGTH_LONG).show();
             }
             pendingSetter = null;
+        }
+        if (requestCode == REQ_PERMS) {
+            boolean stuck = false;
+            List<String> all = new ArrayList<String>();
+            all.add(Manifest.permission.CAMERA);
+            all.add(Manifest.permission.RECORD_AUDIO);
+            all.add(Manifest.permission.ACCESS_FINE_LOCATION);
+            all.add(Manifest.permission.READ_PHONE_STATE);
+            all.add(Manifest.permission.SEND_SMS);
+            for (int i = 0; i < all.size(); i++) {
+                if (permanentlyDenied(all.get(i))) { stuck = true; break; }
+            }
+            if (stuck) {
+                Toast.makeText(this, "فيه صلاحيات مرفوضة نهائيًا — افتح إعدادات التطبيق واسمح بها", Toast.LENGTH_LONG).show();
+            }
         }
         refresh();
     }

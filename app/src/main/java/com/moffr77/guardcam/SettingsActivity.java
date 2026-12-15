@@ -195,6 +195,26 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        findViewById(R.id.btnTestSms).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                final String typed = SmsFallback.normalizeNumber(edSmsNumber.getText().toString());
+                if (typed.length() >= 7) prefs.setSmsNumber(typed);
+                Toast.makeText(SettingsActivity.this, "جارٍ الإرسال...", Toast.LENGTH_SHORT).show();
+                new Thread(new Runnable() {
+                    public void run() {
+                        final String err = SmsFallback.sendTest(SettingsActivity.this);
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                Toast.makeText(SettingsActivity.this,
+                                        err == null ? "تم إرسال الرسالة — راجع تليفونك" : ("فشل: " + err),
+                                        Toast.LENGTH_LONG).show();
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
+
         findViewById(R.id.btnSaveSms).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 String num = edSmsNumber.getText().toString().trim();

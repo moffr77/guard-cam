@@ -2,14 +2,46 @@ package com.moffr77.guardcam;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.File;
+import java.io.FileOutputStream;
+
+/**
+ * شاشة قفل التطبيق. لو كلمة المرور غلط: التطبيق بيصوّر اللي واقف قدام الجهاز
+ * بالكاميرا الأمامية، وبيعرض صورته على الشاشة ٤ ثواني بالظبط (عشان يشوف نفسه ويعرف إنه اتصوّر)،
+ * والصورة بتتحفظ وبتتبعت في نفس مسار صور الاختراق.
+ */
 public class LockActivity extends Activity {
+
+    /** مدة عرض الصورة على الشاشة. */
+    public static final long SHOW_MS = 4000;
+
+    private View overlay;
+    private ImageView shot;
+    private TextView shotMsg;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private boolean capturing = false;
+    private long lastShotAt = 0;
+
+    private final Runnable hideOverlay = new Runnable() {
+        public void run() {
+            try {
+                if (overlay != null) overlay.setVisibility(View.GONE);
+                if (shot != null) shot.setImageDrawable(null);
+            } catch (Throwable t) { }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -21,6 +53,10 @@ public class LockActivity extends Activity {
         final String pkg = getIntent().getStringExtra("pkg");
         final EditText pass = (EditText) findViewById(R.id.edLockPass);
         TextView title = (TextView) findViewById(R.id.txtLockApp);
+
+        overlay = findViewById(R.id.lockOverlay);
+        shot = (ImageView) findViewById(R.id.lockShot);
+        shotMsg = (TextView) findViewById(R.id.lockShotMsg);
 
         final boolean gate = getIntent().getBooleanExtra("gate", false);
         String name = pkg;
@@ -42,24 +78,84 @@ public class LockActivity extends Activity {
                 } else {
                     Toast.makeText(LockActivity.this, "كلمة المرور غير صحيحة", Toast.LENGTH_SHORT).show();
                     pass.setText("");
+                    onWrongPassword();
                 }
             }
         });
         findViewById(R.id.btnLockBack).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                try {
-                    Intent home = new Intent(Intent.ACTION_MAIN);
-                    home.addCategory(Intent.CATEGORY_HOME);
-                    home.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(home);
-                } catch (Throwable t) { }
-                finish();
+                goHome();
             }
         });
     }
 
-    @Override
-    public void onBackPressed() {
+    /** تصوير + عرض الصورة ٤ ثواني + حفظ وإرسال في نفس مسار صور الاختراق. */
+    private void onWrongPassword() {
+        long now = System.currentTimeMillis();
+        if (capturing || now - lastShotAt < 1500) return;
+        capturing = true;
+        lastShotAt = now;
+        new Thread(new Runnable() {
+            public void run() {
+                byte[] jpeg = null;
+                try {
+                    jpeg = CameraCapture.captureFront(LockActivity.this, 9000);
+                } catch (Throwable t) {
+                    jpeg = null;
+                }
+                if (jpeg == null) {
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            capturing = false;
+                            if (shotMsg != null) shotMsg.setText("تعذّر تشغيل الكاميرا");
+                        }
+                    });
+                    return;
+                }
+                final Bitmap bmp = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length);
+                saveAndSend(jpeg);
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        capturing = false;
+                        if (bmp == null || overlay == null) return;
+                        if (shot != null) shot.setImageBitmap(bmp);
+                        if (shotMsg != null) shotMsg.setText("📸 تم التصوير");
+                        overlay.setVisibility(View.VISIBLE);
+                        ui.removeCallbacks(hideOverlay);
+                        ui.postDelayed(hideOverlay, SHOW_MS);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    /** نفس مسار صور الاختراق: نفس المجلد ونفس السجل ونفس الإرسال. */
+    private void saveAndSend(byte[] jpeg) {
+        try {
+            Attempt a = new Attempt();
+            a.id = "a" + System.currentTimeMillis();
+            a.ts = System.currentTimeMillis();
+            a.type = "unlock";
+            a.note = "كلمة مرور التطبيق غلط";
+            a.status = "pending";
+            File dir = Store.attemptsDir(this);
+            File f = new File(dir, a.id + ".jpg");
+            FileOutputStream out = new FileOutputStream(f);
+            try { out.write(jpeg); } finally { out.close(); }
+            a.photoPath = f.getAbsolutePath();
+            try {
+                a.battery = Device.batteryPct(this);
+                a.wifi = Device.wifiName(this);
+            } catch (Throwable t) { }
+            AttemptStore.add(this, a);
+            String err = Uploader.send(this, a);
+            a.status = err == null ? "sent" : "failed";
+            if (err != null) a.error = err;
+            AttemptStore.update(this, a);
+        } catch (Throwable t) { }
+    }
+
+    private void goHome() {
         try {
             Intent home = new Intent(Intent.ACTION_MAIN);
             home.addCategory(Intent.CATEGORY_HOME);
@@ -67,5 +163,16 @@ public class LockActivity extends Activity {
             startActivity(home);
         } catch (Throwable t) { }
         finish();
+    }
+
+    @Override
+    public void onBackPressed() {
+        goHome();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        ui.removeCallbacks(hideOverlay);
     }
 }

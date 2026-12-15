@@ -199,6 +199,17 @@ public class ScreenshotTest {
         assertTrue("الفيديو لازم يكون موجود في assets", n == 12);
         String tag = new String(head, 4, 4, "US-ASCII");
         assertEquals("ملف MP4 صحيح", "ftyp", tag);
+        java.io.InputStream full = RuntimeEnvironment.getApplication().getResources().openRawResource(R.raw.howto);
+        java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int k;
+        while ((k = full.read(buf)) > 0) bos.write(buf, 0, k);
+        full.close();
+        byte[] all = bos.toByteArray();
+        String text = new String(all, "ISO-8859-1");
+        assertTrue("فيديو الشرح لازم يكون H.264 (avc1)", text.contains("avc1"));
+        assertTrue("فيديو الشرح لازم يكون فيه صوت AAC (mp4a)", text.contains("mp4a"));
+        assertTrue("حجم الفيديو معقول", all.length > 500000);
         Activity a = Robolectric.buildActivity(HowToActivity.class).setup().get();
         shoot(a, "howto");
     }

@@ -55,6 +55,10 @@ public final class AutoCheck {
             DevicePolicyManager dpm = (DevicePolicyManager) ctx.getSystemService(Context.DEVICE_POLICY_SERVICE);
             admin = dpm != null && dpm.isAdminActive(new ComponentName(ctx, AdminReceiver.class));
         } catch (Throwable t) { }
+        boolean sms = has(ctx, android.Manifest.permission.SEND_SMS);
+        add(out, "الرسائل النصية (صلاحية)", sms, sms ? "ممنوحة" : "مرفوضة");
+        String vnum = SmsFallback.normalizeNumber(p.smsNumber());
+        add(out, "رقم الأمان للرسائل", vnum.length() >= 7, vnum.length() >= 7 ? vnum : "غير محفوظ أو غير صحيح");
         add(out, "مدير الجهاز", admin, admin ? "مفعّل" : "غير مفعّل");
 
         boolean svc = false;
@@ -121,6 +125,21 @@ public final class AutoCheck {
             add(out, "تجربة الموقع", false, "يلزم إذن الموقع");
         }
 
+        try {
+            android.media.MediaMetadataRetriever mmr = new android.media.MediaMetadataRetriever();
+            android.content.res.AssetFileDescriptor afd = ctx.getResources().openRawResourceFd(R.raw.howto);
+            mmr.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            String dur = mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION);
+            String vw = mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH);
+            String vh = mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT);
+            long ms = 0;
+            try { ms = Long.parseLong(dur == null ? "0" : dur); } catch (Throwable t) { }
+            add(out, "فيديو الشرح", ms > 1000, ms > 1000 ? ((ms / 1000) + " ثانية • " + vw + "×" + vh) : "تعذّرت قراءته");
+            try { afd.close(); } catch (Throwable t) { }
+            mmr.release();
+        } catch (Throwable t) {
+            add(out, "فيديو الشرح", false, shortMsg(t));
+        }
         add(out, "رمز الجهاز", p.tokenVerified(), p.tokenVerified()
                 ? ("مؤكَّد على " + p.tokenEmail()) : "لم يُؤكَّد بعد");
 

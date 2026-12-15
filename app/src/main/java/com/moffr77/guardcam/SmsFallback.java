@@ -16,6 +16,54 @@ import java.util.Locale;
 public final class SmsFallback {
     private SmsFallback() { }
 
+    /** ينضّف الرقم: مسافات وشرطات وأرقام عربية → أرقام إنجليزي، ويسيب + في الأول. */
+    public static String normalizeNumber(String raw) {
+        if (raw == null) return "";
+        String t = raw.trim();
+        boolean plus = t.startsWith("+") || t.startsWith("00");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < t.length(); i++) {
+            char ch = t.charAt(i);
+            if (ch >= '\u0660' && ch <= '\u0669') ch = (char) ('0' + (ch - '\u0660'));
+            else if (ch >= '\u06F0' && ch <= '\u06F9') ch = (char) ('0' + (ch - '\u06F0'));
+            if (ch >= '0' && ch <= '9') sb.append(ch);
+        }
+        String d = sb.toString();
+        if (d.startsWith("00")) d = d.substring(2);
+        if (d.length() < 7) return "";
+        return (plus ? "+" : "") + d;
+    }
+
+    /** إرسال رسالة تجريبية من الإعدادات: null معناها تم. */
+    public static String sendTest(Context c) {
+        try {
+            if (c.checkSelfPermission(android.Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+                return "صلاحية الرسائل النصية غير ممنوحة — من الصلاحيات في الشاشة الرئيسية";
+            }
+            String num = normalizeNumber(new Prefs(c).smsNumber());
+            if (num.length() < 7) return "رقم الأمان غير صحيح أو غير محفوظ";
+            sendText(c, num, "كاشف اللصوص: رسالة تجريبية — الإرسال يعمل.");
+            return null;
+        } catch (Throwable t) {
+            String m = t.getMessage();
+            return m == null ? String.valueOf(t) : m;
+        }
+    }
+
+    private static void sendText(Context c, String num, String body) {
+        SmsManager sm = null;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 31) sm = c.getSystemService(SmsManager.class);
+        } catch (Throwable t) {
+            sm = null;
+        }
+        if (sm == null) sm = SmsManager.getDefault();
+        ArrayList<String> parts = sm.divideMessage(body);
+        if (parts == null || parts.isEmpty()) throw new IllegalStateException("الرسالة فارغة");
+        if (parts.size() == 1) sm.sendTextMessage(num, null, parts.get(0), null, null);
+        else sm.sendMultipartTextMessage(num, null, parts, null, null);
+    }
+
     public static boolean canSend(Context c) {
         try {
             if (c.checkSelfPermission(android.Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return false;
@@ -60,12 +108,9 @@ public final class SmsFallback {
                 if (c.checkSelfPermission(android.Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return "صلاحية الرسائل النصية غير ممنوحة";
                 return "لا يوجد رقم أمان مسجّل";
             }
-            String num = new Prefs(c).smsNumber().trim();
-            SmsManager sm = SmsManager.getDefault();
-            ArrayList<String> parts = sm.divideMessage(body(c, a));
-            if (parts == null || parts.size() == 0) return "الرسالة فارغة";
-            if (parts.size() == 1) sm.sendTextMessage(num, null, parts.get(0), null, null);
-            else sm.sendMultipartTextMessage(num, null, parts, null, null);
+            String num = normalizeNumber(new Prefs(c).smsNumber());
+            if (num.length() < 7) return "رقم الأمان غير صحيح";
+            sendText(c, num, body(c, a));
             return null;
         } catch (Throwable t) {
             String m = t.getMessage();
