@@ -314,16 +314,26 @@ public class GuardService extends Service implements SensorEventListener {
                         if (checkSelfPermission(android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                             a.error = "الكاميرا: الإذن غير ممنوح";
                         } else {
-                            try {
-                                byte[] jpeg = CameraCapture.captureFront(GuardService.this, 9000);
+                            byte[] jpeg = null;
+                            Throwable lastErr = null;
+                            // محاولتين: الكاميرا ممكن تحتاج لحظة تتحرر بعد ما الفيديو يقف
+                            for (int attempt = 0; attempt < 2 && jpeg == null; attempt++) {
+                                if (attempt > 0) { try { Thread.sleep(900); } catch (Throwable t) { } }
+                                try {
+                                    jpeg = CameraCapture.captureFront(GuardService.this, 9000);
+                                } catch (Throwable t) {
+                                    lastErr = t;
+                                }
+                            }
+                            if (jpeg != null && jpeg.length > 0) {
                                 File f = new File(dir, a.id + ".jpg");
                                 FileOutputStream fos = new FileOutputStream(f);
                                 fos.write(jpeg);
                                 fos.close();
                                 a.photoPath = f.getAbsolutePath();
                                 a.error = "";
-                            } catch (Throwable t) {
-                                a.error = "الكاميرا: " + shortMsg(t);
+                            } else {
+                                a.error = "الكاميرا: " + shortMsg(lastErr == null ? new Exception("صورة فارغة") : lastErr);
                             }
                         }
                         if (pausedVideoPart != null) {
