@@ -38,7 +38,7 @@ public class ScreensTest {
         Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
         assertNotNull(a.findViewById(R.id.swEnabled));
         assertNotNull(a.findViewById(R.id.swAutoStart));
-        assertNotNull(a.findViewById(R.id.swHideIcon));
+        assertNotNull("سطر الشفافية", a.findViewById(R.id.txtTransparency));
         assertNotNull(a.findViewById(R.id.swShutdown));
         assertNotNull(a.findViewById(R.id.swRepeat));
         assertNotNull(a.findViewById(R.id.swSms));

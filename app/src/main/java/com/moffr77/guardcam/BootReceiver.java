@@ -22,6 +22,7 @@ public class BootReceiver extends BroadcastReceiver {
             if (Intent.ACTION_USER_UNLOCKED.equals(action)
                     || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
                 try { Store.migrate(context); } catch (Throwable t) { }
+                try { Launcher.ensureVisible(context); } catch (Throwable t) { }
                 try { Store.mirror(context); } catch (Throwable t) { }
             }
 

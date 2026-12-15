@@ -72,7 +72,7 @@ public class DefaultsTest {
         }
         // الاتنين دول أمنيين ومحتاجين كلمة مرور، فبيبدأوا مقفولين بقصد
         assertEquals("قفل التطبيقات", false, ((Switch) a.findViewById(R.id.swAppLock)).isChecked());
-        assertEquals("إخفاء الأيقونة", false, ((Switch) a.findViewById(R.id.swHideIcon)).isChecked());
+        assertTrue("سطر الشفافية", ((android.widget.TextView) a.findViewById(R.id.txtTransparency)).getText().toString().contains("الكاميرا الأمامية"));
     }
 
     private int count(Activity a, boolean checked) {

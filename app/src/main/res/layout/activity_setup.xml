@@ -46,6 +46,19 @@
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
+        <TextView
+            android:id="@+id/txtSetupTransparency"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/card"
+            android:gravity="center"
+            android:lineSpacingExtra="3dp"
+            android:padding="12dp"
+            android:text="التطبيق بيصوّر صورة بالكاميرا الأمامية ويسجّل الموقع لما حد يحاول يفتح الجهاز بكلمة مرور أو نمط أو PIN غلط. مفيش أي تصوير في أي وقت تاني."
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"

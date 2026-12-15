@@ -919,7 +919,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="إخفاء الأيقونة" />
+                android:text="الشفافية" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
@@ -929,58 +929,15 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="right"
-                        android:text="إخفاء الأيقونة من الشاشة"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
-                        android:gravity="right"
-                        android:lineSpacingExtra="2dp"
-                        android:text="تُخفى الأيقونة تماماً، ويُفتح التطبيق بالرمز السري أو من الإشعار. يتطلب كلمة مرور مسجّلة"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <Switch
-                    android:id="@+id/swHideIcon"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
-            </LinearLayout>
             <TextView
-                android:id="@+id/txtSecretCode"
+                android:id="@+id/txtTransparency"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/pill_gold"
-                android:gravity="center"
-                android:lineSpacingExtra="4dp"
-                android:padding="10dp"
-                android:text="الرمز السري للدخول"
-                android:textColor="@color/accent"
-                android:textSize="13sp" />
+                android:gravity="right"
+                android:lineSpacingExtra="3dp"
+                android:text="التطبيق بيصوّر صورة بالكاميرا الأمامية ويسجّل الموقع لما حد يحاول يفتح الجهاز بكلمة مرور أو نمط أو PIN غلط، والصور بتوصل على بريدك انت بس. مفيش أي تصوير في أي وقت تاني."
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"

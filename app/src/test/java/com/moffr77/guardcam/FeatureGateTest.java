@@ -164,7 +164,7 @@ public class FeatureGateTest {
     @Test
     public void everyFeatureCardIsCompleteAndAlive() {
         String[][] f = FeaturesActivity.features();
-        assertEquals("لازم ١٦ ميزة", 16, f.length);
+        assertEquals("لازم ١٥ ميزة بعد شيل التمويه", 15, f.length);
         for (String[] row : f) {
             assertEquals("كل صف ٦ أعمدة", 6, row.length);
             assertTrue("اسم الميزة مش فاضي", row[1] != null && row[1].length() > 2);
@@ -174,6 +174,9 @@ public class FeatureGateTest {
             assertTrue("طريقة التفعيل: " + row[1], row[4] != null && row[4].length() > 10);
             int target = Integer.parseInt(row[5]);
             assertTrue("هدف التنقل معروف: " + row[1], target >= 0 && target <= 5);
+            String all = row[1] + row[3] + row[4];
+            assertFalse("ممنوع أي بند عن التمويه أو إخفاء الأيقونة: " + row[1],
+                    all.contains("التمويه") || all.contains("إخفاء الأيقونة") || all.contains("آلة حاسبة"));
         }
     }
 }

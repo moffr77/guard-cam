@@ -162,15 +162,6 @@
             </intent-filter>
         </receiver>
 
-        <receiver
-            android:name=".SecretCodeReceiver"
-            android:directBootAware="true"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.provider.Telephony.SECRET_CODE" />
-                <data android:host="4827369" android:scheme="android_secret_code" />
-            </intent-filter>
-        </receiver>
 
         <receiver
             android:name=".BootReceiver"
@@ -191,11 +182,6 @@
         <activity
             android:name=".HowToActivity"
             android:exported="false"
-            android:theme="@style/AppTheme" />
-        <activity
-            android:name=".CalculatorActivity"
-            android:exported="true"
-            android:label="آلة حاسبة"
             android:theme="@style/AppTheme" />
 
         <receiver

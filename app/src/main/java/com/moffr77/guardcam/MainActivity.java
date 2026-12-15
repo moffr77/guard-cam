@@ -68,15 +68,8 @@ public class MainActivity extends Activity {
         prefs = new Prefs(this);
         Store.mirror(this);
 
-        // لو الأيقونة مخفية: لازم كلمة السر الأول (إلا لو دخل من الكود السري حالًا)
-        if (prefs.iconHidden() && System.currentTimeMillis() - prefs.unlockAt() > 300000L) {
-            Intent gate = new Intent(this, LockActivity.class);
-            gate.putExtra("pkg", getPackageName());
-            gate.putExtra("gate", true);
-            startActivity(gate);
-            finish();
-            return;
-        }
+        // الأيقونة ظاهرة دايمًا (نسخ قديمة كانت بتخفيها).
+        Launcher.ensureVisible(this);
 
         txtStatus = (TextView) findViewById(R.id.txtStatus);
         txtStatusSub = (TextView) findViewById(R.id.txtStatusSub);
