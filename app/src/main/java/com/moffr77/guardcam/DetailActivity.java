@@ -232,6 +232,29 @@ public class DetailActivity extends Activity {
             }
         });
 
+        Button btnDeletePhoto = (Button) findViewById(R.id.btnDeletePhoto);
+        if (btnDeletePhoto != null) {
+            btnDeletePhoto.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    new android.app.AlertDialog.Builder(DetailActivity.this)
+                            .setTitle("حذف الصور؟")
+                            .setMessage("هتتمسح صور الحدث من الجهاز، والحدث نفسه هيفضل في السجل.")
+                            .setPositiveButton("احذف", new android.content.DialogInterface.OnClickListener() {
+                                public void onClick(android.content.DialogInterface d, int w) {
+                                    AttemptStore.deleteFiles(attempt);
+                                    attempt.photoPath = "";
+                                    attempt.photoBackPath = "";
+                                    AttemptStore.update(DetailActivity.this, attempt);
+                                    android.widget.Toast.makeText(DetailActivity.this, "اتمسحت الصور", android.widget.Toast.LENGTH_SHORT).show();
+                                    recreate();
+                                }
+                            })
+                            .setNegativeButton("إلغاء", null)
+                            .show();
+                }
+            });
+        }
+
         btnDelete.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 new AlertDialog.Builder(DetailActivity.this)

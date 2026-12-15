@@ -13,6 +13,8 @@ import java.util.List;
 public final class Cleanup {
     public static final int MAX_EVENTS = 300;
     public static final long KEEP_UNSENT_MS = 7L * 24L * 60L * 60L * 1000L;
+    /** ملفات النسخ الاحتياطية القديمة بتتشال بعد ٧ أيام. */
+    public static final long BACKUP_KEEP_MS = 7L * 24L * 60L * 60L * 1000L;
 
     private Cleanup() { }
 
@@ -24,6 +26,7 @@ public final class Cleanup {
     }
 
     public static int[] runNow(Context c, int days, int max) {
+        deleteOldBackups(c);
         List<Attempt> list = AttemptStore.load(c);
         long now = System.currentTimeMillis();
         long cutoff = now - Math.max(1, days) * 24L * 60L * 60L * 1000L;
@@ -47,6 +50,24 @@ public final class Cleanup {
         }
         if (deleted > 0) AttemptStore.replace(c, keep);
         return new int[] { deleted, (int) (freed / 1024L) };
+    }
+
+    /** بيمسح ملفات النسخ الاحتياطية اللي عدّت ٧ أيام عشان مكلّفش مساحة. */
+    static int deleteOldBackups(Context c) {
+        int n = 0;
+        try {
+            File dir = Store.attemptsDir(c);
+            File[] files = dir.listFiles();
+            if (files == null) return 0;
+            long cutoff = System.currentTimeMillis() - BACKUP_KEEP_MS;
+            for (File f : files) {
+                if (f == null || !f.isFile()) continue;
+                String name = f.getName();
+                if (!name.startsWith("guardcam-backup-") || !name.endsWith(".zip")) continue;
+                if (f.lastModified() < cutoff && f.delete()) n++;
+            }
+        } catch (Throwable t) { }
+        return n;
     }
 
     static long sizeOf(Attempt a) {
