@@ -50,6 +50,9 @@ public final class AttemptStore {
         }
     }
 
+    /** استبدال القائمة كلها (التنظيف التلقائي). */
+    public static void replace(Context c, List<Attempt> list) { save(c, list); }
+
     public static void add(Context c, Attempt a) {
         List<Attempt> list = load(c);
         list.add(0, a);

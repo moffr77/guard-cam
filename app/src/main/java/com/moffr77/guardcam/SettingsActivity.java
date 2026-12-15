@@ -20,6 +20,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.File;
+
 public class SettingsActivity extends Activity {
     private Prefs prefs;
     private Switch swEnabled, swVideo, swMotion, swCharger, swAppLock, swAutoStart;
@@ -50,6 +52,8 @@ public class SettingsActivity extends Activity {
             hide(R.id.txtRemoteHelp);
             new Prefs(this).setAppLock(false);
         }
+
+        wireStorage();
         prefs = new Prefs(this);
 
         swEnabled = (Switch) findViewById(R.id.swEnabled);
@@ -414,6 +418,85 @@ public class SettingsActivity extends Activity {
         if (seconds >= 180) return "٣ دقائق";
         if (seconds >= 60) return "دقيقة";
         return "٣٠ ثانية";
+    }
+
+    /** التخزين: تنظيف تلقائي + تنظيف الآن + تصدير نسخة احتياطية. */
+    private void wireStorage() {
+        final Prefs p = new Prefs(this);
+
+        Switch auto = (Switch) findViewById(R.id.swAutoClean);
+        if (auto != null) {
+            auto.setChecked(p.autoCleanup());
+            auto.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                public void onCheckedChanged(CompoundButton b, boolean checked) {
+                    p.setAutoCleanup(checked);
+                }
+            });
+        }
+
+        View.OnClickListener keep = new View.OnClickListener() {
+            public void onClick(View v) {
+                int d = v.getId() == R.id.btnKeep30 ? 30 : (v.getId() == R.id.btnKeep180 ? 180 : 90);
+                p.setRetentionDays(d);
+                Toast.makeText(SettingsActivity.this, "بنحتفظ بالأحداث " + d + " يوم", Toast.LENGTH_SHORT).show();
+            }
+        };
+        findViewById(R.id.btnKeep30).setOnClickListener(keep);
+        findViewById(R.id.btnKeep90).setOnClickListener(keep);
+        findViewById(R.id.btnKeep180).setOnClickListener(keep);
+
+        findViewById(R.id.btnCleanup).setOnClickListener(new View.OnClickListener() {
+            public void onClick(final View v) {
+                v.setEnabled(false);
+                new Thread(new Runnable() {
+                    public void run() {
+                        final int[] r = Cleanup.runNow(SettingsActivity.this, p.retentionDays(), Cleanup.MAX_EVENTS);
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                v.setEnabled(true);
+                                Toast.makeText(SettingsActivity.this,
+                                        r[0] == 0 ? "مفيش حاجة قديمة تتحذف"
+                                                : ("اتمسح " + r[0] + " حدث • " + r[1] + " كيلوبايت"),
+                                        Toast.LENGTH_LONG).show();
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
+
+        findViewById(R.id.btnBackup).setOnClickListener(new View.OnClickListener() {
+            public void onClick(final View v) {
+                v.setEnabled(false);
+                Toast.makeText(SettingsActivity.this, "بنجهّز النسخة الاحتياطية…", Toast.LENGTH_SHORT).show();
+                new Thread(new Runnable() {
+                    public void run() {
+                        File zip = null;
+                        try { zip = Backup.create(SettingsActivity.this); } catch (Throwable t) { zip = null; }
+                        final File f = zip;
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                v.setEnabled(true);
+                                if (f == null) {
+                                    Toast.makeText(SettingsActivity.this, "مش قادر أعمل النسخة دلوقتي", Toast.LENGTH_LONG).show();
+                                    return;
+                                }
+                                try {
+                                    Intent i = new Intent(Intent.ACTION_SEND);
+                                    i.setType("application/zip");
+                                    i.putExtra(Intent.EXTRA_STREAM, MediaProvider.uriFor(f));
+                                    i.putExtra(Intent.EXTRA_SUBJECT, "نسخة احتياطية — كاشف اللصوص");
+                                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                    startActivity(Intent.createChooser(i, "ابعت النسخة الاحتياطية"));
+                                } catch (Throwable t) {
+                                    Toast.makeText(SettingsActivity.this, "مفيش تطبيق يقدر يستقبل الملف", Toast.LENGTH_LONG).show();
+                                }
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
     }
 
     private void hide(int id) {

@@ -51,6 +51,12 @@ public class Prefs {
         sp.edit().putString("autoCheckJson", json == null ? "" : json).putLong("autoCheckAt", at).apply();
     }
 
+    /** تنظيف تلقائي للأحداث القديمة وعدد الأيام اللي بنحتفظ بيها. */
+    public boolean autoCleanup() { return sp.getBoolean("autoCleanup", true); }
+    public void setAutoCleanup(boolean v) { sp.edit().putBoolean("autoCleanup", v).apply(); }
+    public int retentionDays() { return sp.getInt("retentionDays", 90); }
+    public void setRetentionDays(int v) { sp.edit().putInt("retentionDays", v).apply(); }
+
     /** موافقة صريحة على تصوير محاولة الفتح الخاطئ (شاشة أول تشغيل). */
     public boolean consent() { return sp.getLong("consentAt", 0L) > 0L; }
     public void setConsent(boolean v) { sp.edit().putLong("consentAt", v ? System.currentTimeMillis() : 0L).apply(); }

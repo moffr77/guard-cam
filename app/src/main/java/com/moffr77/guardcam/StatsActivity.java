@@ -1,0 +1,92 @@
+package com.moffr77.guardcam;
+
+import android.app.Activity;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.util.Calendar;
+import java.util.List;
+
+/** شاشة الإحصائيات: كام محاولة، إمتى، وكام واحد لسه مااتبعتش. */
+public class StatsActivity extends Activity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_stats);
+        getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+        List<Attempt> list = AttemptStore.load(this);
+        Stats s = Stats.of(list, System.currentTimeMillis());
+
+        ((TextView) findViewById(R.id.txtStatTotal)).setText(String.valueOf(s.total));
+        ((TextView) findViewById(R.id.txtStatMonth)).setText(String.valueOf(s.thisMonth));
+        ((TextView) findViewById(R.id.txtStatWeek)).setText(String.valueOf(s.last7));
+        ((TextView) findViewById(R.id.txtStatSent)).setText("اتبعتت: " + s.sent);
+        ((TextView) findViewById(R.id.txtStatWaiting)).setText("في الانتظار: " + s.waiting);
+        ((TextView) findViewById(R.id.txtStatHour)).setText(s.busiestHour < 0
+                ? "مفيش ساعة أغلب من غيرها لسه"
+                : "أكتر ساعة فيها محاولات: " + two(s.busiestHour) + ":00");
+
+        buildBars(s);
+        findViewById(R.id.btnStatsBack).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { finish(); }
+        });
+    }
+
+    private void buildBars(Stats s) {
+        LinearLayout bars = (LinearLayout) findViewById(R.id.statsBars);
+        bars.removeAllViews();
+        int dp = (int) getResources().getDisplayMetrics().density;
+        int max = Math.max(1, s.maxDay());
+        int maxH = 96 * dp;
+
+        String[] names = { "س", "ح", "ن", "ث", "ر", "خ", "ج" };
+        Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.DAY_OF_YEAR, -6);
+
+        for (int i = 0; i < 7; i++) {
+            int dow = cal.get(Calendar.DAY_OF_WEEK); // 7 = السبت
+            String label = names[dow % 7];
+
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            col.setLayoutParams(new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+
+            View bar = new View(this);
+            int h = (int) (((float) s.days[i] / (float) max) * maxH);
+            if (s.days[i] > 0 && h < 6 * dp) h = 6 * dp;
+            bar.setLayoutParams(new LinearLayout.LayoutParams(16 * dp, h));
+            bar.setBackgroundColor(Color.parseColor(s.days[i] > 0 ? "#FF2E3F" : "#2A1A1D"));
+            col.addView(bar);
+
+            TextView t = new TextView(this);
+            t.setText(label);
+            t.setTextSize(10);
+            t.setTextColor(Color.parseColor("#B9A9AD"));
+            t.setGravity(Gravity.CENTER);
+            t.setPadding(0, 4 * dp, 0, 0);
+            col.addView(t);
+
+            TextView n = new TextView(this);
+            n.setText(String.valueOf(s.days[i]));
+            n.setTextSize(9);
+            n.setTextColor(Color.parseColor("#F7F2F3"));
+            n.setGravity(Gravity.CENTER);
+            col.addView(n);
+
+            bars.addView(col);
+            cal.add(Calendar.DAY_OF_YEAR, 1);
+        }
+    }
+
+    private String two(int h) {
+        return (h < 10 ? "0" : "") + h;
+    }
+}

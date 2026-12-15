@@ -97,6 +97,15 @@ public class MainActivity extends Activity {
         permContainer = (LinearLayout) findViewById(R.id.permContainer);
         listContainer = (LinearLayout) findViewById(R.id.listContainer);
         filterContainer = (LinearLayout) findViewById(R.id.filterContainer);
+
+        findViewById(R.id.btnStats).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, StatsActivity.class)); }
+        });
+
+        // تنظيف تلقائي في الخلفية (من غير ما يعطّل الشاشة)
+        new Thread(new Runnable() {
+            public void run() { try { Cleanup.run(MainActivity.this); } catch (Throwable t) { } }
+        }).start();
         featureGrid = (LinearLayout) findViewById(R.id.featureGrid);
 
         btnToggle.setOnClickListener(new View.OnClickListener() {

@@ -274,4 +274,11 @@ public class ScreenshotTest {
         Activity a = Robolectric.buildActivity(ConsentActivity.class).setup().get();
         shootAt(a, "consent", 1080, 1920);
     }
+
+    @Test
+    public void renderStatsScreen() throws Exception {
+        seedAttempt(seedPhoto("seed-stats.jpg", 0xFFFF2E3F));
+        Activity a = Robolectric.buildActivity(StatsActivity.class).setup().get();
+        shoot(a, "stats");
+    }
 }

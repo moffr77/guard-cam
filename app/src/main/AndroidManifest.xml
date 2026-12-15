@@ -101,6 +101,12 @@
             android:screenOrientation="portrait" />
 
         <activity
+            android:name=".StatsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppTheme" />
+
+        <activity
             android:name=".GalleryActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
