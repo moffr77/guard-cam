@@ -42,6 +42,7 @@ public class GuardService extends Service implements SensorEventListener {
     public static final String ACTION_LOCATE = "com.moffr77.guardcam.action.LOCATE";
     public static final String EXTRA_TEST = "test";
     public static final String CHANNEL_ID = "guardcam";
+    public static final String ACTION_REFRESH_NOTIF = "com.moffr77.guardcam.REFRESH_NOTIF";
     private static final int NOTIF_FG = 1001;
     private static final int NOTIF_ALERT = 1002;
     private static final long MAX_AUDIO_MS = 10L * 60L * 1000L;
@@ -235,6 +236,10 @@ public class GuardService extends Service implements SensorEventListener {
         }
         if (ACTION_LOCATE.equals(action)) {
             capture("locate", "طلب الموقع من التطبيق", false, false);
+            return START_STICKY;
+        }
+        if (ACTION_REFRESH_NOTIF.equals(action)) {
+            // تحديث الإشعار بس (بعد إيقاف/رجوع الحماية) من غير أي تصوير
             return START_STICKY;
         }
         if (ACTION_CAPTURE.equals(action)) {

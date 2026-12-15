@@ -21,6 +21,11 @@ public class PauseReceiver extends BroadcastReceiver {
             if (ACTION_RESUME.equals(action)) p.resumeNow();
             else p.pauseFor(MINUTES);
             Store.logBoot(context, ACTION_RESUME.equals(action) ? "resume" : "pause-" + MINUTES);
+            try {
+                Intent refresh = new Intent(context, GuardService.class);
+                refresh.setAction(GuardService.ACTION_REFRESH_NOTIF);
+                context.startService(refresh);
+            } catch (Throwable t) { }
         } catch (Throwable t) { }
     }
 }

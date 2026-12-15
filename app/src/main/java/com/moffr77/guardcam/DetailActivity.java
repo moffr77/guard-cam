@@ -31,6 +31,22 @@ public class DetailActivity extends Activity {
         setContentView(R.layout.activity_detail);
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
 
+        try {
+            final android.widget.TextView coords = (android.widget.TextView) findViewById(R.id.txtCoords);
+            if (coords != null) {
+                coords.setOnClickListener(new android.view.View.OnClickListener() {
+                    public void onClick(android.view.View v) {
+                        String txt = coords.getText() == null ? "" : coords.getText().toString();
+                        if (txt.length() == 0) return;
+                        android.content.ClipboardManager cm =
+                                (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("coords", txt));
+                        android.widget.Toast.makeText(DetailActivity.this, "اتنسخت الإحداثيات", android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        } catch (Throwable t) { }
+
         View backbtnBackDetail = findViewById(R.id.btnBackDetail);
         if (backbtnBackDetail != null) backbtnBackDetail.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }

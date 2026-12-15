@@ -602,6 +602,21 @@ public class MainActivity extends Activity {
         permContainer.addView(row);
     }
 
+    /** عنوان المجموعة في السجل: اليوم / أمس / التاريخ. */
+    private String dayGroup(long ts) {
+        java.util.Calendar today = java.util.Calendar.getInstance();
+        java.util.Calendar day = java.util.Calendar.getInstance();
+        day.setTimeInMillis(ts);
+        boolean sameDay = today.get(java.util.Calendar.YEAR) == day.get(java.util.Calendar.YEAR)
+                && today.get(java.util.Calendar.DAY_OF_YEAR) == day.get(java.util.Calendar.DAY_OF_YEAR);
+        if (sameDay) return "اليوم";
+        today.add(java.util.Calendar.DAY_OF_YEAR, -1);
+        boolean yesterday = today.get(java.util.Calendar.YEAR) == day.get(java.util.Calendar.YEAR)
+                && today.get(java.util.Calendar.DAY_OF_YEAR) == day.get(java.util.Calendar.DAY_OF_YEAR);
+        if (yesterday) return "أمس";
+        return new SimpleDateFormat("dd/MM/yyyy", Locale.US).format(new java.util.Date(ts));
+    }
+
     private void refreshPausedBanner() {
         try {
             final TextView b = (TextView) findViewById(R.id.bannerPaused);
@@ -706,8 +721,20 @@ public class MainActivity extends Activity {
         txtEmpty.setVisibility(View.GONE);
         LayoutInflater inf = LayoutInflater.from(this);
         SimpleDateFormat fmt = new SimpleDateFormat("dd/MM  HH:mm", Locale.US);
+        String lastGroup = "";
         for (int i = 0; i < shown.size(); i++) {
             final Attempt a = shown.get(i);
+            String group = dayGroup(a.ts);
+            if (!group.equals(lastGroup)) {
+                lastGroup = group;
+                TextView head = new TextView(this);
+                head.setText(group);
+                head.setTextSize(12);
+                head.setTextColor(Color.parseColor("#FF8A95"));
+                head.setGravity(Gravity.RIGHT);
+                head.setPadding(6, 14, 6, 6);
+                listContainer.addView(head);
+            }
             View row = inf.inflate(R.layout.item_attempt, listContainer, false);
             TextView time = (TextView) row.findViewById(R.id.itemTime);
             TextView place = (TextView) row.findViewById(R.id.itemPlace);
