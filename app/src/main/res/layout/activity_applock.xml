@@ -82,4 +82,15 @@
         android:layout_height="54dp"
         android:layout_marginTop="12dp"
         android:text="حفظ" />
+
+<Button
+    android:id="@+id/btnBackAppLock"
+    android:layout_width="match_parent"
+    android:layout_height="50dp"
+    android:layout_marginTop="12dp"
+    android:background="@drawable/btn_dark"
+    android:stateListAnimator="@null"
+    android:text="رجوع"
+    android:textColor="@color/text_primary"
+    android:textSize="14sp" />
 </LinearLayout>

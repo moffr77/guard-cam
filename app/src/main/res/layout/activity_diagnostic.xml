@@ -98,5 +98,16 @@
             android:text="التجارب تستخدم نفس الكود الذي يعمل وقت الحدث — وليست محاكاة."
             android:textColor="@color/text_muted"
             android:textSize="11sp" />
+        <Button
+            android:id="@+id/btnBackDiag"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/btn_dark"
+            android:stateListAnimator="@null"
+            android:text="رجوع"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
     </LinearLayout>
 </ScrollView>

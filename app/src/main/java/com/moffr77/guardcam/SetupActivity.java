@@ -17,6 +17,11 @@ public class SetupActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_setup);
+
+        View backbtnBackSetup = findViewById(R.id.btnBackSetup);
+        if (backbtnBackSetup != null) backbtnBackSetup.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { finish(); }
+        });
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         prefs = new Prefs(this);
 

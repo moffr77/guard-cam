@@ -271,7 +271,7 @@
                 android:layout_marginTop="14dp"
                 android:background="@drawable/btn_primary"
                 android:stateListAnimator="@null"
-                android:text="عرض السجل الكامل"
+                android:text="فتح السجل الكامل"
                 android:textColor="@color/on_accent"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -302,7 +302,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/btn_outline"
                     android:stateListAnimator="@null"
-                    android:text="⌖ موقع الجهاز"
+                    android:text="⌖ تحديد موقع الجهاز الآن"
                     android:textColor="@color/accent"
                     android:textSize="13sp" />
 
@@ -314,7 +314,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/btn_dark"
                     android:stateListAnimator="@null"
-                    android:text="▶ تجربة الآن"
+                    android:text="▶ تجربة التقاط صورة الآن"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -334,7 +334,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
-                android:text="▦ الميزات"
+                android:text="▦ كل الميزات"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp" />
 
@@ -606,7 +606,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
-                android:text="▤ الألبوم"
+                android:text="▤ الألبوم (صور وفيديو)"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -619,7 +619,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
-                android:text="↓ تصدير"
+                android:text="↓ تصدير السجل"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 

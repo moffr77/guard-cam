@@ -53,6 +53,11 @@ public class DiagnosticActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_diagnostic);
+
+        View backbtnBackDiag = findViewById(R.id.btnBackDiag);
+        if (backbtnBackDiag != null) backbtnBackDiag.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { finish(); }
+        });
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         prefs = new Prefs(this);
         box = (LinearLayout) findViewById(R.id.diagBox);

@@ -127,15 +127,30 @@ public class MainActivity extends Activity {
         });
         findViewById(R.id.btnFullLog).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                try {
-                    View target = findViewById(R.id.filterContainer);
-                    if (mainScroll != null && target != null) mainScroll.smoothScrollTo(0, target.getTop() - 20);
-                } catch (Throwable t) { }
+                startActivity(new Intent(MainActivity.this, NotificationsActivity.class));
             }
         });
         findViewById(R.id.btnGrantAll).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { requestPerms(); }
         });
+        // كارتا «آخر محاولة» و«آخر موقع» بيفتحوا الشاشة اللي فيها التفاصيل الكاملة.
+        View statLast = findViewById(R.id.txtStatLast);
+        if (statLast != null && statLast.getParent() instanceof View) {
+            ((View) statLast.getParent()).setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    startActivity(new Intent(MainActivity.this, NotificationsActivity.class));
+                }
+            });
+        }
+        View statLoc = findViewById(R.id.txtStatLoc);
+        if (statLoc != null && statLoc.getParent() instanceof View) {
+            ((View) statLoc.getParent()).setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    startActivity(new Intent(MainActivity.this, MapActivity.class));
+                }
+            });
+        }
+
         findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(MainActivity.this, SettingsActivity.class)); }
         });

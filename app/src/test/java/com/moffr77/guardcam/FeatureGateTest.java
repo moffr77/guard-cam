@@ -160,4 +160,20 @@ public class FeatureGateTest {
         p.setEnabled(false);
         assertFalse(Rules.bootStart(p));
     }
+
+    @Test
+    public void everyFeatureCardIsCompleteAndAlive() {
+        String[][] f = FeaturesActivity.features();
+        assertEquals("لازم ١٦ ميزة", 16, f.length);
+        for (String[] row : f) {
+            assertEquals("كل صف ٦ أعمدة", 6, row.length);
+            assertTrue("اسم الميزة مش فاضي", row[1] != null && row[1].length() > 2);
+            assertTrue("حالة معروفة: " + row[1],
+                    "مُفعّلة".equals(row[2]) || "جزئية".equals(row[2]) || "قيد التنفيذ".equals(row[2]));
+            assertTrue("شرح للميزة: " + row[1], row[3] != null && row[3].length() > 20);
+            assertTrue("طريقة التفعيل: " + row[1], row[4] != null && row[4].length() > 10);
+            int target = Integer.parseInt(row[5]);
+            assertTrue("هدف التنقل معروف: " + row[1], target >= 0 && target <= 5);
+        }
+    }
 }

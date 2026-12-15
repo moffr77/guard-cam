@@ -37,6 +37,11 @@ public class SettingsActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+
+        View backbtnBackSettings = findViewById(R.id.btnBackSettings);
+        if (backbtnBackSettings != null) backbtnBackSettings.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { finish(); }
+        });
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         prefs = new Prefs(this);
 

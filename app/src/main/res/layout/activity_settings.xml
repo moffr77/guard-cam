@@ -1063,5 +1063,16 @@
             android:text="🗑 مسح كل السجلات والصور"
             android:textColor="@color/red"
             android:textSize="14sp" />
+        <Button
+            android:id="@+id/btnBackSettings"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/btn_dark"
+            android:stateListAnimator="@null"
+            android:text="رجوع"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
     </LinearLayout>
 </ScrollView>

@@ -25,6 +25,11 @@ public class HowToActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_howto);
+
+        View backbtnBackHowTo = findViewById(R.id.btnBackHowTo);
+        if (backbtnBackHowTo != null) backbtnBackHowTo.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { finish(); }
+        });
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
         video = (VideoView) findViewById(R.id.videoHowTo);

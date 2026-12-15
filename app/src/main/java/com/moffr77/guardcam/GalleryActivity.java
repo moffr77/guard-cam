@@ -30,6 +30,11 @@ public class GalleryActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_gallery);
+
+        View backbtnBackGallery = findViewById(R.id.btnBackGallery);
+        if (backbtnBackGallery != null) backbtnBackGallery.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { finish(); }
+        });
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
         LinearLayout grid = (LinearLayout) findViewById(R.id.grid);

@@ -43,7 +43,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="right"
                     android:letterSpacing="0.03"
-                    android:text="الموقع المباشر"
+                    android:text="مسار الجهاز"
                     android:textColor="@color/text_primary"
                     android:textSize="21sp"
                     android:textStyle="bold" />
@@ -53,7 +53,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:gravity="right"
-                    android:text="مسار تحرّك الجهاز من الأحداث المسجّلة"
+                    android:text="نقاط الموقع المسجّلة مع الأحداث — اضغط «عرض في الخرائط» لفتح آخر نقطة"
                     android:textColor="@color/accent"
                     android:textSize="11sp" />
             </LinearLayout>
