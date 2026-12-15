@@ -73,6 +73,19 @@ public class MainActivity extends Activity {
         // الأيقونة ظاهرة دايمًا (نسخ قديمة كانت بتخفيها).
         Launcher.ensureVisible(this);
 
+        // قفل التطبيق نفسه (اختياري): كلمة المرور قبل ما حد يشوف السجل
+        if (prefs.appGate() && prefs.pass() != null && prefs.pass().indexOf(':') > 0
+                && System.currentTimeMillis() - prefs.unlockAt() > 120000L) {
+            Intent gate = new Intent(this, LockActivity.class);
+            gate.putExtra("pkg", getPackageName());
+            gate.putExtra("gate", true);
+            startActivity(gate);
+            finish();
+            return;
+        }
+
+        filter = prefs.lastFilter();
+
         txtStatus = (TextView) findViewById(R.id.txtStatus);
         txtStatusSub = (TextView) findViewById(R.id.txtStatusSub);
         txtEmpty = (TextView) findViewById(R.id.txtEmpty);
@@ -318,6 +331,7 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         try {
+            if (txtEmail == null) return; // الشاشة بتقفل نفسها (قفل التطبيق) قبل ربط العناصر
             refreshPausedBanner();
             int pend = Queue.pendingCount(this);
             View flush = findViewById(R.id.btnFlushQueue);
@@ -660,6 +674,7 @@ public class MainActivity extends Activity {
             chip.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     filter = key;
+                    new Prefs(MainActivity.this).setLastFilter(key);
                     buildFilters();
                     buildTimeline();
                 }

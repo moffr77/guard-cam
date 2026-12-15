@@ -568,6 +568,28 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        Switch gate = (Switch) findViewById(R.id.swAppGate);
+        if (gate != null) {
+            gate.setChecked(p.appGate());
+            gate.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                public void onCheckedChanged(CompoundButton b, boolean checked) {
+                    if (binding) return;
+                    if (checked) {
+                        Prefs q = new Prefs(SettingsActivity.this);
+                        boolean hasPass = q.pass() != null && q.pass().indexOf(':') > 0;
+                        if (!hasPass) {
+                            Toast.makeText(SettingsActivity.this, "عيّن كلمة المرور الأول من الإعداد الأولي", Toast.LENGTH_LONG).show();
+                            binding = true;
+                            b.setChecked(false);
+                            binding = false;
+                            return;
+                        }
+                    }
+                    new Prefs(SettingsActivity.this).setAppGate(checked);
+                }
+            });
+        }
+
         findViewById(R.id.btnAbout).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(SettingsActivity.this, AboutActivity.class)); }
         });

@@ -51,6 +51,14 @@ public class Prefs {
         sp.edit().putString("autoCheckJson", json == null ? "" : json).putLong("autoCheckAt", at).apply();
     }
 
+    /** قفل التطبيق نفسه بكلمة المرور عند فتحه. */
+    public boolean appGate() { return sp.getBoolean("appGate", false); }
+    public void setAppGate(boolean v) { sp.edit().putBoolean("appGate", v).apply(); }
+
+    /** آخر فلتر وبحث استخدمهم المستخدم. */
+    public String lastFilter() { return sp.getString("lastFilter", "all"); }
+    public void setLastFilter(String v) { sp.edit().putString("lastFilter", v == null ? "all" : v).apply(); }
+
     /** إيقاف مؤقت للحماية (مثلاً وانت مسافر) — بيرجع لوحده بعد المدة. */
     public long pauseUntil() { return sp.getLong("pauseUntil", 0L); }
     public void setPauseUntil(long ts) { sp.edit().putLong("pauseUntil", ts).apply(); }

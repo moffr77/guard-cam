@@ -279,6 +279,10 @@ public class GuardService extends Service implements SensorEventListener {
             pause.setAction(p.paused() ? PauseReceiver.ACTION_RESUME : PauseReceiver.ACTION_PAUSE);
             PendingIntent pp = PendingIntent.getBroadcast(this, 2, pause, pendingFlags());
             b.addAction(0, p.paused() ? "تشغيل الآن" : "إيقاف مؤقت ساعة", pp);
+            Intent lock = new Intent(this, LockNowReceiver.class);
+            lock.setAction(LockNowReceiver.ACTION);
+            PendingIntent lp = PendingIntent.getBroadcast(this, 3, lock, pendingFlags());
+            b.addAction(0, "اقفل الجهاز", lp);
             if (p.paused()) b.setContentText("الحماية موقوفة مؤقتًا — فاضل " + p.pauseMinutesLeft() + " دقيقة");
         } catch (Throwable t) { }
         return b.build();
