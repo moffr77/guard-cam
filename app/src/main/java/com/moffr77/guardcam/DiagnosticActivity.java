@@ -168,6 +168,21 @@ public class DiagnosticActivity extends Activity {
     }
 
     private void buildStatic() {
+        // نتايج الفحص التلقائي اللي اشتغل أول ما التطبيق فتح
+        List<AutoCheck.Item> auto = AutoCheck.last(this);
+        if (!auto.isEmpty()) {
+            addRow("⏱ الفحص التلقائي", "اتعمل لوحده أول ما التطبيق فتح — النتايج تحت", null, null, null);
+            for (int i = 0; i < auto.size(); i++) {
+                AutoCheck.Item it = auto.get(i);
+                addRow(it.name, it.detail, Boolean.valueOf(it.ok), null, null);
+            }
+        }
+        addRow("▣ توكن الجهاز",
+                prefs.tokenVerified()
+                        ? ("متأكد على " + prefs.tokenEmail() + " — الأحداث بتتبعت عليه بس")
+                        : "لسه ما اتأكدش — من الإعدادات ← الإعداد الأولي، اكتب كود التأكيد",
+                prefs.tokenVerified() ? Boolean.TRUE : null, null, null);
+
         addRow("📷 صلاحية الكاميرا", "بتصوّر اللي بيفتح التليفون من الكاميرا الأمامية", has(Manifest.permission.CAMERA), null, null);
         addRow("♪ صلاحية المايك", "بتسجّل الصوت وقت المحاولات", has(Manifest.permission.RECORD_AUDIO), null, null);
         addRow("⌖ صلاحية الموقع", "بترفع مكان التليفون وقت الحدث",

@@ -60,7 +60,7 @@ public final class Uploader {
                 byte[] mp4 = readFile(a.videoPath);
                 if (mp4 != null && mp4.length > 0) {
                     if (mp4.length > 4 * 1024 * 1024) {
-                        String link = uploadLarge(endpoint, mp4, new File(a.videoPath).getName());
+                        String link = uploadLarge(ctx, endpoint, mp4, new File(a.videoPath).getName());
                         if (link != null) body.put("videoUrl", link);
                         else body.put("video", Base64.encodeToString(mp4, Base64.NO_WRAP));
                     } else {
@@ -77,6 +77,7 @@ public final class Uploader {
             conn.setRequestMethod("POST");
             conn.setDoOutput(true);
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            conn.setRequestProperty("x-device-token", new Prefs(ctx).deviceToken());
             conn.setFixedLengthStreamingMode(payload.length);
             OutputStream os = conn.getOutputStream();
             os.write(payload);
@@ -86,6 +87,58 @@ public final class Uploader {
             int code = conn.getResponseCode();
             InputStream is = code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream();
             String text = readAll(is);
+            if (code >= 200 && code < 300) return null;
+            return "HTTP " + code + ": " + trim(text);
+        } catch (Throwable t) {
+            return String.valueOf(t.getMessage() == null ? t.toString() : t.getMessage());
+        } finally {
+            try { if (conn != null) conn.disconnect(); } catch (Throwable t) { }
+        }
+    }
+
+    /** بيسجّل توكن الجهاز على الإيميل: السيرفر بيبعت كود على الإيميل. null معناها تمام. */
+    public static String register(Context ctx, String email) {
+        return postJson(ctx, "/register", "{\"email\":\"" + clean(email) + "\"}");
+    }
+
+    /** تأكيد الكود: التوكن بيتقفل على الإيميل. null معناها تمام. */
+    public static String verify(Context ctx, String code) {
+        return postJson(ctx, "/verify", "{\"code\":\"" + clean(code) + "\"}");
+    }
+
+    private static String clean(String s) {
+        if (s == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '"' || c == '\\' || c < 32) continue;
+            sb.append(c);
+        }
+        return sb.toString();
+    }
+
+    private static String postJson(Context ctx, String path, String jsonBody) {
+        String endpoint = new Prefs(ctx).endpoint();
+        if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "مفيش عنوان سيرفر مضبوط";
+        if (!endpoint.toLowerCase(java.util.Locale.US).startsWith("https://")) return "عنوان السيرفر لازم يكون https";
+        HttpURLConnection conn = null;
+        try {
+            String base = endpoint.endsWith("/") ? endpoint.substring(0, endpoint.length() - 1) : endpoint;
+            byte[] payload = jsonBody.getBytes("UTF-8");
+            conn = (HttpURLConnection) new URL(base + path).openConnection();
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
+            conn.setRequestMethod("POST");
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            conn.setRequestProperty("x-device-token", new Prefs(ctx).deviceToken());
+            conn.setFixedLengthStreamingMode(payload.length);
+            OutputStream os = conn.getOutputStream();
+            os.write(payload);
+            os.flush();
+            os.close();
+            int code = conn.getResponseCode();
+            String text = readAll(code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream());
             if (code >= 200 && code < 300) return null;
             return "HTTP " + code + ": " + trim(text);
         } catch (Throwable t) {
@@ -119,7 +172,7 @@ public final class Uploader {
     }
 
     /** Stores a big video on the Worker and returns a download link, or null. */
-    private static String uploadLarge(String endpoint, byte[] bytes, String name) {
+    private static String uploadLarge(Context ctx, String endpoint, byte[] bytes, String name) {
         HttpURLConnection conn = null;
         try {
             JSONObject body = new JSONObject();
@@ -134,6 +187,7 @@ public final class Uploader {
             conn.setRequestMethod("POST");
             conn.setDoOutput(true);
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            conn.setRequestProperty("x-device-token", new Prefs(ctx).deviceToken());
             conn.setFixedLengthStreamingMode(payload.length);
             OutputStream os = conn.getOutputStream();
             os.write(payload);

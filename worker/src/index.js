@@ -11,7 +11,7 @@ const DAILY_MAIL_CAP = 90;          // حماية حصة جيميل اليومي
 const VIDEO_PER_HOUR = 10;          // لكل IP
 const DAILY_VIDEO_CAP = 60;
 const MAX_BODY_BYTES = 12 * 1024 * 1024;
-const DEFAULT_ALLOWED = "moffr77@gmail.com";
+const DEFAULT_ALLOWED = ""; // فاضي = مفيش قايمة صارمة (الأمان بيجي من حدود الإرسال)
 
 export default {
   async fetch(request, env) {
@@ -23,7 +23,13 @@ export default {
     if (request.method === "POST" && path === "/video") {
       return uploadVideo(request, env);
     }
-    if (request.method === "GET") return json({ ok: true, service: "kashef-ellosoos-mail" }, 200);
+    if (request.method === "POST" && path === "/register") {
+      return registerDevice(request, env);
+    }
+    if (request.method === "POST" && path === "/verify") {
+      return verifyDevice(request, env);
+    }
+    if (request.method === "GET") return json({ ok: true, service: "kashef-ellosoos-mail", v: "token-3", path: path }, 200);
     if (request.method !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
 
     const ip = request.headers.get("cf-connecting-ip") || "unknown";
@@ -45,11 +51,27 @@ export default {
     if (!to || !EMAIL_RE.test(to)) {
       return json({ ok: false, error: "invalid recipient email" }, 400);
     }
-    // المستلم لازم يكون إيميل متحقق/مسجّل عند صاحب التطبيق، مش أي إيميل
+    // التوكن: لو الجهاز متحقق، مسموح يبعت لإيميله هو بس
+    const token = deviceToken(request);
+    const bound = await boundEmail(env, token);
+    if (bound && bound !== to) {
+      await remember(env, "rej:" + to);
+      return json({ ok: false, error: "device token is bound to a different email" }, 403);
+    }
+    // قايمة اختيارية لصاحب التطبيق (لو ظبّطها)
     const allowed = allowedRecipients(env);
-    if (allowed.indexOf(to) === -1) {
+    if (allowed.length > 0 && allowed.indexOf(to) === -1) {
+      await remember(env, "rej:" + to);
       return json({ ok: false, error: "recipient not registered for this app" }, 403);
     }
+    // حد لكل مستلم على حدة، عشان محدش يستخدم السيرفر كـrelay لبعت رسايل كتير
+    if (!(await allowKV(env, "to-h:" + to, "all", 12))) {
+      return json({ ok: false, error: "too many messages to this recipient (hour)" }, 429);
+    }
+    if (!(await underDailyCap(env, "to-d:" + to, 30))) {
+      return json({ ok: false, error: "too many messages to this recipient (day)" }, 429);
+    }
+    await remember(env, "to:" + to);
     if (!(await underDailyCap(env, "mail", DAILY_MAIL_CAP))) {
       return json({ ok: false, error: "daily mail cap reached" }, 429);
     }
@@ -62,14 +84,8 @@ export default {
       } catch (e) { }
     }
 
-    const apiKey = env.BREVO_API_KEY || env.RESEND_API_KEY;
-    if (!apiKey) return json({ ok: false, error: "mail api key missing" }, 500);
-
     const kind = typeof data.kind === "string" ? data.kind.slice(0, 40) : "unlock";
     if (typeof data.note === "string" && data.note.length > 600) data.note = data.note.slice(0, 600);
-    const from = env.MAIL_FROM || "moffr77@gmail.com";
-    const fromName = env.MAIL_FROM_NAME || "كاشف اللصوص";
-
     const attachments = [];
     if (typeof data.photo === "string" && data.photo.length > 100) {
       attachments.push({ name: `photo-${stamp(data.time)}.jpg`, content: data.photo });
@@ -85,84 +101,12 @@ export default {
     const subject = subjectFor(kind, data.time);
     const html = htmlFor(kind, data, attachments.length, videoUrl);
 
-    if (env.APPS_SCRIPT_URL) {
-      const body = {
-        to,
-        subject,
-        html,
-        text: `${subject}\n${data.address || ""}`,
-        attachments: attachments.map((a) => ({
-          name: a.name,
-          mimeType: a.name.endsWith(".jpg") ? "image/jpeg" : a.name.endsWith(".mp4") ? "video/mp4" : "audio/mp4",
-          content: a.content,
-        })),
-      };
-      let res;
-      try {
-        res = await fetch(env.APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(body),
-          redirect: "follow",
-        });
-      } catch (e) {
-        return json({ ok: false, error: `gmail relay failed: ${e}` }, 502);
-      }
-      const text = await res.text();
-      const parsed = safeJson(text);
-      if (!res.ok || parsed.ok === false) {
-        return json({ ok: false, error: `gmail relay ${res.status}: ${text.slice(0, 300)}` }, 502);
-      }
-      if (evId && env.VIDEOS) {
-        try { await env.VIDEOS.put(`seen:${evId}`, "1", { expirationTtl: 3600 }); } catch (e) { }
-      }
-      return json({ ok: true, via: "gmail" }, 200);
+    const sent = await sendMail(env, to, subject, html, `${subject}\n${data.address || ""}`, attachments);
+    if (!sent.ok) return json({ ok: false, error: sent.error }, 502);
+    if (evId && env.VIDEOS) {
+      try { await env.VIDEOS.put(`seen:${evId}`, "1", { expirationTtl: 3600 }); } catch (e) { }
     }
-
-    if (env.BREVO_API_KEY) {
-      const body = {
-        sender: { email: from, name: fromName },
-        to: [{ email: to }],
-        subject,
-        htmlContent: html,
-      };
-      if (attachments.length) body.attachment = attachments;
-      let res;
-      try {
-        res = await fetch("https://api.brevo.com/v3/smtp/email", {
-          method: "POST",
-          headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
-          body: JSON.stringify(body),
-        });
-      } catch (e) {
-        return json({ ok: false, error: `brevo request failed: ${e}` }, 502);
-      }
-      const text = await res.text();
-      if (!res.ok) return json({ ok: false, error: `brevo ${res.status}: ${text.slice(0, 300)}` }, 502);
-      return json({ ok: true, id: safeJson(text).messageId || null }, 200);
-    }
-
-    const payload = {
-      from: env.MAIL_FROM_RESEND || "onboarding@resend.dev",
-      to: [to],
-      subject,
-      html,
-      attachments: attachments.map((a) => ({ filename: a.name, content: a.content })),
-    };
-    if (!payload.attachments.length) delete payload.attachments;
-    let res;
-    try {
-      res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-    } catch (e) {
-      return json({ ok: false, error: `resend request failed: ${e}` }, 502);
-    }
-    const text = await res.text();
-    if (!res.ok) return json({ ok: false, error: `resend ${res.status}: ${text.slice(0, 300)}` }, 502);
-    return json({ ok: true, id: safeJson(text).id || null }, 200);
+    return json({ ok: true, via: sent.via, id: sent.id || null }, 200);
   },
 };
 
@@ -177,6 +121,84 @@ function allow(ip) {
   hits.set(ip, arr);
   if (hits.size > 5000) hits.clear();
   return true;
+}
+
+function deviceToken(request) {
+  const t = request.headers.get("x-device-token") || "";
+  return /^[a-f0-9]{16,64}$/i.test(t.trim()) ? t.trim().toLowerCase() : "";
+}
+
+async function boundEmail(env, token) {
+  if (!token || !env.VIDEOS) return "";
+  try {
+    const v = await env.VIDEOS.get("dev:" + token);
+    return v ? String(v).toLowerCase() : "";
+  } catch (e) {
+    return "";
+  }
+}
+
+/** المستخدم بيسجّل إيميله: بنبعتله كود ٦ أرقام على نفس الإيميل. */
+async function registerDevice(request, env) {
+  const token = deviceToken(request);
+  if (!token) return json({ ok: false, error: "missing device token" }, 400);
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  if (!(await allowKV(env, "reg", ip, 5))) return json({ ok: false, error: "too many registrations (hour)" }, 429);
+  if (!(await allowKV(env, "reg-t:" + token, ip, 3))) return json({ ok: false, error: "too many registrations for this device" }, 429);
+
+  let data;
+  try { data = await request.json(); } catch (e) { return json({ ok: false, error: "bad json" }, 400); }
+  const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
+  if (!EMAIL_RE.test(email)) return json({ ok: false, error: "invalid email" }, 400);
+
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  try {
+    await env.VIDEOS.put("pend:" + token, JSON.stringify({ email, code, ts: Date.now() }), { expirationTtl: 1800 });
+  } catch (e) {
+    return json({ ok: false, error: "storage error" }, 502);
+  }
+
+  const html = `<!doctype html><html dir="rtl" lang="ar"><body style="margin:0;background:#0a0a0a;padding:24px;font-family:Arial,sans-serif">
+  <div style="max-width:520px;margin:0 auto;background:#151515;border:1px solid #2a2a2a;border-radius:16px;padding:20px;color:#f5f1e6">
+    <h2 style="margin:0 0 6px;color:#e01b1b;font-size:20px">كاشف اللصوص</h2>
+    <p style="margin:0 0 14px;color:#b0a4a4;font-size:13px">كود تأكيد الإيميل بتاعك</p>
+    <p style="font-size:34px;font-weight:700;letter-spacing:8px;margin:8px 0 16px">${code}</p>
+    <p style="margin:0;color:#b0a4a4;font-size:12px">اكتب الكود في التطبيق عشان الأحداث تتبعت على الإيميل ده. الكود صالح ٣٠ دقيقة. لو مش أنت اللي طلبته، تجاهل الرسالة.</p>
+  </div></body></html>`;
+  const sent = await sendMail(env, email, "كاشف اللصوص — كود تأكيد الإيميل", html, "كودك: " + code);
+  if (!sent.ok) return json({ ok: false, error: "could not send code: " + (sent.error || "") }, 502);
+  return json({ ok: true, sent: true }, 200);
+}
+
+/** تأكيد الكود: التوكن يتقفل على الإيميل ده. */
+async function verifyDevice(request, env) {
+  const token = deviceToken(request);
+  if (!token) return json({ ok: false, error: "missing device token" }, 400);
+  let data;
+  try { data = await request.json(); } catch (e) { return json({ ok: false, error: "bad json" }, 400); }
+  const code = typeof data.code === "string" ? data.code.trim() : String(data.code || "");
+  if (!/^[0-9]{6}$/.test(code)) return json({ ok: false, error: "invalid code format" }, 400);
+
+  let pend = null;
+  try { pend = await env.VIDEOS.get("pend:" + token); } catch (e) { }
+  if (!pend) return json({ ok: false, error: "no pending code for this device" }, 400);
+  let p;
+  try { p = JSON.parse(pend); } catch (e) { return json({ ok: false, error: "corrupt pending" }, 500); }
+  if (String(p.code) !== code) return json({ ok: false, error: "wrong code" }, 403);
+
+  try {
+    await env.VIDEOS.put("dev:" + token, String(p.email).toLowerCase());
+    await env.VIDEOS.put("email:" + String(p.email).toLowerCase(), token);
+    await env.VIDEOS.delete("pend:" + token);
+  } catch (e) {
+    return json({ ok: false, error: "storage error" }, 502);
+  }
+  return json({ ok: true, email: p.email }, 200);
+}
+
+async function remember(env, key) {
+  if (!env.VIDEOS) return;
+  try { await env.VIDEOS.put(key, String(Date.now()), { expirationTtl: 60 * 60 * 24 * 30 }); } catch (e) { }
 }
 
 function allowedRecipients(env) {
@@ -212,6 +234,89 @@ async function underDailyCap(env, bucket, limit) {
   } catch (e) {
     return true;
   }
+}
+
+/** بيبعت إيميل عن طريق Apps Script (جيميل) أو Brevo أو Resend — اللي متظبط في الـsecrets. */
+async function sendMail(env, to, subject, html, text, attachments) {
+  const list = attachments || [];
+  if (env.APPS_SCRIPT_URL) {
+    const body = {
+      to,
+      subject,
+      html,
+      text: text || subject,
+      attachments: list.map((a) => ({
+        name: a.name,
+        mimeType: a.name.endsWith(".jpg") ? "image/jpeg" : a.name.endsWith(".mp4") ? "video/mp4" : "audio/mp4",
+        content: a.content,
+      })),
+    };
+    let res;
+    try {
+      res = await fetch(env.APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+        redirect: "follow",
+      });
+    } catch (e) {
+      return { ok: false, error: `gmail relay failed: ${e}` };
+    }
+    const txt = await res.text();
+    const parsed = safeJson(txt);
+    if (!res.ok || parsed.ok === false) {
+      return { ok: false, error: `gmail relay ${res.status}: ${txt.slice(0, 300)}` };
+    }
+    return { ok: true, via: "gmail" };
+  }
+
+  const apiKey = env.BREVO_API_KEY || env.RESEND_API_KEY;
+  if (!apiKey) return { ok: false, error: "mail api key missing" };
+
+  if (env.BREVO_API_KEY) {
+    const body = {
+      sender: { email: env.MAIL_FROM || "moffr77@gmail.com", name: env.MAIL_FROM_NAME || "كاشف اللصوص" },
+      to: [{ email: to }],
+      subject,
+      htmlContent: html,
+    };
+    if (list.length) body.attachment = list;
+    let res;
+    try {
+      res = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify(body),
+      });
+    } catch (e) {
+      return { ok: false, error: `brevo request failed: ${e}` };
+    }
+    const txt = await res.text();
+    if (!res.ok) return { ok: false, error: `brevo ${res.status}: ${txt.slice(0, 300)}` };
+    return { ok: true, via: "brevo", id: safeJson(txt).messageId || null };
+  }
+
+  const payload = {
+    from: env.MAIL_FROM_RESEND || "onboarding@resend.dev",
+    to: [to],
+    subject,
+    html,
+    attachments: list.map((a) => ({ filename: a.name, content: a.content })),
+  };
+  if (!payload.attachments.length) delete payload.attachments;
+  let res;
+  try {
+    res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch (e) {
+    return { ok: false, error: `resend request failed: ${e}` };
+  }
+  const txt = await res.text();
+  if (!res.ok) return { ok: false, error: `resend ${res.status}: ${txt.slice(0, 300)}` };
+  return { ok: true, via: "resend", id: safeJson(txt).id || null };
 }
 
 function subjectFor(kind, ms) {
@@ -269,7 +374,7 @@ function htmlFor(kind, data, attachmentCount, videoUrl) {
 }
 
 function json(obj, status) {
-  return new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json; charset=utf-8" } });
+  return new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 }
 
 function safeJson(text) {

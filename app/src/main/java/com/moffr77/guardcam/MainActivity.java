@@ -47,7 +47,8 @@ public class MainActivity extends Activity {
     private interface FeatureSetter { void set(boolean on); }
 
     private Prefs prefs;
-    private TextView txtStatus, txtStatusSub, txtEmpty, txtEmail, txtLastLoc, bannerSetup;
+    private TextView txtStatus, txtStatusSub, txtEmpty, txtEmail, txtLastLoc, bannerSetup, txtAutoCheck;
+    private static boolean autoCheckRanThisProcess = false;
     private Button btnToggle;
     private LinearLayout permContainer, listContainer, filterContainer, featureGrid;
     private BroadcastReceiver receiver;
@@ -77,6 +78,14 @@ public class MainActivity extends Activity {
         txtEmail = (TextView) findViewById(R.id.txtEmail);
         txtLastLoc = (TextView) findViewById(R.id.txtLastLoc);
         bannerSetup = (TextView) findViewById(R.id.bannerSetup);
+        txtAutoCheck = (TextView) findViewById(R.id.txtAutoCheck);
+        if (txtAutoCheck != null) {
+            txtAutoCheck.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    startActivity(new Intent(MainActivity.this, DiagnosticActivity.class));
+                }
+            });
+        }
         btnToggle = (Button) findViewById(R.id.btnToggle);
         permContainer = (LinearLayout) findViewById(R.id.permContainer);
         listContainer = (LinearLayout) findViewById(R.id.listContainer);
@@ -136,6 +145,36 @@ public class MainActivity extends Activity {
             else registerReceiver(receiver, f);
         } catch (Throwable t) { }
         refresh();
+        maybeAutoCheck();
+    }
+
+    /** فحص تلقائي أول ما التطبيق يفتح (مرة كل ١٠ دقايق على الأكثر). */
+    private void maybeAutoCheck() {
+        try {
+            if (txtAutoCheck == null) return;
+            if (autoCheckRanThisProcess) { updateAutoCheckText(); return; }
+            long last = prefs.autoCheckAt();
+            if (System.currentTimeMillis() - last < 10L * 60L * 1000L) { updateAutoCheckText(); return; }
+            autoCheckRanThisProcess = true;
+            txtAutoCheck.setText("الفحص التلقائي بيشتغل دلوقتي... (كاميرا، مايك، موقع، سيرفر)");
+            new Thread(new Runnable() {
+                public void run() {
+                    try { AutoCheck.run(MainActivity.this); } catch (Throwable t) { }
+                    runOnUiThread(new Runnable() {
+                        public void run() { updateAutoCheckText(); }
+                    });
+                }
+            }, "guardcam-autocheck").start();
+        } catch (Throwable t) { }
+    }
+
+    private void updateAutoCheckText() {
+        try {
+            String s = AutoCheck.summary(this);
+            txtAutoCheck.setText(s.length() == 0
+                    ? "الفحص التلقائي: لسه ما اتعملش — دوس هنا عشان تفتح فحص شامل"
+                    : ("الفحص التلقائي: " + s + " — دوس للتفاصيل"));
+        } catch (Throwable t) { }
     }
 
     @Override

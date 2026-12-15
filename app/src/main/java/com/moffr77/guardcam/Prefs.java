@@ -17,6 +17,33 @@ public class Prefs {
     public boolean enabled() { return sp.getBoolean("enabled", false); }
     public void setEnabled(boolean v) { sp.edit().putBoolean("enabled", v).apply(); }
 
+    /** توكن الجهاز: بيتولد أول تشغيل وبيتبعت مع كل طلب للسيرفر. */
+    public String deviceToken() {
+        String t = sp.getString("deviceToken", "");
+        if (t == null || t.length() < 16) {
+            StringBuilder sb = new StringBuilder();
+            java.security.SecureRandom r = new java.security.SecureRandom();
+            byte[] b = new byte[16];
+            r.nextBytes(b);
+            for (int i = 0; i < b.length; i++) sb.append(String.format("%02x", b[i]));
+            t = sb.toString();
+            sp.edit().putString("deviceToken", t).apply();
+        }
+        return t;
+    }
+
+    public boolean tokenVerified() { return sp.getBoolean("tokenVerified", false); }
+    public void setTokenVerified(boolean v) { sp.edit().putBoolean("tokenVerified", v).apply(); }
+
+    public String tokenEmail() { return sp.getString("tokenEmail", ""); }
+    public void setTokenEmail(String v) { sp.edit().putString("tokenEmail", v == null ? "" : v).apply(); }
+
+    public String autoCheckJson() { return sp.getString("autoCheckJson", ""); }
+    public long autoCheckAt() { return sp.getLong("autoCheckAt", 0L); }
+    public void setAutoCheck(String json, long at) {
+        sp.edit().putString("autoCheckJson", json == null ? "" : json).putLong("autoCheckAt", at).apply();
+    }
+
     /** الأيقونة مخفية من الشاشة (تتفتح بالكود السري أو من الإشعار). */
     public boolean iconHidden() { return sp.getBoolean("iconHidden", false); }
     public void setIconHidden(boolean v) { sp.edit().putBoolean("iconHidden", v).apply(); }

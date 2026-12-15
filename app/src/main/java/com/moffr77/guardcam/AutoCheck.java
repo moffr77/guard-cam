@@ -1,0 +1,194 @@
+package com.moffr77.guardcam;
+
+import android.app.NotificationManager;
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.PowerManager;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * فحص تلقائي بيشتغل أول ما التطبيق يفتح: بيختبر الصلاحيات والخدمة والسيرفر،
+ * وبيجرّب الكاميرا والمايك والموقع فعليًا لو الصلاحيات ممنوحة.
+ * النتيجة بتتخزن وتتعرض في الرئيسية وفي شاشة «فحص شامل».
+ */
+public final class AutoCheck {
+    public static final String KEY_JSON = "autoCheckJson";
+    public static final String KEY_AT = "autoCheckAt";
+
+    private AutoCheck() { }
+
+    public static class Item {
+        public String name = "";
+        public boolean ok = false;
+        public String detail = "";
+    }
+
+    private static boolean has(Context c, String perm) {
+        return c.checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** بيشتغل في ثريد منفصل، وبيرجّع النتيجة كمان. */
+    public static List<Item> run(final Context ctx) {
+        final List<Item> out = new ArrayList<Item>();
+        Prefs p = new Prefs(ctx);
+
+        add(out, "الكاميرا (صلاحية)", has(ctx, android.Manifest.permission.CAMERA), has(ctx, android.Manifest.permission.CAMERA) ? "ممنوحة" : "مرفوضة");
+        add(out, "المايك (صلاحية)", has(ctx, android.Manifest.permission.RECORD_AUDIO), has(ctx, android.Manifest.permission.RECORD_AUDIO) ? "ممنوحة" : "مرفوضة");
+        boolean loc = has(ctx, android.Manifest.permission.ACCESS_FINE_LOCATION) || has(ctx, android.Manifest.permission.ACCESS_COARSE_LOCATION);
+        add(out, "الموقع (صلاحية)", loc, loc ? "ممنوحة" : "مرفوضة");
+        boolean notif = Build.VERSION.SDK_INT < 33 || has(ctx, "android.permission.POST_NOTIFICATIONS");
+        add(out, "الإشعارات", notif, notif ? "شغالة" : "مرفوضة");
+        boolean phone = has(ctx, android.Manifest.permission.READ_PHONE_STATE);
+        add(out, "حالة الشريحة", phone, phone ? "ممنوحة" : "مرفوضة");
+
+        boolean admin = false;
+        try {
+            DevicePolicyManager dpm = (DevicePolicyManager) ctx.getSystemService(Context.DEVICE_POLICY_SERVICE);
+            admin = dpm != null && dpm.isAdminActive(new ComponentName(ctx, AdminReceiver.class));
+        } catch (Throwable t) { }
+        add(out, "مدير الجهاز", admin, admin ? "مفعّل" : "مش مفعّل");
+
+        boolean svc = false;
+        try {
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 23 && nm != null) {
+                android.service.notification.StatusBarNotification[] act = nm.getActiveNotifications();
+                if (act != null) for (int i = 0; i < act.length; i++) if (act[i] != null && act[i].getId() == 1001) svc = true;
+            }
+        } catch (Throwable t) { }
+        add(out, "خدمة الحماية", svc, svc ? "شغالة في الخلفية" : "مقفولة");
+
+        boolean batt = false;
+        try {
+            PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+            batt = pm != null && pm.isIgnoringBatteryOptimizations(ctx.getPackageName());
+        } catch (Throwable t) { }
+        add(out, "استثناء البطارية", batt, batt ? "مفعّل" : "مش مفعّل");
+
+        boolean online = Net.online(ctx);
+        add(out, "الإنترنت", online, online ? Net.describe(ctx) : "مفيش اتصال");
+
+        String perr = Uploader.ping(ctx);
+        add(out, "سيرفر الإرسال", perr == null, perr == null ? "بيرد تمام" : perr);
+
+        // ---- تجارب فعلية (لو الصلاحيات موجودة) ----
+        if (has(ctx, android.Manifest.permission.CAMERA)) {
+            try {
+                byte[] jpeg = CameraCapture.captureFront(ctx, 8000);
+                boolean ok = jpeg != null && jpeg.length > 1000;
+                add(out, "تجربة الكاميرا", ok, ok ? ("صورة " + (jpeg.length / 1024) + " كيلو") : "رجعت فاضية");
+            } catch (Throwable t) {
+                add(out, "تجربة الكاميرا", false, shortMsg(t));
+            }
+        } else {
+            add(out, "تجربة الكاميرا", false, "محتاج إذن الكاميرا");
+        }
+
+        if (has(ctx, android.Manifest.permission.RECORD_AUDIO)) {
+            AudioRecorder rec = new AudioRecorder();
+            try {
+                File f = rec.start(ctx);
+                Thread.sleep(2000);
+                File done = rec.stop();
+                long size = done == null ? 0 : done.length();
+                boolean ok = size > 1500;
+                add(out, "تجربة المايك", ok, ok ? ("تسجيل " + (size / 1024) + " كيلو") : "التسجيل طلع فاضي");
+                try { if (done != null) done.delete(); } catch (Throwable t) { }
+            } catch (Throwable t) {
+                try { rec.stop(); } catch (Throwable t2) { }
+                add(out, "تجربة المايك", false, shortMsg(t));
+            }
+        } else {
+            add(out, "تجربة المايك", false, "محتاج إذن المايك");
+        }
+
+        if (loc) {
+            LocationCapture.Loc l = LocationCapture.get(ctx, 12000);
+            boolean ok = l != null && l.hasFix;
+            add(out, "تجربة الموقع", ok, ok
+                    ? (l.sourceText() + " • " + String.format(java.util.Locale.US, "%.5f, %.5f", l.lat, l.lon))
+                    : "مفيش قراءة");
+        } else {
+            add(out, "تجربة الموقع", false, "محتاج إذن الموقع");
+        }
+
+        add(out, "توكن الجهاز", p.tokenVerified(), p.tokenVerified()
+                ? ("متأكد على " + p.tokenEmail()) : "لسه ما اتأكدش");
+
+        save(ctx, out);
+        return out;
+    }
+
+    private static void add(List<Item> list, String name, boolean ok, String detail) {
+        Item i = new Item();
+        i.name = name;
+        i.ok = ok;
+        i.detail = detail == null ? "" : detail;
+        list.add(i);
+    }
+
+    private static String shortMsg(Throwable t) {
+        String m = t.getMessage();
+        if (m == null) m = t.getClass().getSimpleName();
+        return m.length() > 90 ? m.substring(0, 90) : m;
+    }
+
+    private static void save(Context ctx, List<Item> items) {
+        try {
+            JSONArray arr = new JSONArray();
+            for (int i = 0; i < items.size(); i++) {
+                JSONObject o = new JSONObject();
+                o.put("n", items.get(i).name);
+                o.put("ok", items.get(i).ok);
+                o.put("d", items.get(i).detail);
+                arr.put(o);
+            }
+            Prefs p = new Prefs(ctx);
+            p.setAutoCheck(arr.toString(), System.currentTimeMillis());
+        } catch (Throwable t) { }
+    }
+
+    public static List<Item> last(Context ctx) {
+        List<Item> out = new ArrayList<Item>();
+        try {
+            String s = new Prefs(ctx).autoCheckJson();
+            if (s == null || s.length() == 0) return out;
+            JSONArray arr = new JSONArray(s);
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                Item it = new Item();
+                it.name = o.optString("n");
+                it.ok = o.optBoolean("ok");
+                it.detail = o.optString("d");
+                out.add(it);
+            }
+        } catch (Throwable t) { }
+        return out;
+    }
+
+    /** نص مختصر للرئيسية: «١٢ تمام • ٢ محتاجين تظبيط». */
+    public static String summary(Context ctx) {
+        List<Item> items = last(ctx);
+        if (items.isEmpty()) return "";
+        int ok = 0, bad = 0;
+        for (int i = 0; i < items.size(); i++) {
+            if (items.get(i).ok) ok++;
+            else bad++;
+        }
+        long at = new Prefs(ctx).autoCheckAt();
+        String when = "";
+        if (at > 0) {
+            when = " — " + new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US).format(new java.util.Date(at));
+        }
+        return (bad == 0 ? "كل الفحوصات تمام" : (bad + " محتاجين تظبيط")) + " (" + ok + "/" + items.size() + ")" + when;
+    }
+}
