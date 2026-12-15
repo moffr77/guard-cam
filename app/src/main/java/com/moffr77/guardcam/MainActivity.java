@@ -60,6 +60,7 @@ public class MainActivity extends Activity {
     private BroadcastReceiver receiver;
     private String filter = "all";
     private String query = "";
+    private boolean sortOldest = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -623,6 +624,26 @@ public class MainActivity extends Activity {
             });
             filterContainer.addView(chip);
         }
+
+        TextView sort = new TextView(this);
+        sort.setText(sortOldest ? "الأقدم أولًا" : "الأحدث أولًا");
+        sort.setTextSize(13);
+        sort.setGravity(Gravity.CENTER);
+        sort.setPadding(26, 12, 26, 12);
+        sort.setBackgroundResource(R.drawable.chip_off);
+        sort.setTextColor(Color.parseColor("#FF2E3F"));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.setMarginEnd(8);
+        sort.setLayoutParams(slp);
+        sort.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                sortOldest = !sortOldest;
+                buildFilters();
+                buildTimeline();
+            }
+        });
+        filterContainer.addView(sort);
     }
 
     private boolean matches(Attempt a) {
@@ -640,6 +661,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < list.size() && shown.size() < 40; i++) {
             if (matches(list.get(i))) shown.add(list.get(i));
         }
+        if (sortOldest) java.util.Collections.reverse(shown);
         if (shown.isEmpty()) {
             txtEmpty.setVisibility(View.VISIBLE);
             return;

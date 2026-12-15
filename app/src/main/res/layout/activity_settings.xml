@@ -922,6 +922,54 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
+                android:text="إيقاف مؤقت" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/txtPauseState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="right"
+                android:lineSpacingExtra="2dp"
+                android:text="الحماية شغالة"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnPauseToggle"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/btn_dark"
+                android:stateListAnimator="@null"
+                android:text="⏸ إيقاف الحماية مؤقتًا (ساعة)"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="3dp"
+                android:layout_height="16dp"
+                android:background="@drawable/rule_gold" />
+
+            <TextView
+                style="@style/SectionTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
                 android:text="صورة المتطفل على شاشة القفل" />
         </LinearLayout>
         <LinearLayout
@@ -1111,6 +1159,17 @@
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
                 android:text="⬇ تصدير نسخة احتياطية (ZIP)"
+                android:textColor="@color/accent"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnRestore"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/btn_dark"
+                android:stateListAnimator="@null"
+                android:text="⬆ استرجاع نسخة احتياطية"
                 android:textColor="@color/accent"
                 android:textSize="14sp" />
         </LinearLayout>

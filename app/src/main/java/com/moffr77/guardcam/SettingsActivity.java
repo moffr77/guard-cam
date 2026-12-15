@@ -23,6 +23,8 @@ import android.widget.Toast;
 import java.io.File;
 
 public class SettingsActivity extends Activity {
+
+    private static final int REQ_RESTORE = 2001;
     private Prefs prefs;
     private Switch swEnabled, swVideo, swMotion, swCharger, swAppLock, swAutoStart;
     private Switch swShutdown, swRepeat, swSms;
@@ -420,6 +422,52 @@ public class SettingsActivity extends Activity {
         return "٣٠ ثانية";
     }
 
+    private void refreshPause() {
+        try {
+            Prefs p = new Prefs(this);
+            TextView t = (TextView) findViewById(R.id.txtPauseState);
+            Button b = (Button) findViewById(R.id.btnPauseToggle);
+            if (p.paused()) {
+                t.setText("الحماية موقوفة مؤقتًا — فاضل " + p.pauseMinutesLeft() + " دقيقة وهترجع لوحدها.");
+                b.setText("▶ رجوع فورًا");
+            } else {
+                t.setText("الحماية شغالة.");
+                b.setText("⏸ إيقاف الحماية مؤقتًا (ساعة)");
+            }
+        } catch (Throwable t) { }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_RESTORE || res != RESULT_OK || data == null || data.getData() == null) return;
+        final android.net.Uri uri = data.getData();
+        Toast.makeText(this, "بسترجع النسخة…", Toast.LENGTH_SHORT).show();
+        new Thread(new Runnable() {
+            public void run() {
+                int[] r;
+                try {
+                    java.io.InputStream in = getContentResolver().openInputStream(uri);
+                    r = Backup.restore(SettingsActivity.this, in);
+                    if (in != null) in.close();
+                } catch (Throwable t) {
+                    r = null;
+                }
+                final int[] rr = r;
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (rr == null) {
+                            Toast.makeText(SettingsActivity.this, "الملف مش نسخة احتياطية صالحة", Toast.LENGTH_LONG).show();
+                        } else {
+                            Toast.makeText(SettingsActivity.this,
+                                    "اتسترجع " + rr[0] + " حدث و" + rr[1] + " ملف", Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
     /** التخزين: تنظيف تلقائي + تنظيف الآن + تصدير نسخة احتياطية. */
     private void wireStorage() {
         final Prefs p = new Prefs(this);
@@ -455,6 +503,29 @@ public class SettingsActivity extends Activity {
         findViewById(R.id.btnOverlay2).setOnClickListener(overlay);
         findViewById(R.id.btnOverlay4).setOnClickListener(overlay);
         findViewById(R.id.btnOverlay6).setOnClickListener(overlay);
+
+        findViewById(R.id.btnRestore).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    startActivityForResult(i, REQ_RESTORE);
+                } catch (Throwable t) {
+                    Toast.makeText(SettingsActivity.this, "مفيش تطبيق ملفات متاح", Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+
+        findViewById(R.id.btnPauseToggle).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                Prefs q = new Prefs(SettingsActivity.this);
+                if (q.paused()) q.resumeNow();
+                else q.pauseFor(PauseReceiver.MINUTES);
+                refreshPause();
+            }
+        });
+        refreshPause();
 
         findViewById(R.id.btnCleanup).setOnClickListener(new View.OnClickListener() {
             public void onClick(final View v) {

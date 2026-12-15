@@ -51,6 +51,17 @@ public class Prefs {
         sp.edit().putString("autoCheckJson", json == null ? "" : json).putLong("autoCheckAt", at).apply();
     }
 
+    /** إيقاف مؤقت للحماية (مثلاً وانت مسافر) — بيرجع لوحده بعد المدة. */
+    public long pauseUntil() { return sp.getLong("pauseUntil", 0L); }
+    public void setPauseUntil(long ts) { sp.edit().putLong("pauseUntil", ts).apply(); }
+    public boolean paused() { return System.currentTimeMillis() < pauseUntil(); }
+    public int pauseMinutesLeft() {
+        long left = pauseUntil() - System.currentTimeMillis();
+        return left <= 0 ? 0 : (int) Math.ceil(left / 60000.0);
+    }
+    public void pauseFor(int minutes) { setPauseUntil(System.currentTimeMillis() + minutes * 60000L); }
+    public void resumeNow() { setPauseUntil(0L); }
+
     /** مدة ظهور صورة المتطفل على شاشة القفل بالملي ثانية. */
     public int overlayMs() { return sp.getInt("overlayMs", 4000); }
     public void setOverlayMs(int v) { sp.edit().putInt("overlayMs", Math.max(1000, Math.min(10000, v))).apply(); }

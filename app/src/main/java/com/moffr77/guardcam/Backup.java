@@ -4,17 +4,23 @@ import android.content.Context;
 
 import org.json.JSONArray;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
-/** نسخة احتياطية: ZIP فيه events.json وكل الصور والفيديوهات والصوتيات. */
+/** نسخة احتياطية: ZIP فيه events.json وكل الصور والفيديوهات والصوتيات، واسترجاعها. */
 public final class Backup {
     private Backup() { }
 
@@ -40,6 +46,55 @@ public final class Backup {
             zip.close();
         }
         return out;
+    }
+
+    /** استرجاع: بيقرا events.json ويرجّع الملفات، وبيتجاهل الأحداث المكررة. */
+    public static int[] restore(Context c, InputStream in) throws Exception {
+        List<Attempt> existing = AttemptStore.load(c);
+        Set<String> ids = new HashSet<String>();
+        for (Attempt a : existing) ids.add(a.id);
+
+        List<Attempt> added = new ArrayList<Attempt>();
+        int files = 0;
+        File dir = Store.attemptsDir(c);
+        ZipInputStream zin = new ZipInputStream(in);
+        ZipEntry e;
+        while ((e = zin.getNextEntry()) != null) {
+            if (e.isDirectory()) continue;
+            String name = e.getName();
+            if ("events.json".equals(name)) {
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = zin.read(buf)) > 0) bos.write(buf, 0, n);
+                JSONArray arr = new JSONArray(new String(bos.toByteArray(), "UTF-8"));
+                for (int i = 0; i < arr.length(); i++) {
+                    Attempt a = Attempt.fromJson(arr.getJSONObject(i));
+                    if (a == null || a.id == null || a.id.length() == 0) continue;
+                    if (ids.contains(a.id)) continue;
+                    ids.add(a.id);
+                    added.add(a);
+                }
+            } else if (name.startsWith("media/")) {
+                String base = name.substring(6);
+                if (base.length() == 0 || base.contains("/") || base.contains("..")) continue;
+                FileOutputStream fos = new FileOutputStream(new File(dir, base));
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = zin.read(buf)) > 0) fos.write(buf, 0, n);
+                fos.close();
+                files++;
+            }
+        }
+        zin.close();
+
+        if (!added.isEmpty()) {
+            List<Attempt> all = new ArrayList<Attempt>();
+            all.addAll(added);
+            all.addAll(existing);
+            AttemptStore.replace(c, all);
+        }
+        return new int[] { added.size(), files };
     }
 
     private static void add(ZipOutputStream zip, String path) {

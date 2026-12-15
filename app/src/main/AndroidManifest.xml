@@ -201,6 +201,10 @@
             android:theme="@style/AppTheme" />
 
         <receiver
+            android:name=".PauseReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".QueueReceiver"
             android:exported="false">
             <intent-filter>
