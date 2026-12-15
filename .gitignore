@@ -1,12 +1,10 @@
 build/
-keystore/
-*.jks
-*.pass
+.gradle/
+local.properties
 dist/
-node_modules/
-.dev.vars
-.wrangler/
+endpoint.txt
+keystore/
+*.idsig
 .cf_token
 .resend_key
 .gh_token
-endpoint.txt

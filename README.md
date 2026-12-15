@@ -4,6 +4,22 @@
 
 مجاني بالكامل، بدون إعلانات، وبدون أي مفتاح أو سر في الكود أو في المستودع.
 
+## البناء (Gradle — من 2.5.2)
+
+المشروع بقى مشروع Gradle قياسي، وده طريق البناء الرسمي:
+
+```bash
+export JAVA_HOME=$HOME/jdk17 ANDROID_HOME=$HOME/sdk
+echo "sdk.dir=$ANDROID_HOME" > local.properties
+~/gradle-8.7/bin/gradle :app:assembleRelease
+```
+
+- المخرج: `app/build/outputs/apk/release/app-release.apk`
+- `applicationId` و`namespace` = `com.moffr77.guardcam`، `minSdk 23`، `targetSdk 34`، `minifyEnabled false`.
+- التوقيع من `keystore/guardcam.jks` (نفس الكيستور، alias `guardcam`، الباسورد من `keystore/ks.pass`) — v1+v2+v3.
+- رابط الـWorker بيتحقن من `endpoint.txt` في `BuildConfig.ENDPOINT` (مش في الريبو)، و`Config` بيقرأ منه.
+- `build.sh` القديم (aapt2/javac/d8) اتساب للمرجع بس، مش مستخدم.
+
 ## 2.5.1 — أقل صلاحيات وأمان أعلى
 
 - **كلمة السر:** بقت متخزنة **PBKDF2-HMAC-SHA256** (ملح ١٦ بايت عشوائي، ١٢٠ ألف تكرار، ٢٥٦ بت) بدل SHA-256 بسيط. الهاش القديم بيتحقق منه مرة واحدة وبيترقّى تلقائيًا لأول ما المستخدم يدخل كلمة السر الصح. المقارنة بتحصل في وقت ثابت (`MessageDigest.isEqual`).

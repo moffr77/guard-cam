@@ -1,0 +1,58 @@
+plugins {
+    id 'com.android.application'
+}
+
+def endpointFile = rootProject.file('endpoint.txt')
+def endpoint = endpointFile.exists() ? endpointFile.text.trim() : '__ENDPOINT__'
+def ksPass = rootProject.file('keystore/ks.pass').text.trim()
+
+android {
+    namespace 'com.moffr77.guardcam'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.moffr77.guardcam'
+        minSdk 23
+        targetSdk 34
+        versionCode 9
+        versionName '2.5.2'
+        buildConfigField 'String', 'ENDPOINT', '"' + endpoint + '"'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            storeFile rootProject.file('keystore/guardcam.jks')
+            storePassword ksPass
+            keyAlias 'guardcam'
+            keyPassword ksPass
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
