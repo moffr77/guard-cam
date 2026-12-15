@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         prefs = new Prefs(this);
+        Store.mirror(this);
 
         txtStatus = (TextView) findViewById(R.id.txtStatus);
         txtStatusSub = (TextView) findViewById(R.id.txtStatusSub);

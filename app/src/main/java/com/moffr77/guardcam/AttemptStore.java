@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class AttemptStore {
-    private static final String FILE = "attempts.json";
+    private static final String FILE = Store.ATTEMPTS_JSON;
     private static final Object LOCK = new Object();
 
     private AttemptStore() { }
@@ -20,7 +20,8 @@ public final class AttemptStore {
     public static List<Attempt> load(Context c) {
         List<Attempt> out = new ArrayList<Attempt>();
         synchronized (LOCK) {
-            File f = new File(c.getFilesDir(), FILE);
+            Store.migrate(c);
+            File f = new File(Store.filesDir(c), FILE);
             if (!f.exists()) return out;
             try {
                 byte[] buf = new byte[(int) f.length()];
@@ -40,7 +41,7 @@ public final class AttemptStore {
             try {
                 JSONArray arr = new JSONArray();
                 for (Attempt a : list) arr.put(a.toJson());
-                FileOutputStream fos = new FileOutputStream(new File(c.getFilesDir(), FILE));
+                FileOutputStream fos = new FileOutputStream(new File(Store.filesDir(c), FILE));
                 OutputStreamWriter w = new OutputStreamWriter(fos, "UTF-8");
                 w.write(arr.toString());
                 w.close();

@@ -12,8 +12,7 @@ public class AudioRecorder {
     private boolean recording;
 
     public synchronized File start(Context ctx) throws Exception {
-        File dir = new File(ctx.getFilesDir(), "attempts");
-        dir.mkdirs();
+        File dir = Store.attemptsDir(ctx);
         file = new File(dir, "audio-" + System.currentTimeMillis() + ".m4a");
         recorder = new MediaRecorder();
         recorder.setAudioSource(MediaRecorder.AudioSource.MIC);

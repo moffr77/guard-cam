@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.moffr77.guardcam"
-    android:versionCode="4"
-    android:versionName="2.2">
+    android:versionCode="5"
+    android:versionName="2.3">
 
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -27,6 +27,7 @@
 
     <application
         android:allowBackup="false"
+        android:directBootAware="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
@@ -55,6 +56,7 @@
         <provider
             android:name=".MediaProvider"
             android:authorities="com.moffr77.guardcam.files"
+            android:directBootAware="true"
             android:exported="false"
             android:grantUriPermissions="true" />
 
@@ -73,6 +75,7 @@
 
         <service
             android:name=".AppLockService"
+            android:directBootAware="true"
             android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -96,11 +99,13 @@
 
         <service
             android:name=".GuardService"
+            android:directBootAware="true"
             android:exported="false"
             android:foregroundServiceType="camera|location|microphone" />
 
         <receiver
             android:name=".AdminReceiver"
+            android:directBootAware="true"
             android:exported="true"
             android:permission="android.permission.BIND_DEVICE_ADMIN">
             <meta-data
@@ -113,10 +118,14 @@
 
         <receiver
             android:name=".BootReceiver"
+            android:directBootAware="true"
             android:exported="true">
             <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <!-- Direct Boot: بيقوم قبل ما المستخدم يفتح الشاشة -->
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.USER_UNLOCKED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
     </application>

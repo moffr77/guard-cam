@@ -109,6 +109,7 @@ public class GuardService extends Service implements SensorEventListener {
     public void onCreate() {
         super.onCreate();
         createChannel();
+        Store.migrate(this);
         mainHandler = new Handler(getMainLooper());
         registerWatchers();
         mainHandler.postDelayed(locationTick, 5000);
@@ -239,8 +240,7 @@ public class GuardService extends Service implements SensorEventListener {
                     a.type = kind;
                     a.note = note == null ? "" : note;
                     a.status = "pending";
-                    File dir = new File(getFilesDir(), "attempts");
-                    dir.mkdirs();
+                    File dir = Store.attemptsDir(GuardService.this);
 
                     if (takePhoto && checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
                         try {
@@ -323,7 +323,7 @@ public class GuardService extends Service implements SensorEventListener {
 
         if (prefs.video()) {
             try {
-                File dir = new File(getFilesDir(), "attempts");
+                File dir = Store.attemptsDir(GuardService.this);
                 dir.mkdirs();
                 File out = new File(dir, "video-" + System.currentTimeMillis() + ".mp4");
                 VideoSession vs = new VideoSession();

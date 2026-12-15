@@ -20,7 +20,8 @@ import android.widget.Toast;
 
 public class SettingsActivity extends Activity {
     private Prefs prefs;
-    private Switch swEnabled, swVideo, swMotion, swCharger, swAppLock;
+    private Switch swEnabled, swVideo, swMotion, swCharger, swAppLock, swAutoStart;
+    private TextView txtBootInfo;
     private NumberPicker num;
     private TextView txtAppLock, txtVideoHint;
     private LinearLayout videoDurations;
@@ -38,6 +39,8 @@ public class SettingsActivity extends Activity {
         swMotion = (Switch) findViewById(R.id.swMotion);
         swCharger = (Switch) findViewById(R.id.swCharger);
         swAppLock = (Switch) findViewById(R.id.swAppLock);
+        swAutoStart = (Switch) findViewById(R.id.swAutoStart);
+        txtBootInfo = (TextView) findViewById(R.id.txtBootInfo);
         txtAppLock = (TextView) findViewById(R.id.txtAppLock);
         txtVideoHint = (TextView) findViewById(R.id.txtVideoHint);
         videoDurations = (LinearLayout) findViewById(R.id.videoDurations);
@@ -55,9 +58,11 @@ public class SettingsActivity extends Activity {
         swMotion.setChecked(prefs.motion());
         swCharger.setChecked(prefs.chargerAlert());
         swAppLock.setChecked(prefs.appLock());
+        swAutoStart.setChecked(prefs.autoStart());
         num.setValue(Math.max(1, Math.min(10, prefs.threshold())));
         binding = false;
         updateAppLockText();
+        updateBootInfo();
         buildDurations();
 
         swEnabled.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -94,6 +99,18 @@ public class SettingsActivity extends Activity {
                 if (!binding) prefs.setChargerAlert(checked);
             }
         });
+        swAutoStart.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                if (binding) return;
+                prefs.setAutoStart(checked);
+                Toast.makeText(SettingsActivity.this,
+                        checked ? "هيرجع يشتغل لوحده بعد إعادة التشغيل"
+                                : "مش هيرجع يشتغل لوحده بعد إعادة التشغيل",
+                        Toast.LENGTH_SHORT).show();
+                updateBootInfo();
+            }
+        });
+
         swAppLock.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton b, boolean checked) {
                 if (binding) return;
@@ -166,8 +183,10 @@ public class SettingsActivity extends Activity {
         super.onResume();
         binding = true;
         swAppLock.setChecked(prefs.appLock());
+        swAutoStart.setChecked(prefs.autoStart());
         binding = false;
         updateAppLockText();
+        updateBootInfo();
     }
 
     private void buildDurations() {
@@ -222,5 +241,28 @@ public class SettingsActivity extends Activity {
         int n = 0;
         if (locked != null && locked.length() > 0) n = locked.split(",").length;
         txtAppLock.setText(n == 0 ? "مفيش تطبيقات مختارة" : ("مقفول: " + n + " تطبيق"));
+    }
+
+    private void updateBootInfo() {
+        try {
+            String last = Store.lastBoot(this);
+            boolean unl = Store.unlocked(this);
+            String state = prefs.autoStart() ? "مفعّل" : "مقفول";
+            String when = last;
+            String how = "";
+            int bar = last.indexOf('|');
+            if (bar > 0) {
+                when = last.substring(0, bar).trim();
+                String rest = last.substring(bar + 1);
+                if (rest.contains("LOCKED_BOOT_COMPLETED")) how = " — قام قبل فتح الشاشة (Direct Boot)";
+                else if (rest.contains("BOOT_COMPLETED")) how = " — قام بعد فتح الشاشة";
+                else if (rest.contains("USER_UNLOCKED")) how = " — اتزامن بعد فتح الشاشة";
+                else if (rest.contains("MY_PACKAGE_REPLACED")) how = " — بعد تحديث التطبيق";
+            }
+            txtBootInfo.setText(last.length() == 0
+                    ? "آخر تشغيل تلقائي: لسه محصلش — الحالة: " + state
+                    : "آخر تشغيل تلقائي: " + when + how + "\nالحالة: " + state
+                      + (unl ? "" : " • التليفون مقفول دلوقتي"));
+        } catch (Throwable t) { }
     }
 }

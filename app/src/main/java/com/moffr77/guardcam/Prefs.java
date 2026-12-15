@@ -4,15 +4,22 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 public class Prefs {
-    private static final String NAME = "guardcam";
+    private static final String NAME = Store.PREFS_NAME;
     private final SharedPreferences sp;
 
     public Prefs(Context c) {
-        sp = c.getSharedPreferences(NAME, Context.MODE_PRIVATE);
+        // الإعدادات بتتخزن في device-protected storage عشان تتقرأ بعد البوت
+        // قبل ما المستخدم يفتح الشاشة. وأول مرة بننقل بيانات النسخ القديمة.
+        Store.migrate(c);
+        sp = Store.prefs(c);
     }
 
     public boolean enabled() { return sp.getBoolean("enabled", false); }
     public void setEnabled(boolean v) { sp.edit().putBoolean("enabled", v).apply(); }
+
+    /** تشغيل تلقائي بعد إعادة تشغيل التليفون (قبل فتح الشاشة). */
+    public boolean autoStart() { return sp.getBoolean("autoStart", true); }
+    public void setAutoStart(boolean v) { sp.edit().putBoolean("autoStart", v).apply(); }
 
     public boolean video() { return sp.getBoolean("video", true); }
     public void setVideo(boolean v) { sp.edit().putBoolean("video", v).apply(); }

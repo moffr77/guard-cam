@@ -24,7 +24,7 @@ public class MediaProvider extends ContentProvider {
     private File resolve(Uri uri) {
         String name = uri.getLastPathSegment();
         if (name == null || name.contains("/") || name.contains("..")) return null;
-        File dir = new File(getContext().getFilesDir(), "attempts");
+        File dir = Store.attemptsDir(getContext());
         File f = new File(dir, name);
         return f.exists() ? f : null;
     }
