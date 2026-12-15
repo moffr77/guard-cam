@@ -94,6 +94,28 @@ public final class Uploader {
         }
     }
 
+    /** بيتأكد إن سيرفر الإرسال بيرد. null معناها تمام. */
+    public static String ping(Context ctx) {
+        String endpoint = new Prefs(ctx).endpoint();
+        if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "مفيش عنوان سيرفر مضبوط";
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL(endpoint);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(10000);
+            conn.setReadTimeout(15000);
+            conn.setRequestMethod("GET");
+            int code = conn.getResponseCode();
+            String text = readAll(code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream());
+            if (code >= 200 && code < 300) return null;
+            return "HTTP " + code + ": " + trim(text);
+        } catch (Throwable t) {
+            return String.valueOf(t.getMessage() == null ? t.toString() : t.getMessage());
+        } finally {
+            try { if (conn != null) conn.disconnect(); } catch (Throwable t) { }
+        }
+    }
+
     /** Stores a big video on the Worker and returns a download link, or null. */
     private static String uploadLarge(String endpoint, byte[] bytes, String name) {
         HttpURLConnection conn = null;

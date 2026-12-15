@@ -24,7 +24,8 @@ import android.widget.Toast;
 public class SettingsActivity extends Activity {
     private Prefs prefs;
     private Switch swEnabled, swVideo, swMotion, swCharger, swAppLock, swAutoStart;
-    private Switch swShutdown, swRepeat, swSms;
+    private Switch swShutdown, swRepeat, swSms, swHideIcon;
+    private TextView txtSecretCode;
     private EditText edSmsNumber;
     private TextView txtBootInfo;
     private NumberPicker num;
@@ -48,6 +49,8 @@ public class SettingsActivity extends Activity {
         swShutdown = (Switch) findViewById(R.id.swShutdown);
         swRepeat = (Switch) findViewById(R.id.swRepeat);
         swSms = (Switch) findViewById(R.id.swSms);
+        swHideIcon = (Switch) findViewById(R.id.swHideIcon);
+        txtSecretCode = (TextView) findViewById(R.id.txtSecretCode);
         edSmsNumber = (EditText) findViewById(R.id.edSmsNumber);
         txtBootInfo = (TextView) findViewById(R.id.txtBootInfo);
         txtAppLock = (TextView) findViewById(R.id.txtAppLock);
@@ -71,6 +74,7 @@ public class SettingsActivity extends Activity {
         swShutdown.setChecked(prefs.shutdownAlert());
         swRepeat.setChecked(prefs.repeatAlert());
         swSms.setChecked(prefs.smsFallback());
+        swHideIcon.setChecked(prefs.iconHidden());
         edSmsNumber.setText(prefs.smsNumber());
         num.setValue(Math.max(1, Math.min(10, prefs.threshold())));
         binding = false;
@@ -112,6 +116,40 @@ public class SettingsActivity extends Activity {
                 if (!binding) prefs.setChargerAlert(checked);
             }
         });
+        swHideIcon.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                if (binding) return;
+                if (!checked) {
+                    setLauncherVisible(true);
+                    return;
+                }
+                boolean hasPass = prefs.pass() != null && prefs.pass().indexOf(':') > 0;
+                if (!hasPass) {
+                    Toast.makeText(SettingsActivity.this, "لازم تحدد كلمة سر الأول (من الإعداد الأولي)", Toast.LENGTH_LONG).show();
+                    binding = true;
+                    swHideIcon.setChecked(false);
+                    binding = false;
+                    return;
+                }
+                new android.app.AlertDialog.Builder(SettingsActivity.this)
+                        .setTitle("إخفاء الأيقونة؟")
+                        .setMessage("الأيقونة هتختفي من الشاشة. للدخول:\n\n١) اتصل بالكود ده من لوحة الاتصال:\n*#*#4827369#*#*\n\n٢) أو اضغط على إشعار «كاشف اللصوص شغال»\n\nوبعدها هتطلب منك كلمة السر.")
+                        .setPositiveButton("اخفيها", new android.content.DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int w) {
+                                setLauncherVisible(false);
+                            }
+                        })
+                        .setNegativeButton("إلغاء", new android.content.DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int w) {
+                                binding = true;
+                                swHideIcon.setChecked(false);
+                                binding = false;
+                            }
+                        })
+                        .show();
+            }
+        });
+
         swShutdown.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton b, boolean checked) {
                 if (!binding) prefs.setShutdownAlert(checked);
@@ -317,6 +355,34 @@ public class SettingsActivity extends Activity {
         txtAppLock.setText(n == 0 ? "مفيش تطبيقات مختارة" : ("مقفول: " + n + " تطبيق"));
     }
 
+    /** بيخفي/بيرجّع أيقونة التطبيق، وبيتأكد من حالة الـcomponent بعد التغيير. */
+    private void setLauncherVisible(boolean visible) {
+        try {
+            PackageManager pm = getPackageManager();
+            ComponentName cn = new ComponentName(this, Launcher.NAME);
+            pm.setComponentEnabledSetting(cn,
+                    visible ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                            : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    PackageManager.DONT_KILL_APP);
+            int state = pm.getComponentEnabledSetting(cn);
+            boolean hiddenNow = state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+            boolean ok = visible ? !hiddenNow : hiddenNow;
+            prefs.setIconHidden(hiddenNow);
+            binding = true;
+            swHideIcon.setChecked(hiddenNow);
+            binding = false;
+            if (!ok) {
+                Toast.makeText(this, "مقدرتش أغيّر حالة الأيقونة على الجهاز ده", Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(this, hiddenNow
+                        ? "الأيقونة اختفت — افتح بالكود السري أو من الإشعار"
+                        : "الأيقونة رجعت للشاشة", Toast.LENGTH_LONG).show();
+            }
+        } catch (Throwable t) {
+            Toast.makeText(this, "حصل خطأ: " + t.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
+        }
+    }
+
     private void updateBootInfo() {
         try {
             String last = Store.lastBoot(this);
@@ -332,6 +398,7 @@ public class SettingsActivity extends Activity {
                 else if (rest.contains("BOOT_COMPLETED")) how = " — قام بعد فتح الشاشة";
                 else if (rest.contains("USER_UNLOCKED")) how = " — اتزامن بعد فتح الشاشة";
                 else if (rest.contains("MY_PACKAGE_REPLACED")) how = " — بعد تحديث التطبيق";
+                else if (rest.contains("secret-code")) how = " — فتح بالكود السري";
             }
             txtBootInfo.setText(last.length() == 0
                     ? "آخر تشغيل تلقائي: لسه محصلش — الحالة: " + state

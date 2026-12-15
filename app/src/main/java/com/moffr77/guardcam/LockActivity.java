@@ -22,16 +22,22 @@ public class LockActivity extends Activity {
         final EditText pass = (EditText) findViewById(R.id.edLockPass);
         TextView title = (TextView) findViewById(R.id.txtLockApp);
 
+        final boolean gate = getIntent().getBooleanExtra("gate", false);
         String name = pkg;
         try {
             name = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)).toString();
         } catch (Throwable t) { }
-        title.setText(name + " مقفول");
+        title.setText(gate ? "كاشف اللصوص مقفول" : (name + " مقفول"));
 
         findViewById(R.id.btnUnlock).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (Util.checkPassword(prefs, pass.getText().toString())) {
                     prefs.setUnlockAt(System.currentTimeMillis());
+                    if (gate) {
+                        Intent back = new Intent(LockActivity.this, MainActivity.class);
+                        back.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                        startActivity(back);
+                    }
                     finish();
                 } else {
                     Toast.makeText(LockActivity.this, "كلمة السر غلط", Toast.LENGTH_SHORT).show();

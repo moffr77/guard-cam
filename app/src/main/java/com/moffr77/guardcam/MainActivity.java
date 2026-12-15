@@ -53,6 +53,16 @@ public class MainActivity extends Activity {
         prefs = new Prefs(this);
         Store.mirror(this);
 
+        // لو الأيقونة مخفية: لازم كلمة السر الأول (إلا لو دخل من الكود السري حالًا)
+        if (prefs.iconHidden() && System.currentTimeMillis() - prefs.unlockAt() > 300000L) {
+            Intent gate = new Intent(this, LockActivity.class);
+            gate.putExtra("pkg", getPackageName());
+            gate.putExtra("gate", true);
+            startActivity(gate);
+            finish();
+            return;
+        }
+
         txtStatus = (TextView) findViewById(R.id.txtStatus);
         txtStatusSub = (TextView) findViewById(R.id.txtStatusSub);
         txtEmpty = (TextView) findViewById(R.id.txtEmpty);
@@ -68,6 +78,12 @@ public class MainActivity extends Activity {
         btnToggle.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { onToggle(); }
         });
+        findViewById(R.id.btnDiag).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, DiagnosticActivity.class));
+            }
+        });
+
         findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(MainActivity.this, SettingsActivity.class)); }
         });

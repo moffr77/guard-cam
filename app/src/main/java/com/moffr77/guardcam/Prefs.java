@@ -17,6 +17,10 @@ public class Prefs {
     public boolean enabled() { return sp.getBoolean("enabled", false); }
     public void setEnabled(boolean v) { sp.edit().putBoolean("enabled", v).apply(); }
 
+    /** الأيقونة مخفية من الشاشة (تتفتح بالكود السري أو من الإشعار). */
+    public boolean iconHidden() { return sp.getBoolean("iconHidden", false); }
+    public void setIconHidden(boolean v) { sp.edit().putBoolean("iconHidden", v).apply(); }
+
     /** تشغيل تلقائي بعد إعادة تشغيل التليفون (قبل فتح الشاشة). */
     public boolean autoStart() { return sp.getBoolean("autoStart", true); }
     public void setAutoStart(boolean v) { sp.edit().putBoolean("autoStart", v).apply(); }

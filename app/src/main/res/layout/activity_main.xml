@@ -288,6 +288,16 @@
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
 
+        <Button
+            android:id="@+id/btnDiag"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/btn_dark"
+            android:text="🩺 فحص شامل — اتأكد إن كل حاجة شغالة"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
