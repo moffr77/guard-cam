@@ -264,7 +264,7 @@ public class GuardService extends Service implements SensorEventListener {
         PendingIntent pi = PendingIntent.getActivity(this, 0, open, pendingFlags());
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
         b.setContentTitle("كاشف اللصوص يعمل")
-            .setContentText("بيراقب المحاولات والحركة والشريحة")
+            .setContentText("بيصوّر لما حد يحاول يفتح الجهاز بكلمة سر غلط")
             .setSmallIcon(android.R.drawable.ic_menu_camera)
             .setContentIntent(pi)
             .setOngoing(true);

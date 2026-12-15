@@ -856,14 +856,7 @@ public class MainActivity extends Activity {
     }
 
     private void askAdmin() {
-        try {
-            ComponentName cn = new ComponentName(this, AdminReceiver.class);
-            Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
-            i.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cn);
-            i.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                    "يحتاج التطبيق صلاحية مدير الجهاز لرصد المحاولات الخاطئة ومنع إلغاء التثبيت دون كلمة المرور.");
-            startActivity(i);
-        } catch (Throwable t) { }
+        AdminPrompt.show(this);
     }
 
     private void askBattery() {

@@ -299,10 +299,7 @@ public class SettingsActivity extends Activity {
                     DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
                     ComponentName cn = new ComponentName(SettingsActivity.this, AdminReceiver.class);
                     if (!dpm.isAdminActive(cn)) {
-                        Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
-                        i.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cn);
-                        i.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "يحتاج كاشف اللصوص صلاحية مدير الجهاز لرصد المحاولات الخاطئة ومنع إلغاء التثبيت دون كلمة المرور.");
-                        startActivity(i);
+                        AdminPrompt.show(SettingsActivity.this);
                         return;
                     }
                     Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
