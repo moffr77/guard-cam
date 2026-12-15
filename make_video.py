@@ -25,7 +25,7 @@ wavs = [
 scenes = [
     (SHOTS + "/main.png", 90, 0, 900, 1600),
     (SHOTS + "/main.png", 0, 1150, 1080, 1920),
-    (SHOTS + "/main.png", 0, 4300, 1080, 1920),
+    (SHOTS + "/main.png", 0, 4390, 1080, 1920),
     (SHOTS + "/capture.png", 0, 700, 1080, 1920),
     (SHOTS + "/notifications.png", 90, 0, 900, 1600),
     (SHOTS + "/settings.png", 0, 800, 1080, 1920),
