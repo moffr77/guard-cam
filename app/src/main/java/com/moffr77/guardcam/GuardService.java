@@ -758,6 +758,29 @@ public class GuardService extends Service implements SensorEventListener {
     }
 
     /** يبعت على الإيميل، ولو مفيش إنترنت يبعت SMS لرقم الأمان (لو المستخدم مفعّله). */
+    /** تنبيه مرة واحدة إن السيرفر مش بيقبل الإرسال، والحدث هيتعاد لوحده. */
+    private void warnSendFailed(Attempt a) {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(new NotificationChannel(CHANNEL_ID, "كاشف اللصوص", NotificationManager.IMPORTANCE_HIGH));
+            }
+            Intent open = new Intent(this, DetailActivity.class);
+            open.putExtra("id", a.id);
+            open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            PendingIntent pi = PendingIntent.getActivity(this, 9, open, pendingFlags());
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                    ? new Notification.Builder(this, CHANNEL_ID)
+                    : new Notification.Builder(this);
+            b.setContentTitle("الحدث لسه مااتبعتش")
+                .setContentText("هيعيد المحاولة لوحده. لو استمر، اتأكد من الإعدادات والبريد.")
+                .setSmallIcon(android.R.drawable.ic_menu_send)
+                .setContentIntent(pi)
+                .setAutoCancel(true);
+            nm.notify(9000 + (a.id == null ? 0 : Math.abs(a.id.hashCode() % 1000)), b.build());
+        } catch (Throwable t) { }
+    }
+
     private void sendWithFallback(Attempt a) {
         String err = Uploader.send(this, a);
         if (err == null) {
@@ -767,6 +790,9 @@ public class GuardService extends Service implements SensorEventListener {
         }
         a.status = "failed";
         a.error = err;
+        try {
+            if (Net.online(this)) warnSendFailed(a);
+        } catch (Throwable t) { }
         try {
             Prefs p = new Prefs(this);
             if (!p.smsFallback() || a.sms) return;

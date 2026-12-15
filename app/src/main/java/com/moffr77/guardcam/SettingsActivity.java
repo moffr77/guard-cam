@@ -526,6 +526,48 @@ public class SettingsActivity extends Activity {
         });
         refreshPause();
 
+        findViewById(R.id.btnExportCsv).setOnClickListener(new View.OnClickListener() {
+            public void onClick(final View v) {
+                v.setEnabled(false);
+                new Thread(new Runnable() {
+                    public void run() {
+                        final File out;
+                        try {
+                            String stamp = new java.text.SimpleDateFormat("yyyy-MM-dd-HHmm", java.util.Locale.US)
+                                    .format(new java.util.Date());
+                            out = new File(Store.attemptsDir(SettingsActivity.this), "guardcam-events-" + stamp + ".csv");
+                            java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+                            fos.write(Csv.build(AttemptStore.load(SettingsActivity.this)).getBytes("UTF-8"));
+                            fos.close();
+                        } catch (Throwable t) {
+                            runOnUiThread(new Runnable() {
+                                public void run() {
+                                    v.setEnabled(true);
+                                    Toast.makeText(SettingsActivity.this, "مش قادر أعمل الجدول", Toast.LENGTH_LONG).show();
+                                }
+                            });
+                            return;
+                        }
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                v.setEnabled(true);
+                                try {
+                                    Intent i = new Intent(Intent.ACTION_SEND);
+                                    i.setType("text/csv");
+                                    i.putExtra(Intent.EXTRA_STREAM, MediaProvider.uriFor(out));
+                                    i.putExtra(Intent.EXTRA_SUBJECT, "جدول أحداث كاشف اللصوص");
+                                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                    startActivity(Intent.createChooser(i, "ابعت الجدول"));
+                                } catch (Throwable t) {
+                                    Toast.makeText(SettingsActivity.this, "مفيش تطبيق يقدر يستقبل الملف", Toast.LENGTH_LONG).show();
+                                }
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
+
         findViewById(R.id.btnAbout).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(SettingsActivity.this, AboutActivity.class)); }
         });

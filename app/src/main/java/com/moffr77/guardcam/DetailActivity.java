@@ -29,6 +29,7 @@ public class DetailActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_detail);
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
 
         View backbtnBackDetail = findViewById(R.id.btnBackDetail);
         if (backbtnBackDetail != null) backbtnBackDetail.setOnClickListener(new View.OnClickListener() {

@@ -318,6 +318,7 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         try {
+            refreshPausedBanner();
             int pend = Queue.pendingCount(this);
             View flush = findViewById(R.id.btnFlushQueue);
             if (flush != null) {
@@ -601,6 +602,27 @@ public class MainActivity extends Activity {
         permContainer.addView(row);
     }
 
+    private void refreshPausedBanner() {
+        try {
+            final TextView b = (TextView) findViewById(R.id.bannerPaused);
+            if (b == null) return;
+            Prefs p = new Prefs(this);
+            if (p.paused()) {
+                b.setVisibility(View.VISIBLE);
+                b.setText("\u23f8 الحماية موقوفة مؤقتًا — فاضل " + p.pauseMinutesLeft() + " دقيقة. اضغط للرجوع الآن.");
+                b.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        new Prefs(MainActivity.this).resumeNow();
+                        refresh();
+                    }
+                });
+            } else {
+                b.setVisibility(View.GONE);
+                b.setOnClickListener(null);
+            }
+        } catch (Throwable t) { }
+    }
+
     private void buildFilters() {
         filterContainer.removeAllViews();
         String[][] items = new String[][] {
@@ -669,6 +691,16 @@ public class MainActivity extends Activity {
         if (sortOldest) java.util.Collections.reverse(shown);
         if (shown.isEmpty()) {
             txtEmpty.setVisibility(View.VISIBLE);
+            final boolean searching = query != null && query.trim().length() > 0;
+            txtEmpty.setText(searching ? "مفيش نتائج للبحث — اضغط هنا لمسح البحث" : "لا توجد أحداث بعد");
+            txtEmpty.setOnClickListener(searching ? new View.OnClickListener() {
+                public void onClick(View v) {
+                    query = "";
+                    android.widget.EditText ed = (android.widget.EditText) findViewById(R.id.edSearch);
+                    if (ed != null) ed.setText("");
+                    buildTimeline();
+                }
+            } : null);
             return;
         }
         txtEmpty.setVisibility(View.GONE);

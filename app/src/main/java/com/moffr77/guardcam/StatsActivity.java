@@ -28,6 +28,8 @@ public class StatsActivity extends Activity {
         ((TextView) findViewById(R.id.txtStatWeek)).setText(String.valueOf(s.last7));
         ((TextView) findViewById(R.id.txtStatSent)).setText("اتبعتت: " + s.sent);
         ((TextView) findViewById(R.id.txtStatWaiting)).setText("في الانتظار: " + s.waiting);
+        ((TextView) findViewById(R.id.txtStatPrev)).setText("الشهر اللي فات: " + s.prevMonth
+                + " • المتوسط اليومي: " + String.format(java.util.Locale.US, "%.1f", s.perDay));
         ((TextView) findViewById(R.id.txtStatHour)).setText(s.busiestHour < 0
                 ? "مفيش ساعة أغلب من غيرها لسه"
                 : "أكتر ساعة فيها محاولات: " + two(s.busiestHour) + ":00");

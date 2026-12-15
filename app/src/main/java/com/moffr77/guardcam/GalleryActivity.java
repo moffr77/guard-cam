@@ -30,6 +30,7 @@ public class GalleryActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_gallery);
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
 
         View backbtnBackGallery = findViewById(R.id.btnBackGallery);
         if (backbtnBackGallery != null) backbtnBackGallery.setOnClickListener(new View.OnClickListener() {

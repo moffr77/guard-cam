@@ -48,6 +48,7 @@ public class LockActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_lock);
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
         final Prefs prefs = new Prefs(this);

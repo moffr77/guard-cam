@@ -11,6 +11,8 @@ public final class Stats {
     public int sent = 0;
     public int waiting = 0;
     public int busiestHour = -1;
+    public int prevMonth = 0;
+    public double perDay = 0;
     /** عدد الأحداث في آخر ٧ أيام، الأقدم الأول. */
     public int[] days = new int[7];
 
@@ -26,12 +28,21 @@ public final class Stats {
         long dayMs = 24L * 60L * 60L * 1000L;
         long todayStart = startOfDay(now);
 
+        Calendar prev = Calendar.getInstance();
+        prev.setTimeInMillis(now);
+        prev.add(Calendar.MONTH, -1);
+        int prevMonthNum = prev.get(Calendar.MONTH);
+        int prevYear = prev.get(Calendar.YEAR);
+        long oldest = now;
+
         int[] hours = new int[24];
         for (Attempt a : list) {
+            if (a.ts > 0 && a.ts < oldest) oldest = a.ts;
             s.total++;
             Calendar t = Calendar.getInstance();
             t.setTimeInMillis(a.ts);
             if (t.get(Calendar.MONTH) == month && t.get(Calendar.YEAR) == year) s.thisMonth++;
+            if (t.get(Calendar.MONTH) == prevMonthNum && t.get(Calendar.YEAR) == prevYear) s.prevMonth++;
             int hour = t.get(Calendar.HOUR_OF_DAY);
             if (hour >= 0 && hour < 24) hours[hour]++;
             if ("sent".equals(a.status) || "sms".equals(a.status)) s.sent++;
@@ -47,6 +58,9 @@ public final class Stats {
             if (hours[h] > bestCount) { bestCount = hours[h]; best = h; }
         }
         s.busiestHour = bestCount > 0 ? best : -1;
+        long days = Math.max(1L, (now - oldest) / dayMs + 1L);
+        if (days > 90L) days = 90L;
+        s.perDay = s.total / (double) days;
         return s;
     }
 
