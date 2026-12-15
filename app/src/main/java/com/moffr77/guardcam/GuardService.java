@@ -96,7 +96,7 @@ public class GuardService extends Service implements SensorEventListener {
         public void onReceive(Context context, Intent intent) {
             try {
                 Prefs p = new Prefs(GuardService.this);
-                if (!p.enabled()) return;
+                if (!Rules.simAlert(p)) return;
                 String now = currentSimKey();
                 String before = p.simKey();
                 if (now.length() == 0) return;
@@ -112,7 +112,7 @@ public class GuardService extends Service implements SensorEventListener {
         public void onReceive(Context context, Intent intent) {
             try {
                 Prefs p = new Prefs(GuardService.this);
-                if (!p.enabled() || !p.chargerAlert()) return;
+                if (!Rules.chargerAlert(p)) return;
                 if (Intent.ACTION_POWER_DISCONNECTED.equals(intent.getAction())) {
                     capture("charger", "الشاحن اتفصل", true, false);
                 }
@@ -279,7 +279,7 @@ public class GuardService extends Service implements SensorEventListener {
                     a.status = "pending";
                     File dir = Store.attemptsDir(GuardService.this);
 
-                    if (takePhoto && checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                    if (takePhoto && Rules.photo(prefs) && checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
                         try {
                             byte[] jpeg = CameraCapture.captureFront(GuardService.this, 9000);
                             File f = new File(dir, a.id + ".jpg");
@@ -293,7 +293,7 @@ public class GuardService extends Service implements SensorEventListener {
                     }
 
                     try {
-                        LocationCapture.Loc loc = LocationCapture.get(GuardService.this, 9000);
+                        LocationCapture.Loc loc = Rules.location(prefs) ? LocationCapture.get(GuardService.this, 9000) : null;
                         if (loc != null && loc.hasFix) {
                             a.hasLoc = true;
                             a.lat = loc.lat;
@@ -302,7 +302,7 @@ public class GuardService extends Service implements SensorEventListener {
                             a.locSource = loc.sourceText();
                             a.locAgeMs = loc.ageMs;
                             prefs.setLastLocation(loc.lat, loc.lon, loc.address);
-                        } else {
+                        } else if (Rules.location(prefs)) {
                             // GPS مقفول ومفيش شبكة: آخر موقع معروف على التليفون
                             long ts = prefs.lastLocTs();
                             if (ts > 0) {
@@ -361,6 +361,7 @@ public class GuardService extends Service implements SensorEventListener {
         if (recorder != null && recorder.isRecording()) return;
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return;
         Prefs prefs = new Prefs(this);
+        if (!Rules.recordSession(prefs)) return; // الصوت والفيديو مقفولين من الشاشة الرئيسية
         audioSessionStart = System.currentTimeMillis();
 
         if (prefs.video()) {
@@ -465,7 +466,7 @@ public class GuardService extends Service implements SensorEventListener {
     private void armMotion(boolean on) {
         try {
             Prefs p = new Prefs(this);
-            if (on && p.enabled() && p.motion()) {
+            if (on && Rules.motion(p)) {
                 if (sensors == null) sensors = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
                 if (accelerometer == null && sensors != null) accelerometer = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
                 if (accelerometer != null && !motionArmed) {
@@ -494,7 +495,7 @@ public class GuardService extends Service implements SensorEventListener {
             lastMotionAt = now;
             motionHits = 0;
             Prefs p = new Prefs(this);
-            if (!p.enabled() || !p.motion()) return;
+            if (!Rules.motion(p)) return;
             capture("motion", "التليفون اتحرك وهو مقفول", true, false);
         } catch (Throwable t) { }
     }
@@ -507,7 +508,7 @@ public class GuardService extends Service implements SensorEventListener {
     private void saveLastLocation() {
         try {
             Prefs p = new Prefs(this);
-            if (!p.enabled()) return;
+            if (!Rules.location(p)) return;
             LocationCapture.Loc loc = LocationCapture.get(this, 8000);
             if (loc != null && loc.hasFix) {
                 p.setLastLocation(loc.lat, loc.lon, loc.address);

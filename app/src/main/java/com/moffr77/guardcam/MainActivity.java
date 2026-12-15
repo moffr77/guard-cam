@@ -21,8 +21,10 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -37,6 +39,12 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     public static final String REFRESH_ACTION = "com.moffr77.guardcam.REFRESH";
     private static final int REQ_PERMS = 11;
+    private static final int REQ_ONE = 12;
+    private boolean binding = false;
+    private FeatureSetter pendingSetter = null;
+
+    /** دالة بسيطة لتشغيل/إيقاف ميزة من الكارت. */
+    private interface FeatureSetter { void set(boolean on); }
 
     private Prefs prefs;
     private TextView txtStatus, txtStatusSub, txtEmpty, txtEmail, txtLastLoc, bannerSetup;
@@ -211,40 +219,102 @@ public class MainActivity extends Activity {
     private void buildFeatures() {
         featureGrid.removeAllViews();
         LayoutInflater inf = LayoutInflater.from(this);
-        List<String[]> rows = new ArrayList<String[]>();
-        rows.add(new String[] { "▶", "فيديو المحاولة", prefs.video() ? ("مفعّل • " + videoLabel(prefs.videoSeconds())) : "متوقف", prefs.video() ? "1" : "0" });
-        rows.add(new String[] { "♪", "تسجيل الصوت", micOk() ? "مفعّل" : "محتاج إذن الميكروفون", micOk() ? "1" : "0" });
-        rows.add(new String[] { "📷", "تصوير المحاولة", cameraOk() ? "مفعّل" : "محتاج إذن الكاميرا", cameraOk() ? "1" : "0" });
-        rows.add(new String[] { "⌖", "تسجيل الموقع", locOk() ? "مفعّل" : "محتاج إذن الموقع", locOk() ? "1" : "0" });
-        rows.add(new String[] { "▣", "تغيير الشريحة", phoneOk() ? "مفعّل" : "محتاج إذن حالة الشريحة", phoneOk() ? "1" : "0" });
-        rows.add(new String[] { "⇄", "كشف الحركة", prefs.motion() ? "مفعّل" : "متوقف", prefs.motion() ? "1" : "0" });
-        rows.add(new String[] { "⚡", "فصل الشاحن", prefs.chargerAlert() ? "مفعّل" : "متوقف", prefs.chargerAlert() ? "1" : "0" });
 
-        LinearLayout row = null;
-        for (int i = 0; i < rows.size(); i++) {
-            if (i % 2 == 0) {
-                row = new LinearLayout(this);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                row.setLayoutParams(new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-                featureGrid.addView(row);
+        addFeature(inf, "▶", "فيديو المحاولة", prefs.video(),
+                prefs.video() ? ("شغال • " + videoLabel(prefs.videoSeconds())) : "متوقف — دوس تشغيل",
+                Manifest.permission.CAMERA, new FeatureSetter() {
+                    public void set(boolean on) { prefs.setVideo(on); }
+                });
+
+        addFeature(inf, "♪", "تسجيل الصوت", prefs.audio(),
+                prefs.audio() ? (micOk() ? "شغال" : "محتاج إذن المايك") : "متوقف — دوس تشغيل",
+                Manifest.permission.RECORD_AUDIO, new FeatureSetter() {
+                    public void set(boolean on) { prefs.setAudio(on); }
+                });
+
+        addFeature(inf, "📷", "تصوير المحاولة", prefs.photo(),
+                prefs.photo() ? (cameraOk() ? "شغال" : "محتاج إذن الكاميرا") : "متوقف — دوس تشغيل",
+                Manifest.permission.CAMERA, new FeatureSetter() {
+                    public void set(boolean on) { prefs.setPhoto(on); }
+                });
+
+        addFeature(inf, "⌖", "تسجيل الموقع", prefs.location(),
+                prefs.location() ? (locOk() ? "شغال" : "محتاج إذن الموقع") : "متوقف — دوس تشغيل",
+                Manifest.permission.ACCESS_FINE_LOCATION, new FeatureSetter() {
+                    public void set(boolean on) { prefs.setLocation(on); }
+                });
+
+        addFeature(inf, "▣", "تغيير الشريحة", prefs.sim(),
+                prefs.sim() ? (phoneOk() ? "شغال" : "محتاج إذن حالة الشريحة") : "متوقف — دوس تشغيل",
+                Manifest.permission.READ_PHONE_STATE, new FeatureSetter() {
+                    public void set(boolean on) { prefs.setSim(on); }
+                });
+
+        addFeature(inf, "⇄", "كشف الحركة", prefs.motion(),
+                prefs.motion() ? "شغال — بيحس لو التليفون اتحرك وهو مقفول" : "متوقف — دوس تشغيل",
+                null, new FeatureSetter() {
+                    public void set(boolean on) { prefs.setMotion(on); }
+                });
+
+        addFeature(inf, "⚡", "فصل الشاحن", prefs.chargerAlert(),
+                prefs.chargerAlert() ? "شغال — تنبيه لحظة فصل الشاحن" : "متوقف — دوس تشغيل",
+                null, new FeatureSetter() {
+                    public void set(boolean on) { prefs.setChargerAlert(on); }
+                });
+    }
+
+    /** كارت ميزة بمفتاح حقيقي: ضغطة على الكارت أو على المفتاح بتشغّل/توقف فعليًا. */
+    private void addFeature(LayoutInflater inf, String icon, String name, boolean on, String sub,
+                            final String perm, final FeatureSetter setter) {
+        final View cell = inf.inflate(R.layout.row_feature, featureGrid, false);
+        cell.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        ((TextView) cell.findViewById(R.id.featIcon)).setText(icon);
+        ((TextView) cell.findViewById(R.id.featName)).setText(name);
+        final TextView state = (TextView) cell.findViewById(R.id.featState);
+        boolean needsPerm = on && perm != null && !has(perm);
+        if (!on) {
+            state.setText("✕ " + sub);
+            state.setTextColor(Color.parseColor("#E05353"));
+        } else if (needsPerm) {
+            state.setText("⚠ " + sub);
+            state.setTextColor(Color.parseColor("#D29922"));
+        } else {
+            state.setText("✓ " + sub);
+            state.setTextColor(Color.parseColor("#35C759"));
+        }
+
+        final Switch sw = (Switch) cell.findViewById(R.id.featSwitch);
+        binding = true;
+        sw.setChecked(on);
+        binding = false;
+
+        sw.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                if (binding) return;
+                if (checked && perm != null && !has(perm)) {
+                    binding = true;
+                    sw.setChecked(false);
+                    binding = false;
+                    pendingSetter = setter;
+                    Toast.makeText(MainActivity.this, "محتاج توافق على الإذن الأول", Toast.LENGTH_LONG).show();
+                    requestPermissions(new String[] { perm }, REQ_ONE);
+                    return;
+                }
+                setter.set(checked);
+                state.setText(checked ? "✓ شغال" : "✕ متوقف");
+                state.setTextColor(Color.parseColor(checked ? "#35C759" : "#E05353"));
+                featureGrid.post(new Runnable() {
+                    public void run() { refresh(); }
+                });
             }
-            String[] f = rows.get(i);
-            View cell = inf.inflate(R.layout.row_feature, row, false);
-            ((TextView) cell.findViewById(R.id.featIcon)).setText(f[0]);
-            ((TextView) cell.findViewById(R.id.featName)).setText(f[1]);
-            TextView state = (TextView) cell.findViewById(R.id.featState);
-            state.setText(("1".equals(f[3]) ? "✓ " : "✕ ") + f[2]);
-            state.setTextColor(Color.parseColor("1".equals(f[3]) ? "#35C759" : "#E05353"));
-            row.addView(cell);
-        }
-        if (row != null && row.getChildCount() < 2) {
-            View filler = new View(this);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1f);
-            lp.setMargins(4, 4, 4, 4);
-            filler.setLayoutParams(lp);
-            row.addView(filler);
-        }
+        });
+
+        cell.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { sw.setChecked(!sw.isChecked()); }
+        });
+
+        featureGrid.addView(cell);
     }
 
     private String videoLabel(int seconds) {
@@ -532,6 +602,17 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_ONE) {
+            boolean granted = grantResults != null && grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted && pendingSetter != null) {
+                pendingSetter.set(true);
+                Toast.makeText(this, "اتفعّلت الميزة", Toast.LENGTH_SHORT).show();
+            } else if (!granted) {
+                Toast.makeText(this, "من غير الإذن الميزة مش هتشتغل", Toast.LENGTH_LONG).show();
+            }
+            pendingSetter = null;
+        }
         refresh();
     }
 }

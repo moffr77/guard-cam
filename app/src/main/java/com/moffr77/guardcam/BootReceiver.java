@@ -29,7 +29,7 @@ public class BootReceiver extends BroadcastReceiver {
             boolean directBoot = Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action);
             Store.logBoot(context, action + (p.enabled() ? "" : " (الحماية مقفولة)"));
 
-            if (!p.enabled() || !p.autoStart()) return;
+            if (!Rules.bootStart(p)) return;
 
             Intent svc = new Intent(context, GuardService.class);
             svc.setAction(GuardService.ACTION_START);

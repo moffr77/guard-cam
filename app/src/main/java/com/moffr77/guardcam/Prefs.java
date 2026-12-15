@@ -50,6 +50,22 @@ public class Prefs {
     public String failsLog() { return sp.getString("failsLog", ""); }
     public void setFailsLog(String v) { sp.edit().putString("failsLog", v == null ? "" : v).apply(); }
 
+    /** تسجيل الصوت (مايك) وقت المحاولات. */
+    public boolean audio() { return sp.getBoolean("audio", true); }
+    public void setAudio(boolean v) { sp.edit().putBoolean("audio", v).apply(); }
+
+    /** تصوير الكاميرا الأمامية وقت الحدث. */
+    public boolean photo() { return sp.getBoolean("photo", true); }
+    public void setPhoto(boolean v) { sp.edit().putBoolean("photo", v).apply(); }
+
+    /** تسجيل الموقع مع كل حدث. */
+    public boolean location() { return sp.getBoolean("location", true); }
+    public void setLocation(boolean v) { sp.edit().putBoolean("location", v).apply(); }
+
+    /** تنبيه تغيير الشريحة. */
+    public boolean sim() { return sp.getBoolean("sim", true); }
+    public void setSim(boolean v) { sp.edit().putBoolean("sim", v).apply(); }
+
     public boolean motion() { return sp.getBoolean("motion", true); }
     public void setMotion(boolean v) { sp.edit().putBoolean("motion", v).apply(); }
 

@@ -38,14 +38,16 @@ public class AdminReceiver extends DeviceAdminReceiver {
         try {
             Prefs p = new Prefs(context);
             if (!p.enabled()) return;
-            // start (or keep) the voice recording session from the very first failed attempt
-            try {
-                Intent audio = new Intent(context, GuardService.class);
-                audio.setAction(GuardService.ACTION_AUDIO_START);
-                context.startService(audio);
-            } catch (Throwable t) { }
+            // start (or keep) the voice/video session from the very first failed attempt — بس لو الميزة مفعّلة
+            if (Rules.recordSession(p)) {
+                try {
+                    Intent audio = new Intent(context, GuardService.class);
+                    audio.setAction(GuardService.ACTION_AUDIO_START);
+                    context.startService(audio);
+                } catch (Throwable t) { }
+            }
             int repeats = bumpFails(p);
-            if (p.repeatAlert() && repeats >= REPEAT_LIMIT) {
+            if (Rules.repeatAlert(p) && repeats >= REPEAT_LIMIT) {
                 p.setFailsLog("");
                 p.setFailCount(0);
                 Intent rep = new Intent(context, GuardService.class);
