@@ -523,13 +523,8 @@ public class GuardService extends Service implements SensorEventListener {
                 List<SubscriptionInfo> subs = sm.getActiveSubscriptionInfoList();
                 if (subs != null && !subs.isEmpty()) {
                     SubscriptionInfo si = subs.get(0);
+                    // مبنقراش رقم التليفون نفسه (أقل صلاحيات ممكنة) — المشغّل + آخر ٦ من الشريحة كفاية لبصمة الشريحة
                     String number = "";
-                    try {
-                        if (checkSelfPermission("android.permission.READ_PHONE_NUMBERS") == PackageManager.PERMISSION_GRANTED) {
-                            number = sm.getPhoneNumber(si.getSubscriptionId());
-                        }
-                    } catch (Throwable t) { }
-                    if (number == null) number = "";
                     String carrier = si.getCarrierName() == null ? "" : si.getCarrierName().toString();
                     String icc = "";
                     try { icc = si.getIccId(); } catch (Throwable t) { }

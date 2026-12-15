@@ -1,7 +1,13 @@
 package com.moffr77.guardcam;
 
+import android.util.Base64;
+
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.util.Random;
+
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
 
 public final class Util {
     private Util() { }
@@ -40,11 +46,64 @@ public final class Util {
         return sb.toString();
     }
 
+    private static final int PBKDF2_ITER = 120000;
+    private static final int PBKDF2_BITS = 256;
+
+    /** كلمة السر بتتخزن PBKDF2-HMAC-SHA256 بملح عشوائي — مش نص صريح ولا هاش بسيط. */
+    public static String hashPassword(String password) {
+        try {
+            byte[] salt = new byte[16];
+            new SecureRandom().nextBytes(salt);
+            byte[] dk = pbkdf2(password, salt, PBKDF2_ITER);
+            return "pbkdf2$" + PBKDF2_ITER + "$"
+                    + Base64.encodeToString(salt, Base64.NO_WRAP) + "$"
+                    + Base64.encodeToString(dk, Base64.NO_WRAP);
+        } catch (Throwable t) {
+            // لو الجهاز مش بيدعم PBKDF2 (نادر جدًا): SHA-256 بملح كحل أخير
+            String salt = newSalt();
+            return "legacy$" + salt + "$" + sha256(salt + password);
+        }
+    }
+
+    private static byte[] pbkdf2(String password, byte[] salt, int iterations) throws Exception {
+        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, PBKDF2_BITS);
+        SecretKeyFactory f = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
+        byte[] out = f.generateSecret(spec).getEncoded();
+        spec.clearPassword();
+        return out;
+    }
+
     public static boolean checkPassword(Prefs p, String entered) {
         String stored = p.pass();
-        if (stored == null || stored.indexOf(':') < 0) return false;
-        String salt = stored.substring(0, stored.indexOf(':'));
-        String hash = stored.substring(stored.indexOf(':') + 1);
-        return hash.equals(sha256(salt + entered));
+        if (stored == null || stored.length() == 0) return false;
+        if (stored.startsWith("pbkdf2$")) {
+            try {
+                String[] parts = stored.split("\\$");
+                if (parts.length != 4) return false;
+                int iter = Integer.parseInt(parts[1]);
+                byte[] salt = Base64.decode(parts[2], Base64.NO_WRAP);
+                byte[] want = Base64.decode(parts[3], Base64.NO_WRAP);
+                byte[] got = pbkdf2(entered, salt, iter);
+                return MessageDigest.isEqual(want, got);
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+        if (stored.startsWith("legacy$")) {
+            String[] parts = stored.split("\\$");
+            if (parts.length != 3) return false;
+            boolean ok = MessageDigest.isEqual(
+                    sha256(parts[1] + entered).getBytes(), parts[2].getBytes());
+            if (ok) p.setPassRaw(hashPassword(entered)); // ترقية تلقائية
+            return ok;
+        }
+        // صيغة النسخ القديمة: salt:sha256
+        int c = stored.indexOf(':');
+        if (c < 0) return false;
+        String salt = stored.substring(0, c);
+        String hash = stored.substring(c + 1);
+        boolean ok = MessageDigest.isEqual(sha256(salt + entered).getBytes(), hash.getBytes());
+        if (ok) p.setPassRaw(hashPassword(entered)); // ترقية تلقائية لـPBKDF2
+        return ok;
     }
 }

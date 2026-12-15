@@ -500,7 +500,6 @@ public class MainActivity extends Activity {
         perms.add(Manifest.permission.ACCESS_FINE_LOCATION);
         perms.add(Manifest.permission.ACCESS_COARSE_LOCATION);
         perms.add(Manifest.permission.READ_PHONE_STATE);
-        if (Build.VERSION.SDK_INT >= 26) perms.add(Manifest.permission.READ_PHONE_NUMBERS);
         if (Build.VERSION.SDK_INT >= 33) perms.add("android.permission.POST_NOTIFICATIONS");
         requestPermissions(perms.toArray(new String[perms.size()]), REQ_PERMS);
     }

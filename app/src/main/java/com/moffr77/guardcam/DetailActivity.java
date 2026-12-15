@@ -111,17 +111,33 @@ public class DetailActivity extends Activity {
 
         final String lat = String.valueOf(attempt.lat);
         final String lon = String.valueOf(attempt.lon);
+        final Button btnLoadMap = (Button) findViewById(R.id.btnLoadMap);
         if (attempt.hasLoc) {
-            new Thread(new Runnable() {
-                public void run() {
-                    final Bitmap m = loadStaticMap(attempt.lat, attempt.lon);
-                    if (m != null) {
-                        runOnUiThread(new Runnable() {
-                            public void run() { ((ImageView) findViewById(R.id.imgMap)).setImageBitmap(m); }
-                        });
-                    }
+            // مفيش أي طلب لخدمة خرائط إلا لما المستخدم يدوس بنفسه (خصوصية)
+            btnLoadMap.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    btnLoadMap.setEnabled(false);
+                    btnLoadMap.setText("بيحمّل الخريطة...");
+                    new Thread(new Runnable() {
+                        public void run() {
+                            final Bitmap m = loadStaticMap(attempt.lat, attempt.lon);
+                            runOnUiThread(new Runnable() {
+                                public void run() {
+                                    if (m == null) {
+                                        btnLoadMap.setText("الخريطة مش راضية تحمّل — جرّب تاني");
+                                        btnLoadMap.setEnabled(true);
+                                        return;
+                                    }
+                                    ImageView iv = (ImageView) findViewById(R.id.imgMap);
+                                    iv.setImageBitmap(m);
+                                    iv.setVisibility(View.VISIBLE);
+                                    btnLoadMap.setVisibility(View.GONE);
+                                }
+                            });
+                        }
+                    }).start();
                 }
-            }).start();
+            });
             btnMap.setEnabled(true);
             btnMap.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
@@ -133,6 +149,7 @@ public class DetailActivity extends Activity {
             });
         } else {
             btnMap.setEnabled(false);
+            btnLoadMap.setVisibility(View.GONE);
             map.setVisibility(View.GONE);
         }
 

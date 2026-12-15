@@ -25,6 +25,7 @@ public final class Uploader {
     public static String send(Context ctx, Attempt a, int connectMs, int readMs) {
         String endpoint = new Prefs(ctx).endpoint();
         if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "مفيش عنوان سيرفر مضبوط";
+        if (!endpoint.toLowerCase(java.util.Locale.US).startsWith("https://")) return "عنوان السيرفر لازم يكون https";
         HttpURLConnection conn = null;
         try {
             JSONObject body = new JSONObject();
@@ -98,6 +99,7 @@ public final class Uploader {
     public static String ping(Context ctx) {
         String endpoint = new Prefs(ctx).endpoint();
         if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "مفيش عنوان سيرفر مضبوط";
+        if (!endpoint.toLowerCase(java.util.Locale.US).startsWith("https://")) return "عنوان السيرفر لازم يكون https";
         HttpURLConnection conn = null;
         try {
             URL url = new URL(endpoint);

@@ -53,6 +53,7 @@ echo "== sign"
 KS_PASS="$(cat keystore/ks.pass)"
 "$BT/apksigner" sign --ks keystore/guardcam.jks --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
   --min-sdk-version $MIN_SDK \
+  --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
   --out "dist/guardcam-$VERSION_NAME.apk" "$OUT/aligned.apk"
-"$BT/apksigner" verify --print-certs "dist/guardcam-$VERSION_NAME.apk" | head -8
+"$BT/apksigner" verify --verbose --print-certs "dist/guardcam-$VERSION_NAME.apk" | head -10
 ls -la "dist/guardcam-$VERSION_NAME.apk"

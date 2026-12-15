@@ -73,6 +73,8 @@ public class Prefs {
 
     public String pass() { return sp.getString("pass", ""); }
     public void setPass(String salt, String hash) { sp.edit().putString("pass", salt + ":" + hash).apply(); }
+    /** بيحفظ كلمة السر بعد التهشير (PBKDF2 بملح). */
+    public void setPassRaw(String value) { sp.edit().putString("pass", value == null ? "" : value).apply(); }
 
     public long unlockAt() { return sp.getLong("unlockAt", 0L); }
     public void setUnlockAt(long v) { sp.edit().putLong("unlockAt", v).apply(); }

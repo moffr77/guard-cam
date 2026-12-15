@@ -44,7 +44,7 @@ public class SetupActivity extends Activity {
                 prefs.setEmail(mail);
                 if (p1.length() > 0) {
                     String salt = Util.newSalt();
-                    prefs.setPass(salt, Util.sha256(salt + p1));
+                    prefs.setPassRaw(Util.hashPassword(p1));
                 }
                 error.setVisibility(View.GONE);
                 startActivity(new Intent(SetupActivity.this, MainActivity.class));

@@ -6,7 +6,12 @@
  */
 const EMAIL_RE = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{2,190}\.[A-Za-z]{2,}$/;
 const hits = new Map();
-const LIMIT_PER_HOUR = 40;
+const LIMIT_PER_HOUR = 30;          // لكل IP
+const DAILY_MAIL_CAP = 90;          // حماية حصة جيميل اليومية
+const VIDEO_PER_HOUR = 10;          // لكل IP
+const DAILY_VIDEO_CAP = 60;
+const MAX_BODY_BYTES = 12 * 1024 * 1024;
+const DEFAULT_ALLOWED = "moffr77@gmail.com";
 
 export default {
   async fetch(request, env) {
@@ -23,6 +28,11 @@ export default {
 
     const ip = request.headers.get("cf-connecting-ip") || "unknown";
     if (!allow(ip)) return json({ ok: false, error: "too many requests" }, 429);
+    const clen = parseInt(request.headers.get("content-length") || "0", 10) || 0;
+    if (clen > MAX_BODY_BYTES) return json({ ok: false, error: "payload too large" }, 413);
+    if (!(await allowKV(env, "mail", ip, LIMIT_PER_HOUR))) {
+      return json({ ok: false, error: "too many requests (hour)" }, 429);
+    }
 
     let data;
     try {
@@ -35,11 +45,20 @@ export default {
     if (!to || !EMAIL_RE.test(to)) {
       return json({ ok: false, error: "invalid recipient email" }, 400);
     }
+    // المستلم لازم يكون إيميل متحقق/مسجّل عند صاحب التطبيق، مش أي إيميل
+    const allowed = allowedRecipients(env);
+    if (allowed.indexOf(to) === -1) {
+      return json({ ok: false, error: "recipient not registered for this app" }, 403);
+    }
+    if (!(await underDailyCap(env, "mail", DAILY_MAIL_CAP))) {
+      return json({ ok: false, error: "daily mail cap reached" }, 429);
+    }
 
     const apiKey = env.BREVO_API_KEY || env.RESEND_API_KEY;
     if (!apiKey) return json({ ok: false, error: "mail api key missing" }, 500);
 
-    const kind = typeof data.kind === "string" ? data.kind : "unlock";
+    const kind = typeof data.kind === "string" ? data.kind.slice(0, 40) : "unlock";
+    if (typeof data.note === "string" && data.note.length > 600) data.note = data.note.slice(0, 600);
     const from = env.MAIL_FROM || "moffr77@gmail.com";
     const fromName = env.MAIL_FROM_NAME || "كاشف اللصوص";
 
@@ -149,12 +168,49 @@ function allow(ip) {
   return true;
 }
 
+function allowedRecipients(env) {
+  const raw = (env.ALLOWED_TO || DEFAULT_ALLOWED).split(",");
+  return raw.map((s) => s.trim().toLowerCase()).filter(Boolean);
+}
+
+/** حد لكل IP في الساعة، متخزّن في KV عشان يفضل بين الـisolates. */
+async function allowKV(env, bucket, ip, limit) {
+  if (!env.VIDEOS) return true;
+  try {
+    const hour = new Date().toISOString().slice(0, 13);
+    const key = `rl:${bucket}:${ip}:${hour}`;
+    const cur = parseInt((await env.VIDEOS.get(key)) || "0", 10) || 0;
+    if (cur >= limit) return false;
+    await env.VIDEOS.put(key, String(cur + 1), { expirationTtl: 3600 });
+    return true;
+  } catch (e) {
+    return true;
+  }
+}
+
+/** سقف يومي إجمالي، عشان الحصة اليومية لجيميل ما تتعداش. */
+async function underDailyCap(env, bucket, limit) {
+  if (!env.VIDEOS) return true;
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    const key = `cap:${bucket}:${day}`;
+    const cur = parseInt((await env.VIDEOS.get(key)) || "0", 10) || 0;
+    if (cur >= limit) return false;
+    await env.VIDEOS.put(key, String(cur + 1), { expirationTtl: 90000 });
+    return true;
+  } catch (e) {
+    return true;
+  }
+}
+
 function subjectFor(kind, ms) {
   const when = formatTime(ms);
   if (kind === "sim") return `كاشف اللصوص — الشريحة اتغيرت (${when})`;
   if (kind === "motion") return `كاشف اللصوص — التليفون اتحرك (${when})`;
   if (kind === "charger") return `كاشف اللصوص — الشاحن اتفصل (${when})`;
   if (kind === "locate") return `كاشف اللصوص — موقع التليفون (${when})`;
+  if (kind === "repeat") return `كاشف اللصوص — محاولات فتح متكررة (${when})`;
+  if (kind === "shutdown") return `كاشف اللصوص — التليفون بيتقفل (${when})`;
   return `كاشف اللصوص — محاولة فتح خاطئة (${when})`;
 }
 
@@ -167,6 +223,8 @@ function htmlFor(kind, data, attachmentCount, videoUrl) {
     motion: "التليفون اتحرك وهو مقفول",
     charger: "الشاحن اتفصل",
     locate: "موقع التليفون دلوقتي",
+    repeat: "فيه محاولات فتح متكررة",
+    shutdown: "التليفون بيتقفل",
     unlock: "محاولة فتح القفل بباسورد غلط",
   }[kind] || "تنبيه من كاشف اللصوص";
 
@@ -176,6 +234,12 @@ function htmlFor(kind, data, attachmentCount, videoUrl) {
     ["الإحداثيات", data.lat != null ? `${data.lat}, ${data.lon}` : "غير متاحة"],
     ["الجهاز", `${data.device || ""} — أندرويد ${data.android || ""}`],
   ];
+  if (data.locSource) {
+    const age = data.locAgeMin ? ` (قديم ${data.locAgeMin} دقيقة)` : "";
+    rows.push(["مصدر الموقع", `${data.locSource}${age}`]);
+  }
+  if (data.network) rows.push(["الشبكة", data.network]);
+  if (data.smsFallback) rows.push(["SMS", "اتبعت SMS كمان لرقم الأمان"]);
   if (data.note) rows.push(["ملاحظة", data.note]);
 
   return `<!doctype html><html dir="rtl" lang="ar"><body style="margin:0;background:#0a0a0a;padding:24px;font-family:Arial,Helvetica,sans-serif">
@@ -223,6 +287,14 @@ async function uploadVideo(request, env) {
   if (!env.VIDEOS) return json({ ok: false, error: "video storage not configured" }, 500);
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
   if (!allow(ip)) return json({ ok: false, error: "too many requests" }, 429);
+  const clen = parseInt(request.headers.get("content-length") || "0", 10) || 0;
+  if (clen > MAX_BODY_BYTES) return json({ ok: false, error: "payload too large" }, 413);
+  if (!(await allowKV(env, "video", ip, VIDEO_PER_HOUR))) {
+    return json({ ok: false, error: "too many requests (hour)" }, 429);
+  }
+  if (!(await underDailyCap(env, "video", DAILY_VIDEO_CAP))) {
+    return json({ ok: false, error: "daily video cap reached" }, 429);
+  }
 
   let data;
   try {
@@ -232,7 +304,7 @@ async function uploadVideo(request, env) {
   }
   const content = typeof data.content === "string" ? data.content : "";
   if (content.length < 100) return json({ ok: false, error: "empty video" }, 400);
-  if (content.length > 24 * 1024 * 1024) return json({ ok: false, error: "video too large" }, 413);
+  if (content.length > 8 * 1024 * 1024) return json({ ok: false, error: "video too large" }, 413);
 
   const id = randomId();
   const name = typeof data.name === "string" && data.name.length ? data.name.replace(/[^A-Za-z0-9._-]/g, "") : "clip.mp4";
