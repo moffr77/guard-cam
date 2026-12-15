@@ -589,6 +589,16 @@
             android:textColorHint="@color/text_muted"
             android:textSize="13sp" />
 
+        <TextView
+            android:id="@+id/txtResultCount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="right"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <LinearLayout
             android:id="@+id/filterContainer"
             android:layout_width="match_parent"

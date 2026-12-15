@@ -719,6 +719,12 @@ public class MainActivity extends Activity {
             if (matches(list.get(i))) shown.add(list.get(i));
         }
         if (sortOldest) java.util.Collections.reverse(shown);
+        TextView count = (TextView) findViewById(R.id.txtResultCount);
+        if (count != null) {
+            boolean filtered = (query != null && query.trim().length() > 0) || !"all".equals(filter);
+            count.setVisibility(filtered && !shown.isEmpty() ? View.VISIBLE : View.GONE);
+            if (!shown.isEmpty()) count.setText(shown.size() + " نتيجة");
+        }
         if (shown.isEmpty()) {
             txtEmpty.setVisibility(View.VISIBLE);
             final boolean searching = query != null && query.trim().length() > 0;

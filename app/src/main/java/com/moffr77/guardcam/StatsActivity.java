@@ -2,6 +2,7 @@ package com.moffr77.guardcam;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -35,9 +36,35 @@ public class StatsActivity extends Activity {
                 : "أكتر ساعة فيها محاولات: " + two(s.busiestHour) + ":00");
 
         buildBars(s);
+        final Stats stats = s;
+        findViewById(R.id.btnShareStats).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_SUBJECT, "إحصائيات كاشف اللصوص");
+                    i.putExtra(Intent.EXTRA_TEXT, summary(stats));
+                    startActivity(Intent.createChooser(i, "ابعت الملخص"));
+                } catch (Throwable t) { }
+            }
+        });
+
         findViewById(R.id.btnStatsBack).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }
         });
+    }
+
+    /** ملخص نصي للمشاركة. */
+    public static String summary(Stats s) {
+        String hour = s.busiestHour < 0 ? "مفيش" : String.format(java.util.Locale.US, "%02d:00", s.busiestHour);
+        return "إحصائيات كاشف اللصوص\n"
+                + "كل الأحداث: " + s.total + "\n"
+                + "هذا الشهر: " + s.thisMonth + "\n"
+                + "الشهر اللي فات: " + s.prevMonth + "\n"
+                + "آخر ٧ أيام: " + s.last7 + "\n"
+                + "المتوسط اليومي: " + String.format(java.util.Locale.US, "%.1f", s.perDay) + "\n"
+                + "أكتر ساعة: " + hour + "\n"
+                + "اتبعتت: " + s.sent + " • في الانتظار: " + s.waiting;
     }
 
     private void buildBars(Stats s) {

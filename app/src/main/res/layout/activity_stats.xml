@@ -186,6 +186,17 @@
         </LinearLayout>
 
         <Button
+            android:id="@+id/btnShareStats"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/btn_dark"
+            android:stateListAnimator="@null"
+            android:text="مشاركة الملخص"
+            android:textColor="@color/accent"
+            android:textSize="14sp" />
+
+        <Button
             android:id="@+id/btnStatsBack"
             android:layout_width="match_parent"
             android:layout_height="52dp"
