@@ -54,6 +54,14 @@ export default {
       return json({ ok: false, error: "daily mail cap reached" }, 429);
     }
 
+    // منع تكرار نفس الحدث (نفس الـid) لو التطبيق حاول يبعته مرتين
+    const evId = typeof data.id === "string" ? data.id.slice(0, 64) : "";
+    if (evId && env.VIDEOS) {
+      try {
+        if (await env.VIDEOS.get(`seen:${evId}`)) return json({ ok: true, duplicate: true }, 200);
+      } catch (e) { }
+    }
+
     const apiKey = env.BREVO_API_KEY || env.RESEND_API_KEY;
     if (!apiKey) return json({ ok: false, error: "mail api key missing" }, 500);
 
@@ -104,6 +112,9 @@ export default {
       const parsed = safeJson(text);
       if (!res.ok || parsed.ok === false) {
         return json({ ok: false, error: `gmail relay ${res.status}: ${text.slice(0, 300)}` }, 502);
+      }
+      if (evId && env.VIDEOS) {
+        try { await env.VIDEOS.put(`seen:${evId}`, "1", { expirationTtl: 3600 }); } catch (e) { }
       }
       return json({ ok: true, via: "gmail" }, 200);
     }
