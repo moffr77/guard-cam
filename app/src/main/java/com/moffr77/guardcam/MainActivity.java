@@ -140,6 +140,7 @@ public class MainActivity extends Activity {
         }
         animateIn(findViewById(R.id.cardHero), 40);
         maybeAskPermissions();
+        syncBoundEmail();
     }
 
     @Override
@@ -629,6 +630,23 @@ public class MainActivity extends Activity {
         } catch (Throwable t) {
             Toast.makeText(this, "فشل التصدير", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    /** لو التوكن متحقق وإحنا مش عارفين إيميله: نسأل السيرفر ونظبّط الإيميل عليه. */
+    private void syncBoundEmail() {
+        try {
+            if (!prefs.tokenVerified()) return;
+            String te = prefs.tokenEmail();
+            if (te != null && te.length() > 0) return;
+            new Thread(new Runnable() {
+                public void run() {
+                    try { Uploader.whoami(MainActivity.this); } catch (Throwable t) { }
+                    runOnUiThread(new Runnable() {
+                        public void run() { refresh(); }
+                    });
+                }
+            }, "guardcam-whoami").start();
+        } catch (Throwable t) { }
     }
 
     /** أول فتح للتطبيق: يطلب كل الصلاحيات المطلوبة مرة واحدة بترتيب واضح. */

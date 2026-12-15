@@ -32,6 +32,9 @@ export default {
     if (request.method === "POST" && path === "/diag") {
       return storeDiag(request, env);
     }
+    if (request.method === "GET" && path === "/whoami") {
+      return whoami(request, env);
+    }
     if (request.method === "GET") return json({ ok: true, service: "kashef-ellosoos-mail", v: "token-3", path: path }, 200);
     if (request.method !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
 
@@ -203,6 +206,14 @@ async function verifyDevice(request, env) {
 }
 
 /** بيخزّن نتيجة الفحص التلقائي بتاع الجهاز عشان نقدر نراجعها. */
+async function whoami(request, env) {
+  const token = deviceToken(request);
+  if (!token) return json({ ok: false, error: "missing device token" }, 400);
+  const email = await boundEmail(env, token);
+  if (!email) return json({ ok: false, error: "token not registered" }, 404);
+  return json({ ok: true, email: email }, 200);
+}
+
 async function storeDiag(request, env) {
   const token = deviceToken(request);
   if (!token) return json({ ok: false, error: "missing device token" }, 400);

@@ -30,7 +30,7 @@ public final class Uploader {
         try {
             JSONObject body = new JSONObject();
             Prefs prefs = new Prefs(ctx);
-            String to = prefs.email();
+            String to = recipient(prefs);
             if (to == null || to.trim().length() == 0) return "لا يوجد بريد مسجّل في التطبيق";
             body.put("app", "guardcam");
             body.put("version", Config.VERSION);
@@ -89,12 +89,51 @@ public final class Uploader {
             String text = readAll(is);
             if (code >= 200 && code < 300) return null;
             if (code == 403 && text.contains("bound to a different email")) {
+                String bound = whoami(ctx);
+                if (bound.length() > 0) return "تغيّر البريد — تم ضبطه على " + bound;
                 try { new Prefs(ctx).setTokenVerified(false); } catch (Throwable t) { }
                 return human("bound to a different email");
             }
             return "HTTP " + code + ": " + trim(text);
         } catch (Throwable t) {
             return String.valueOf(t.getMessage() == null ? t.toString() : t.getMessage());
+        } finally {
+            try { if (conn != null) conn.disconnect(); } catch (Throwable t) { }
+        }
+    }
+
+    /** الإيميل اللي فعلاً بيتبعت عليه: المربوط بالتوكن لو متحقق، وإلا إيميل الإعدادات. */
+    public static String recipient(Prefs p) {
+        String te = p.tokenEmail();
+        if (p.tokenVerified() && te != null && te.length() > 0) return te;
+        return p.email();
+    }
+
+    /** يسأل السيرفر عن الإيميل المربوط بالتوكن ويصلّح الإعدادات. بيرجّع الإيميل أو "". */
+    public static String whoami(Context ctx) {
+        String endpoint = new Prefs(ctx).endpoint();
+        if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "";
+        if (!endpoint.toLowerCase(java.util.Locale.US).startsWith("https://")) return "";
+        HttpURLConnection conn = null;
+        try {
+            String base = endpoint.endsWith("/") ? endpoint.substring(0, endpoint.length() - 1) : endpoint;
+            conn = (HttpURLConnection) new URL(base + "/whoami").openConnection();
+            conn.setConnectTimeout(8000);
+            conn.setReadTimeout(8000);
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("x-device-token", new Prefs(ctx).deviceToken());
+            int code = conn.getResponseCode();
+            if (code < 200 || code >= 300) return "";
+            JSONObject o = new JSONObject(readAll(conn.getInputStream()));
+            String email = o.optString("email", "");
+            if (email.length() == 0) return "";
+            Prefs p = new Prefs(ctx);
+            p.setTokenEmail(email);
+            p.setEmail(email);
+            p.setTokenVerified(true);
+            return email;
+        } catch (Throwable t) {
+            return "";
         } finally {
             try { if (conn != null) conn.disconnect(); } catch (Throwable t) { }
         }
