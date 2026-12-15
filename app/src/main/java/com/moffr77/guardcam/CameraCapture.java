@@ -30,18 +30,28 @@ import java.util.concurrent.TimeUnit;
 public final class CameraCapture {
 
     public static byte[] captureFront(Context ctx, long timeoutMs) throws Exception {
+        return capture(ctx, timeoutMs, true);
+    }
+
+    /** صورة بالكاميرا الخلفية (المكان المحيط). */
+    public static byte[] captureBack(Context ctx, long timeoutMs) throws Exception {
+        return capture(ctx, timeoutMs, false);
+    }
+
+    private static byte[] capture(Context ctx, long timeoutMs, boolean front) throws Exception {
         CameraManager cm = (CameraManager) ctx.getSystemService(Context.CAMERA_SERVICE);
         String camId = null;
         String[] ids = cm.getCameraIdList();
         for (int i = 0; i < ids.length; i++) {
             CameraCharacteristics ch = cm.getCameraCharacteristics(ids[i]);
             Integer facing = ch.get(CameraCharacteristics.LENS_FACING);
-            if (facing != null && facing.intValue() == CameraCharacteristics.LENS_FACING_FRONT) {
+            int want = front ? CameraCharacteristics.LENS_FACING_FRONT : CameraCharacteristics.LENS_FACING_BACK;
+            if (facing != null && facing.intValue() == want) {
                 camId = ids[i];
                 break;
             }
         }
-        if (camId == null) throw new Exception("لا توجد كاميرا أمامية");
+        if (camId == null) throw new Exception(front ? "لا توجد كاميرا أمامية" : "لا توجد كاميرا خلفية");
         CameraCharacteristics ch = cm.getCameraCharacteristics(camId);
         StreamConfigurationMap map = ch.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
         Size best = null;

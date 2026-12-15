@@ -24,6 +24,7 @@ import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -47,7 +48,10 @@ public class MainActivity extends Activity {
     private interface FeatureSetter { void set(boolean on); }
 
     private Prefs prefs;
-    private TextView txtStatus, txtStatusSub, txtEmpty, txtEmail, txtLastLoc, bannerSetup, txtAutoCheck, txtPill;
+    private TextView txtStatus, txtStatusSub, txtEmpty, txtEmail, txtLastLoc, bannerSetup, txtAutoCheck, txtPill, txtPraise;
+    private TextView txtStatLast, txtStatLoc, txtStatBattery, txtStatWifi;
+    private ImageView imgShield;
+    private ScrollView mainScroll;
     private static boolean autoCheckRanThisProcess = false;
     private Button btnToggle;
     private LinearLayout permContainer, listContainer, filterContainer, featureGrid;
@@ -80,6 +84,13 @@ public class MainActivity extends Activity {
         bannerSetup = (TextView) findViewById(R.id.bannerSetup);
         txtAutoCheck = (TextView) findViewById(R.id.txtAutoCheck);
         txtPill = (TextView) findViewById(R.id.txtPill);
+        txtPraise = (TextView) findViewById(R.id.txtPraise);
+        txtStatLast = (TextView) findViewById(R.id.txtStatLast);
+        txtStatLoc = (TextView) findViewById(R.id.txtStatLoc);
+        txtStatBattery = (TextView) findViewById(R.id.txtStatBattery);
+        txtStatWifi = (TextView) findViewById(R.id.txtStatWifi);
+        imgShield = (ImageView) findViewById(R.id.imgShield);
+        mainScroll = (ScrollView) findViewById(R.id.mainScroll);
         if (txtAutoCheck != null) {
             txtAutoCheck.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
@@ -102,6 +113,26 @@ public class MainActivity extends Activity {
             }
         });
 
+        findViewById(R.id.btnNavFeatures).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, FeaturesActivity.class)); }
+        });
+        findViewById(R.id.btnNavMap).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, MapActivity.class)); }
+        });
+        findViewById(R.id.btnNavNotif).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, NotificationsActivity.class)); }
+        });
+        findViewById(R.id.btnNavHowTo).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, HowToActivity.class)); }
+        });
+        findViewById(R.id.btnFullLog).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try {
+                    View target = findViewById(R.id.filterContainer);
+                    if (mainScroll != null && target != null) mainScroll.smoothScrollTo(0, target.getTop() - 20);
+                } catch (Throwable t) { }
+            }
+        });
         findViewById(R.id.btnGrantAll).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { requestPerms(); }
         });
@@ -240,18 +271,49 @@ public class MainActivity extends Activity {
         }
 
         boolean on = prefs.enabled() && ready();
+        if (imgShield != null) {
+            imgShield.setImageResource(on ? R.drawable.shield_ok : R.drawable.shield_off);
+        }
+        if (txtStatBattery != null) {
+            int bat = Device.batteryPct(this);
+            txtStatBattery.setText(bat >= 0 ? (bat + "%") : "غير متاح");
+        }
+        if (txtStatWifi != null) txtStatWifi.setText(Device.wifiName(this));
+        if (txtStatLast != null || txtStatLoc != null) {
+            Attempt last = null;
+            java.util.List<Attempt> all = AttemptStore.load(this);
+            for (int i = 0; i < all.size(); i++) {
+                Attempt a2 = all.get(i);
+                if (last == null || a2.ts > last.ts) last = a2;
+            }
+            if (txtStatLast != null) {
+                if (last == null) txtStatLast.setText("لا يوجد");
+                else {
+                    long mins = Math.max(0, (System.currentTimeMillis() - last.ts) / 60000L);
+                    txtStatLast.setText(mins < 1 ? "الآن" : ("منذ " + (mins < 60 ? (mins + " دقيقة") : ((mins / 60) + " ساعة"))));
+                }
+            }
+            if (txtStatLoc != null) {
+                long lts = prefs.lastLocTs();
+                if (lts <= 0) txtStatLoc.setText("غير متاح");
+                else {
+                    String addr = prefs.lastAddr();
+                    txtStatLoc.setText(addr != null && addr.length() > 0 ? "دقة عالية" : "متاح");
+                }
+            }
+        }
         if (txtPill != null) {
             txtPill.setText(on ? "● نشِط الآن" : "● غير نشِط");
             txtPill.setTextColor(Color.parseColor(on ? "#E8C86A" : "#9A97A6"));
         }
         if (on) {
             txtStatus.setText("الحماية مُفعّلة");
-            txtStatus.setTextColor(Color.parseColor("#E8C86A"));
+            txtStatus.setTextColor(Color.parseColor("#F7F2F3"));
             txtStatusSub.setText("التنبيهات تصل إلى " + mail);
             btnToggle.setText("إيقاف الحماية");
         } else {
             txtStatus.setText("الحماية غير مُفعّلة");
-            txtStatus.setTextColor(Color.parseColor("#9A97A6"));
+            txtStatus.setTextColor(Color.parseColor("#FF6B78"));
             if (mail == null || mail.length() == 0) txtStatusSub.setText("أكمل الإعداد الأولي: البريد الإلكتروني وكلمة المرور");
             else if (!adminActive()) txtStatusSub.setText("يلزم تفعيل صلاحية مدير الجهاز أولاً");
             else if (!cameraOk() || !locOk()) txtStatusSub.setText("ينقص إذن الكاميرا أو الموقع");
@@ -270,10 +332,30 @@ public class MainActivity extends Activity {
             txtLastLoc.setText("لا يوجد موقع مُسجّل بعد. فعّل الحماية واتركه يُسجّل.");
         }
 
+        showPraise();
+
         buildFeatures();
         buildPermRows();
         buildFilters();
         buildTimeline();
+    }
+
+    /** رسالة ودّية لما آخر صورة تكون اتاخدت من دقايق (طلبها المستخدم بنفسه). */
+    private void showPraise() {
+        try {
+            if (txtPraise == null) return;
+            Attempt last = null;
+            List<Attempt> all = AttemptStore.load(this);
+            for (int i = 0; i < all.size(); i++) {
+                Attempt a = all.get(i);
+                if (last == null || a.ts > last.ts) last = a;
+            }
+            boolean fresh = last != null
+                    && ((last.photoPath != null && last.photoPath.length() > 0)
+                        || (last.photoBackPath != null && last.photoBackPath.length() > 0))
+                    && System.currentTimeMillis() - last.ts < 3L * 60L * 1000L;
+            txtPraise.setVisibility(fresh ? View.VISIBLE : View.GONE);
+        } catch (Throwable t) { }
     }
 
     private void buildFeatures() {

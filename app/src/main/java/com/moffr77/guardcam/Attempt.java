@@ -11,6 +11,9 @@ public class Attempt {
     public boolean hasLoc = false;
     public String address = "";
     public String photoPath = "";
+    public String photoBackPath = "";
+    public int battery = -1;
+    public String wifi = "";
     public String videoPath = "";
     public String audioPath = "";
     public String locSource = "";
@@ -31,6 +34,9 @@ public class Attempt {
             o.put("hasLoc", hasLoc);
             o.put("address", address);
             o.put("photo", photoPath);
+            o.put("photoBack", photoBackPath);
+            o.put("battery", battery);
+            o.put("wifi", wifi);
             o.put("video", videoPath);
             o.put("audio", audioPath);
             o.put("locSource", locSource);
@@ -53,6 +59,9 @@ public class Attempt {
         a.hasLoc = o.optBoolean("hasLoc", false);
         a.address = o.optString("address", "");
         a.photoPath = o.optString("photo", "");
+        a.photoBackPath = o.optString("photoBack", "");
+        a.battery = o.optInt("battery", -1);
+        a.wifi = o.optString("wifi", "");
         a.videoPath = o.optString("video", "");
         a.audioPath = o.optString("audio", "");
         a.locSource = o.optString("locSource", "");

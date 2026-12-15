@@ -21,6 +21,7 @@ import org.robolectric.annotation.GraphicsMode;
 import java.io.File;
 import java.io.FileOutputStream;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /** بيرسم الشاشات من الـview hierarchy الحقيقي ويحفظها PNG. */
@@ -53,7 +54,7 @@ public class ScreenshotTest {
     private Attempt seedAttempt(File photo) {
         Attempt a = new Attempt();
         a.id = "a-seed-1";
-        a.ts = System.currentTimeMillis() - 25L * 60L * 1000L;
+        a.ts = System.currentTimeMillis() - 90L * 1000L;
         a.type = "unlock";
         a.note = "محاولة فتح خاطئة";
         a.hasLoc = true;
@@ -62,6 +63,9 @@ public class ScreenshotTest {
         a.address = "القاهرة — وسط البلد";
         a.locSource = "شبكة";
         a.photoPath = photo == null ? "" : photo.getAbsolutePath();
+        a.photoBackPath = a.photoPath;
+        a.battery = 64;
+        a.wifi = "WE_Home";
         a.status = "sent";
         AttemptStore.add(RuntimeEnvironment.getApplication(), a);
         return a;
@@ -175,5 +179,53 @@ public class ScreenshotTest {
     public void renderAppLockScreen() throws Exception {
         Activity a = Robolectric.buildActivity(AppLockPickerActivity.class).setup().get();
         shoot(a, "applock");
+    }
+
+    @Test
+    public void renderCaptureScreen() throws Exception {
+        Attempt a0 = seedAttempt(seedPhoto("seed-capture.jpg", 0xFFFF2E3F));
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), CaptureResultActivity.class);
+        i.putExtra("id", a0.id);
+        Activity a = Robolectric.buildActivity(CaptureResultActivity.class, i).setup().get();
+        shoot(a, "capture");
+    }
+
+    @Test
+    public void howToVideoIsBundledAndPlays() throws Exception {
+        java.io.InputStream in = RuntimeEnvironment.getApplication().getResources().openRawResource(R.raw.howto);
+        byte[] head = new byte[12];
+        int n = in.read(head);
+        in.close();
+        assertTrue("الفيديو لازم يكون موجود في assets", n == 12);
+        String tag = new String(head, 4, 4, "US-ASCII");
+        assertEquals("ملف MP4 صحيح", "ftyp", tag);
+        Activity a = Robolectric.buildActivity(HowToActivity.class).setup().get();
+        shoot(a, "howto");
+    }
+
+    @Test
+    public void renderSplashScreen() throws Exception {
+        Activity a = Robolectric.buildActivity(SplashActivity.class).setup().get();
+        shoot(a, "splash");
+    }
+
+    @Test
+    public void renderMapScreen() throws Exception {
+        seedAttempt(seedPhoto("seed-map.jpg", 0xFFFF2E3F));
+        Activity a = Robolectric.buildActivity(MapActivity.class).setup().get();
+        shoot(a, "map");
+    }
+
+    @Test
+    public void renderNotificationsScreen() throws Exception {
+        seedAttempt(seedPhoto("seed-notif.jpg", 0xFFFF2E3F));
+        Activity a = Robolectric.buildActivity(NotificationsActivity.class).setup().get();
+        shoot(a, "notifications");
+    }
+
+    @Test
+    public void renderFeaturesScreen() throws Exception {
+        Activity a = Robolectric.buildActivity(FeaturesActivity.class).setup().get();
+        shoot(a, "features");
     }
 }

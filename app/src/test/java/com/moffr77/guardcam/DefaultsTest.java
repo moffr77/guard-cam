@@ -106,4 +106,27 @@ public class DefaultsTest {
         // التصوير مقفول من الإعدادات = سيب الفيديو شغال
         assertFalse(Rules.pauseVideoForPhoto(true, true, false));
     }
+
+    @Test
+    public void captureExtrasAreOnAndGated() {
+        Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        p.setEnabled(true);
+        assertTrue("الكاميرا الخلفية مفتوحة افتراضيًا", Rules.backCamera(p));
+        assertTrue("الصوت المحيطي مفتوح افتراضيًا", Rules.ambientAudio(p));
+        assertFalse("الفيديو الصامت اختياري", Rules.clipMode(p));
+        assertEquals("مدة الفيديو الصامت", 5, p.clipSeconds());
+        assertEquals("مدة الصوت المحيطي", 15, p.ambientSeconds());
+
+        p.setBackCamera(false);
+        assertFalse(Rules.backCamera(p));
+        p.setAmbientAudio(false);
+        assertFalse(Rules.ambientAudio(p));
+        p.setClipMode(true);
+        assertTrue(Rules.clipMode(p));
+
+        p.setEnabled(false);
+        assertFalse("الحماية مقفولة = مفيش تصوير", Rules.backCamera(p));
+        assertFalse(Rules.clipMode(p));
+        assertFalse(Rules.ambientAudio(p));
+    }
 }

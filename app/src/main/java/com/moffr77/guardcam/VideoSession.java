@@ -35,6 +35,11 @@ public class VideoSession {
     public synchronized boolean isRunning() { return running; }
 
     public synchronized File start(Context ctx, File out) throws Exception {
+        return start(ctx, out, true);
+    }
+
+    /** withAudio=false = فيديو صامت (من غير مسار صوت). */
+    public synchronized File start(Context ctx, File out, boolean withAudio) throws Exception {
         CameraManager cm = (CameraManager) ctx.getSystemService(Context.CAMERA_SERVICE);
         String camId = null;
         String[] ids = cm.getCameraIdList();
@@ -55,14 +60,19 @@ public class VideoSession {
         dummySurface = new Surface(texture);
 
         recorder = new MediaRecorder();
-        recorder.setAudioSource(MediaRecorder.AudioSource.CAMCORDER);
+        if (withAudio) recorder.setAudioSource(MediaRecorder.AudioSource.CAMCORDER);
         recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
         recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
         recorder.setVideoEncodingBitRate(320000);
         recorder.setVideoFrameRate(20);
         recorder.setVideoSize(640, 480);
         recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
-        recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+        if (withAudio) {
+            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+            recorder.setAudioChannels(1);
+            recorder.setAudioSamplingRate(22050);
+            recorder.setAudioEncodingBitRate(32000);
+        }
         recorder.setAudioChannels(1);
         recorder.setAudioSamplingRate(22050);
         recorder.setAudioEncodingBitRate(32000);

@@ -89,6 +89,9 @@ export default {
     if (typeof data.photo === "string" && data.photo.length > 100) {
       attachments.push({ name: `photo-${stamp(data.time)}.jpg`, content: data.photo });
     }
+    if (typeof data.photoBack === "string" && data.photoBack.length > 100) {
+      attachments.push({ name: `photo-back-${stamp(data.time)}.jpg`, content: data.photoBack });
+    }
     if (typeof data.audio === "string" && data.audio.length > 100) {
       attachments.push({ name: `voice-${stamp(data.time)}.m4a`, content: data.audio });
     }
@@ -393,6 +396,8 @@ function htmlFor(kind, data, attachmentCount, videoUrl) {
     rows.push(["مصدر الموقع", `${data.locSource}${age}`]);
   }
   if (data.network) rows.push(["الشبكة", data.network]);
+  if (typeof data.battery === "number" && data.battery >= 0) rows.push(["البطارية", `${data.battery}%`]);
+  if (data.wifi) rows.push(["واي فاي", data.wifi]);
   if (data.smsFallback) rows.push(["SMS", "اتبعت SMS كمان لرقم الأمان"]);
   if (data.note) rows.push(["ملاحظة", data.note]);
 
@@ -404,7 +409,7 @@ function htmlFor(kind, data, attachmentCount, videoUrl) {
       ${rows.map(([k, v]) => `<tr><td style="padding:6px 0;color:#a8a29a;width:90px">${esc(k)}</td><td style="padding:6px 0">${esc(v)}</td></tr>`).join("")}
     </table>
     ${maps ? `<p style="margin:14px 0 0"><a href="${maps}" style="color:#d4af37;font-size:13px">افتح المكان في خرائط جوجل</a></p>` : ""}
-    ${attachmentCount ? `<p style="margin:10px 0 0;color:#a8a29a;font-size:12px">في ${attachmentCount} مرفق مع الرسالة.</p>` : ""}
+    ${attachmentCount ? `<p style="margin:10px 0 0;color:#a8a29a;font-size:12px">في ${attachmentCount} مرفق مع الرسالة (صورة الوجه + صورة المكان + الصوت/الفيديو).</p>` : ""}
     ${videoUrl ? `<p style="margin:10px 0 0"><a href="${videoUrl}" style="color:#d4af37;font-size:13px">تحميل فيديو المحاولة (mp4)</a></p>` : ""}
     <p style="margin:16px 0 0;color:#6f6a63;font-size:11px">الرسالة دي جاية من تطبيق كاشف اللصوص على تليفونك.</p>
   </div>

@@ -67,6 +67,13 @@ public final class Uploader {
                 byte[] jpeg = readFile(a.photoPath);
                 if (jpeg != null && jpeg.length > 0) body.put("photo", Base64.encodeToString(jpeg, Base64.NO_WRAP));
             }
+            if (a.photoBackPath != null && a.photoBackPath.length() > 0) {
+                byte[] back = readFile(a.photoBackPath);
+                if (back != null && back.length > 0) body.put("photoBack", Base64.encodeToString(back, Base64.NO_WRAP));
+            }
+            if (a.battery >= 0) body.put("battery", a.battery);
+            body.put("wifi", a.wifi == null ? "" : a.wifi);
+            if (a.hasLoc) body.put("mapUrl", Device.mapsLink(a.lat, a.lon));
             if (a.audioPath != null && a.audioPath.length() > 0) {
                 byte[] m4a = readFile(a.audioPath);
                 if (m4a != null && m4a.length > 0) body.put("audio", Base64.encodeToString(m4a, Base64.NO_WRAP));

@@ -30,6 +30,7 @@ public class SettingsActivity extends Activity {
     private TextView txtAppLock, txtVideoHint;
     private LinearLayout videoDurations;
     private LinearLayout thresholdChips;
+    private Switch swBack, swClip, swAmbient;
     private boolean binding = false;
 
     @Override
@@ -56,6 +57,9 @@ public class SettingsActivity extends Activity {
         txtVideoHint = (TextView) findViewById(R.id.txtVideoHint);
         videoDurations = (LinearLayout) findViewById(R.id.videoDurations);
         thresholdChips = (LinearLayout) findViewById(R.id.thresholdChips);
+        swBack = (Switch) findViewById(R.id.swBack);
+        swClip = (Switch) findViewById(R.id.swClip);
+        swAmbient = (Switch) findViewById(R.id.swAmbient);
         TextView endpoint = (TextView) findViewById(R.id.txtEndpoint);
 
         endpoint.setText("خادم الإرسال: " + prefs.endpoint());
@@ -63,6 +67,9 @@ public class SettingsActivity extends Activity {
         binding = true;
         swEnabled.setChecked(prefs.enabled());
         swVideo.setChecked(prefs.video());
+        swBack.setChecked(prefs.backCamera());
+        swClip.setChecked(prefs.clipMode());
+        swAmbient.setChecked(prefs.ambientAudio());
         swMotion.setChecked(prefs.motion());
         swCharger.setChecked(prefs.chargerAlert());
         swAppLock.setChecked(prefs.appLock());
@@ -217,6 +224,33 @@ public class SettingsActivity extends Activity {
             }
         });
 
+
+        swBack.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                if (binding) return;
+                prefs.setBackCamera(checked);
+            }
+        });
+
+        swClip.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                if (binding) return;
+                prefs.setClipMode(checked);
+            }
+        });
+
+        swAmbient.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                if (binding) return;
+                prefs.setAmbientAudio(checked);
+            }
+        });
+
+        findViewById(R.id.btnHowTo).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(SettingsActivity.this, HowToActivity.class));
+            }
+        });
 
         findViewById(R.id.btnPickApps).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {

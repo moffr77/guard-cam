@@ -301,7 +301,7 @@ public class GuardService extends Service implements SensorEventListener {
 
                     boolean resumeVideo = false;
                     if (takePhoto && Rules.photo(prefs)) {
-                        // الفيديو بياخد الكاميرا: نوقفه لحظة عشان الصورة تطلع، وبعدها نرجّعه
+                        // الفيديو بياخد الكاميرا: نوقفه لحظة عشان الصور تطلع، وبعدها نرجّعه
                         if (Rules.pauseVideoForPhoto(videoSession != null && videoSession.isRunning(), takePhoto, true)) {
                             try {
                                 File part = videoSession.stop();
@@ -313,32 +313,55 @@ public class GuardService extends Service implements SensorEventListener {
                         }
                         if (checkSelfPermission(android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                             a.error = "الكاميرا: الإذن غير ممنوح";
-                        } else {
-                            byte[] jpeg = null;
-                            Throwable lastErr = null;
-                            // محاولتين: الكاميرا ممكن تحتاج لحظة تتحرر بعد ما الفيديو يقف
-                            for (int attempt = 0; attempt < 2 && jpeg == null; attempt++) {
-                                if (attempt > 0) { try { Thread.sleep(900); } catch (Throwable t) { } }
-                                try {
-                                    jpeg = CameraCapture.captureFront(GuardService.this, 9000);
-                                } catch (Throwable t) {
-                                    lastErr = t;
+                        } else if (Rules.clipMode(prefs)) {
+                            // مقطع صامت قصير بدل الصورة الثابتة
+                            File clip = new File(dir, a.id + "-clip.mp4");
+                            VideoSession vs = new VideoSession();
+                            try {
+                                vs.start(GuardService.this, clip, false);
+                                Thread.sleep(Math.max(3, prefs.clipSeconds()) * 1000L);
+                                File done = vs.stop();
+                                if (done != null && done.exists() && done.length() > 5000) {
+                                    a.videoPath = done.getAbsolutePath();
+                                    a.error = "";
+                                } else {
+                                    a.error = "الفيديو: الملف طلع صغير";
                                 }
+                            } catch (Throwable t) {
+                                try { vs.stop(); } catch (Throwable t2) { }
+                                a.error = "الفيديو: " + shortMsg(t);
                             }
-                            if (jpeg != null && jpeg.length > 0) {
+                        } else {
+                            // ١) الكاميرا الأمامية: وش المتطفل
+                            byte[] front = shoot(9000);
+                            if (front != null) {
                                 File f = new File(dir, a.id + ".jpg");
-                                FileOutputStream fos = new FileOutputStream(f);
-                                fos.write(jpeg);
-                                fos.close();
+                                writeFile(f, Light.boost(front));
                                 a.photoPath = f.getAbsolutePath();
                                 a.error = "";
                             } else {
-                                a.error = "الكاميرا: " + shortMsg(lastErr == null ? new Exception("صورة فارغة") : lastErr);
+                                a.error = "الكاميرا الأمامية: " + lastShootError;
+                            }
+                            // ٢) الكاميرا الخلفية: المكان المحيط
+                            if (Rules.backCamera(prefs)) {
+                                byte[] back = shootBack(9000);
+                                if (back != null) {
+                                    File f2 = new File(dir, a.id + "-back.jpg");
+                                    writeFile(f2, Light.boost(back));
+                                    a.photoBackPath = f2.getAbsolutePath();
+                                } else if (a.error.length() == 0) {
+                                    a.error = "الكاميرا الخلفية: " + lastShootError;
+                                }
                             }
                         }
                         if (pausedVideoPart != null) {
                             if (a.videoPath == null || a.videoPath.length() == 0) a.videoPath = pausedVideoPart.getAbsolutePath();
                             pausedVideoPart = null;
+                        }
+                        // ٣) صوت محيطي قصير لو مفيش فيديو شغال (المايك مش بيتشارك)
+                        if (Rules.ambientAudio(prefs) && (a.videoPath == null || a.videoPath.length() == 0)) {
+                            File voice = AudioRecorder.recordFor(GuardService.this, prefs.ambientSeconds());
+                            if (voice != null) a.audioPath = voice.getAbsolutePath();
                         }
                         if (resumeVideo) {
                             mainHandler.postDelayed(new Runnable() {
@@ -346,6 +369,11 @@ public class GuardService extends Service implements SensorEventListener {
                             }, 700);
                         }
                     }
+                    // ٤) بطارية + شبكة مع كل حدث
+                    try {
+                        a.battery = Device.batteryPct(GuardService.this);
+                        a.wifi = Device.wifiName(GuardService.this);
+                    } catch (Throwable t) { }
 
                     try {
                         LocationCapture.Loc loc = Rules.location(prefs) ? LocationCapture.get(GuardService.this, 9000) : null;
@@ -487,6 +515,41 @@ public class GuardService extends Service implements SensorEventListener {
             return;
         }
         attachMedia(f, false);
+    }
+
+    private String lastShootError = "";
+
+    /** صورة أمامية بمحاولتين (الكاميرا بتاخد لحظة تتحرر بعد الفيديو). */
+    private byte[] shoot(long timeoutMs) {
+        byte[] out = null;
+        for (int attempt = 0; attempt < 2 && out == null; attempt++) {
+            if (attempt > 0) { try { Thread.sleep(900); } catch (Throwable t) { } }
+            try {
+                out = CameraCapture.captureFront(GuardService.this, timeoutMs);
+                if (out != null && out.length > 0) return out;
+            } catch (Throwable t) {
+                lastShootError = shortMsg(t);
+            }
+        }
+        if (out != null && out.length == 0) lastShootError = "صورة فارغة";
+        return out != null && out.length > 0 ? out : null;
+    }
+
+    /** صورة خلفية (المكان المحيط). */
+    private byte[] shootBack(long timeoutMs) {
+        try {
+            byte[] out = CameraCapture.captureBack(GuardService.this, timeoutMs);
+            return out != null && out.length > 0 ? out : null;
+        } catch (Throwable t) {
+            lastShootError = shortMsg(t);
+            return null;
+        }
+    }
+
+    private void writeFile(File f, byte[] data) throws Exception {
+        FileOutputStream fos = new FileOutputStream(f);
+        fos.write(data);
+        fos.close();
     }
 
     private void attachMedia(final File mediaFile, final boolean isVideo) {
@@ -640,7 +703,16 @@ public class GuardService extends Service implements SensorEventListener {
             else if ("shutdown".equals(a.type)) title = "التليفون بيتقفل";
             else title = test ? "تجربة: محاولة فتح خاطئة" : "محاولة فتح خاطئة " + when;
 
-            Intent open = new Intent(this, MainActivity.class);
+            boolean hasShots = (a.photoPath != null && a.photoPath.length() > 0)
+                    || (a.photoBackPath != null && a.photoBackPath.length() > 0);
+            Intent open;
+            if (hasShots) {
+                open = new Intent(this, CaptureResultActivity.class);
+                open.putExtra("id", a.id);
+                open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            } else {
+                open = new Intent(this, MainActivity.class);
+            }
             PendingIntent pi = PendingIntent.getActivity(this, 1, open, pendingFlags());
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
             b.setContentTitle(title)

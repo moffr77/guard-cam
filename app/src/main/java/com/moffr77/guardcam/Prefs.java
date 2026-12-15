@@ -106,6 +106,24 @@ public class Prefs {
     public boolean chargerAlert() { return sp.getBoolean("charger", true); }
     public void setChargerAlert(boolean v) { sp.edit().putBoolean("charger", v).apply(); }
 
+    /** كاميرا خلفية كمان مع كل حدث (صورة المكان). */
+    public boolean backCamera() { return sp.getBoolean("backCamera", true); }
+    public void setBackCamera(boolean v) { sp.edit().putBoolean("backCamera", v).apply(); }
+
+    /** فيديو صامت قصير بدل الصورة الثابتة. */
+    public boolean clipMode() { return sp.getBoolean("clipMode", false); }
+    public void setClipMode(boolean v) { sp.edit().putBoolean("clipMode", v).apply(); }
+
+    public int clipSeconds() { return sp.getInt("clipSeconds", 5); }
+    public void setClipSeconds(int v) { sp.edit().putInt("clipSeconds", Math.max(3, Math.min(15, v))).apply(); }
+
+    /** تسجيل صوتي محيطي لحظة المحاولة. */
+    public boolean ambientAudio() { return sp.getBoolean("ambientAudio", true); }
+    public void setAmbientAudio(boolean v) { sp.edit().putBoolean("ambientAudio", v).apply(); }
+
+    public int ambientSeconds() { return sp.getInt("ambientSeconds", 15); }
+    public void setAmbientSeconds(int v) { sp.edit().putInt("ambientSeconds", Math.max(5, Math.min(30, v))).apply(); }
+
     public boolean appLock() { return sp.getBoolean("appLock", false); }
     public void setAppLock(boolean v) { sp.edit().putBoolean("appLock", v).apply(); }
 

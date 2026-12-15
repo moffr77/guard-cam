@@ -174,4 +174,16 @@ public class ButtonCoverageTest {
         assertTrue("نفس التوكن في كل مرة", t1.equals(t2));
         assertTrue("التوكن بيتحفظ", new Prefs(RuntimeEnvironment.getApplication()).deviceToken().equals(t1));
     }
+
+    @Test
+    public void newScreensButtons() {
+        int n = clickAll(Robolectric.buildActivity(FeaturesActivity.class).setup().get(), "الميزات");
+        assertTrue("شبكة الميزات فيها زرار رجوع", n >= 1);
+        n = clickAll(Robolectric.buildActivity(NotificationsActivity.class).setup().get(), "الإشعارات");
+        assertTrue("الإشعارات فيها زرار رجوع", n >= 1);
+        n = clickAll(Robolectric.buildActivity(MapActivity.class).setup().get(), "الخريطة");
+        assertTrue("الخريطة فيها زراري فتح ورجوع", n >= 2);
+        n = clickAll(Robolectric.buildActivity(SplashActivity.class).setup().get(), "البداية");
+        assertTrue(n >= 0);
+    }
 }

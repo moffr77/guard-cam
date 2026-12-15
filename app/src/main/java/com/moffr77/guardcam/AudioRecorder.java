@@ -30,6 +30,20 @@ public class AudioRecorder {
 
     public synchronized boolean isRecording() { return recording; }
 
+    /** تسجيل مقطع لمدة ثوانٍ محددة وترجّع الملف (أو null لو فشل). */
+    public static File recordFor(Context ctx, int seconds) {
+        AudioRecorder r = new AudioRecorder();
+        try {
+            r.start(ctx);
+            Thread.sleep(Math.max(1, seconds) * 1000L);
+        } catch (Throwable t) {
+            r.cancel();
+            return null;
+        }
+        File f = r.stop();
+        return f != null && f.exists() && f.length() > 1000 ? f : null;
+    }
+
     public synchronized File stop() {
         if (!recording) return null;
         recording = false;
