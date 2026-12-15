@@ -25,6 +25,7 @@ public class NotificationsActivity extends Activity {
         if ("locate".equals(type)) return "📍";
         if ("repeat".equals(type)) return "🔁";
         if ("shutdown".equals(type)) return "⏻";
+        if ("battery".equals(type)) return "🔋";
         return "🔓";
     }
 
@@ -35,6 +36,7 @@ public class NotificationsActivity extends Activity {
         if ("locate".equals(type)) return "طلب موقع الجهاز";
         if ("repeat".equals(type)) return "محاولات فتح متكررة";
         if ("shutdown".equals(type)) return "إيقاف تشغيل الجهاز";
+        if ("battery".equals(type)) return "البطارية على وشك النفاد — آخر موقع";
         return "محاولة فتح غير مصرّح بها";
     }
 

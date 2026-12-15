@@ -31,4 +31,5 @@ public final class Rules {
     public static boolean chargerAlert(Prefs p) { return p.enabled() && p.chargerAlert(); }
     public static boolean bootStart(Prefs p) { return p.enabled() && p.autoStart(); }
     public static boolean repeatAlert(Prefs p) { return p.enabled() && p.repeatAlert(); }
+    public static boolean batteryAlert(Prefs p) { return p.enabled() && p.batteryAlert(); }
 }

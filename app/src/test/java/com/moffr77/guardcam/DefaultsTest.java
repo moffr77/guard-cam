@@ -129,4 +129,19 @@ public class DefaultsTest {
         assertFalse(Rules.clipMode(p));
         assertFalse(Rules.ambientAudio(p));
     }
+
+    @Test
+    public void batteryAlertDefaultsOnAndResets() {
+        Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        p.setEnabled(true);
+        assertTrue("تنبيه البطارية مفتوح افتراضيًا", Rules.batteryAlert(p));
+        p.setBatteryAlertSent(true);
+        assertTrue("بيتبعت مرة واحدة", p.batteryAlertSent());
+        p.setBatteryAlertSent(false);
+        assertFalse("بيتصفّر لما البطارية ترجع تتشحن", p.batteryAlertSent());
+        p.setBatteryAlert(false);
+        assertFalse("المفتاح بيوقف التنبيه", Rules.batteryAlert(p));
+        p.setEnabled(false);
+        assertFalse("الحماية مقفولة = مفيش تنبيه", Rules.batteryAlert(p));
+    }
 }

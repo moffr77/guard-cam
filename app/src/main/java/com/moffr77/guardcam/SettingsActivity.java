@@ -30,7 +30,7 @@ public class SettingsActivity extends Activity {
     private TextView txtAppLock, txtVideoHint;
     private LinearLayout videoDurations;
     private LinearLayout thresholdChips;
-    private Switch swBack, swClip, swAmbient;
+    private Switch swBack, swClip, swAmbient, swBattery;
     private boolean binding = false;
 
     @Override
@@ -60,6 +60,7 @@ public class SettingsActivity extends Activity {
         swBack = (Switch) findViewById(R.id.swBack);
         swClip = (Switch) findViewById(R.id.swClip);
         swAmbient = (Switch) findViewById(R.id.swAmbient);
+        swBattery = (Switch) findViewById(R.id.swBattery);
         TextView endpoint = (TextView) findViewById(R.id.txtEndpoint);
 
         endpoint.setText("خادم الإرسال: " + prefs.endpoint());
@@ -70,6 +71,7 @@ public class SettingsActivity extends Activity {
         swBack.setChecked(prefs.backCamera());
         swClip.setChecked(prefs.clipMode());
         swAmbient.setChecked(prefs.ambientAudio());
+        swBattery.setChecked(prefs.batteryAlert());
         swMotion.setChecked(prefs.motion());
         swCharger.setChecked(prefs.chargerAlert());
         swAppLock.setChecked(prefs.appLock());
@@ -224,6 +226,14 @@ public class SettingsActivity extends Activity {
             }
         });
 
+
+        swBattery.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                if (binding) return;
+                prefs.setBatteryAlert(checked);
+                if (checked) prefs.setBatteryAlertSent(false);
+            }
+        });
 
         swBack.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton b, boolean checked) {

@@ -382,6 +382,7 @@ function htmlFor(kind, data, attachmentCount, videoUrl) {
     locate: "موقع التليفون دلوقتي",
     repeat: "فيه محاولات فتح متكررة",
     shutdown: "التليفون بيتقفل",
+    battery: "البطارية على وشك النفاد — آخر موقع قبل الإغلاق",
     unlock: "محاولة فتح القفل بباسورد غلط",
   }[kind] || "تنبيه من كاشف اللصوص";
 

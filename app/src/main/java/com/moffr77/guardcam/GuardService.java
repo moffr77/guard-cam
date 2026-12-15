@@ -17,6 +17,7 @@ import android.net.Network;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -114,8 +115,25 @@ public class GuardService extends Service implements SensorEventListener {
         public void onReceive(Context context, Intent intent) {
             try {
                 Prefs p = new Prefs(GuardService.this);
+                String action = intent == null ? "" : String.valueOf(intent.getAction());
+                // «آخر نفس»: البطارية على وشك تخلص — نبعت آخر موقع قبل ما الجهاز يقفل
+                if (Intent.ACTION_BATTERY_LOW.equals(action) || Intent.ACTION_BATTERY_CHANGED.equals(action)) {
+                    if (!Rules.batteryAlert(p)) return;
+                    int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                    int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+                    int pct = (level >= 0 && scale > 0) ? (level * 100 / scale) : Device.batteryPct(GuardService.this);
+                    boolean low = Intent.ACTION_BATTERY_LOW.equals(action) || (pct >= 0 && pct <= 3);
+                    if (!low) {
+                        if (pct > 15) p.setBatteryAlertSent(false);
+                        return;
+                    }
+                    if (p.batteryAlertSent()) return;
+                    p.setBatteryAlertSent(true);
+                    capture("battery", "البطارية " + (pct >= 0 ? pct + "%" : "منخفضة") + " — آخر موقع قبل الإغلاق", false, false);
+                    return;
+                }
                 if (!Rules.chargerAlert(p)) return;
-                if (Intent.ACTION_POWER_DISCONNECTED.equals(intent.getAction())) {
+                if (Intent.ACTION_POWER_DISCONNECTED.equals(action)) {
                     capture("charger", "الشاحن اتفصل", true, false);
                 }
             } catch (Throwable t) { }
@@ -174,6 +192,8 @@ public class GuardService extends Service implements SensorEventListener {
             IntentFilter power = new IntentFilter();
             power.addAction(Intent.ACTION_POWER_DISCONNECTED);
             power.addAction(Intent.ACTION_POWER_CONNECTED);
+            power.addAction(Intent.ACTION_BATTERY_LOW);
+            power.addAction(Intent.ACTION_BATTERY_CHANGED);
             registerReceiver(powerReceiver, power);
             IntentFilter screen = new IntentFilter();
             screen.addAction(Intent.ACTION_SCREEN_OFF);

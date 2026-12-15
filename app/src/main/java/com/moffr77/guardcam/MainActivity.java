@@ -633,6 +633,7 @@ public class MainActivity extends Activity {
         if ("locate".equals(type)) return "موقع مطلوب";
         if ("repeat".equals(type)) return "محاولة فتح متكررة";
         if ("shutdown".equals(type)) return "إطفاء التليفون";
+        if ("battery".equals(type)) return "بطارية منخفضة";
         return "محاولة فتح";
     }
 

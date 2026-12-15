@@ -124,6 +124,12 @@ public class Prefs {
     public int ambientSeconds() { return sp.getInt("ambientSeconds", 15); }
     public void setAmbientSeconds(int v) { sp.edit().putInt("ambientSeconds", Math.max(5, Math.min(30, v))).apply(); }
 
+    /** تنبيه «آخر نفس» لما البطارية توصل ٣٪. */
+    public boolean batteryAlert() { return sp.getBoolean("batteryAlert", true); }
+    public void setBatteryAlert(boolean v) { sp.edit().putBoolean("batteryAlert", v).apply(); }
+    public boolean batteryAlertSent() { return sp.getBoolean("batteryAlertSent", false); }
+    public void setBatteryAlertSent(boolean v) { sp.edit().putBoolean("batteryAlertSent", v).apply(); }
+
     public boolean appLock() { return sp.getBoolean("appLock", false); }
     public void setAppLock(boolean v) { sp.edit().putBoolean("appLock", v).apply(); }
 
