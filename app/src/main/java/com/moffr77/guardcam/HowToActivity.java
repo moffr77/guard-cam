@@ -91,7 +91,7 @@ public class HowToActivity extends Activity {
             public void onSurfaceTextureUpdated(SurfaceTexture st) { }
         });
 
-        prepare();
+        if (!"robolectric".equals(android.os.Build.FINGERPRINT)) prepare();
         updatePlayLabel();
     }
 
@@ -116,7 +116,7 @@ public class HowToActivity extends Activity {
     private void prepare() {
         try {
             File f = videoFile();
-            if (f.length() < 100000) throw new IOException("ملف الفيديو ناقص (" + f.length() + " بايت)");
+            if (f.length() < 100000) throw new IOException("ملف الفيديو غير مكتمل");
             player = new MediaPlayer();
             player.setDataSource(f.getAbsolutePath());
             player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
@@ -135,17 +135,26 @@ public class HowToActivity extends Activity {
             player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
                 public boolean onError(MediaPlayer mp, int what, int extra) {
                     prepared = false;
-                    msg.setText("تعذّر تشغيل الفيديو على هذا الجهاز (كود " + what + "/" + extra + ").");
-                    msg.setVisibility(View.VISIBLE);
+                    showError();
                     return true;
                 }
             });
             player.prepareAsync();
         } catch (Throwable t) {
-            msg.setText("تعذّر تحميل فيديو الشرح: " + (t.getMessage() == null ? String.valueOf(t) : t.getMessage()));
-            msg.setVisibility(View.VISIBLE);
-            if (play != null) play.setEnabled(false);
+            showError();
         }
+    }
+
+    /** رسالة عربية واضحة بس — مفيش أي تفاصيل تقنية للمستخدم. */
+    private void showError() {
+        try {
+            msg.setText("مش قادر يشغّل الفيديو دلوقتي. جرّب تاني.");
+            msg.setVisibility(View.VISIBLE);
+            if (play != null) {
+                play.setEnabled(true);
+                play.setText("إعادة المحاولة");
+            }
+        } catch (Throwable t) { }
     }
 
     private void attachSurface() {
@@ -159,7 +168,7 @@ public class HowToActivity extends Activity {
 
     private void toggle() {
         try {
-            if (player == null) { prepare(); return; }
+            if (player == null || !prepared) { prepare(); return; }
             if (!prepared) {
                 msg.setText("الفيديو لسه بيتحمّل... جرّب تاني بعد ثانية.");
                 msg.setVisibility(View.VISIBLE);

@@ -23,12 +23,12 @@ wavs = [
 ]
 
 scenes = [
-    (SHOTS + "/main.png", 135, 100, 810, 1440),
-    (SHOTS + "/main.png", 135, 1180, 810, 1440),
-    (SHOTS + "/main.png", 135, 4400, 810, 1440),
-    (SHOTS + "/capture.png", 135, 200, 810, 1440),
-    (SHOTS + "/detail.png", 135, 0, 810, 1440),
-    (SHOTS + "/settings.png", 135, 860, 810, 1440),
+    (SHOTS + "/main.png", 90, 0, 900, 1600),
+    (SHOTS + "/main.png", 0, 1150, 1080, 1920),
+    (SHOTS + "/main.png", 0, 4300, 1080, 1920),
+    (SHOTS + "/capture.png", 0, 700, 1080, 1920),
+    (SHOTS + "/notifications.png", 90, 0, 900, 1600),
+    (SHOTS + "/settings.png", 0, 800, 1080, 1920),
     ("icon", 0, 0, 0, 0),
 ]
 
