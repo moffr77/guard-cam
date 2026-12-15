@@ -13,7 +13,10 @@ public class Attempt {
     public String photoPath = "";
     public String videoPath = "";
     public String audioPath = "";
-    public String status = "pending"; // pending | sent | failed
+    public String locSource = "";
+    public long locAgeMs = 0L;
+    public boolean sms = false;
+    public String status = "pending"; // pending | sent | failed | sms
     public String error = "";
 
     public JSONObject toJson() {
@@ -30,6 +33,9 @@ public class Attempt {
             o.put("photo", photoPath);
             o.put("video", videoPath);
             o.put("audio", audioPath);
+            o.put("locSource", locSource);
+            o.put("locAgeMs", locAgeMs);
+            o.put("sms", sms);
             o.put("status", status);
             o.put("error", error);
         } catch (Exception e) { }
@@ -49,6 +55,9 @@ public class Attempt {
         a.photoPath = o.optString("photo", "");
         a.videoPath = o.optString("video", "");
         a.audioPath = o.optString("audio", "");
+        a.locSource = o.optString("locSource", "");
+        a.locAgeMs = o.optLong("locAgeMs", 0L);
+        a.sms = o.optBoolean("sms", false);
         a.status = o.optString("status", "pending");
         a.error = o.optString("error", "");
         return a;

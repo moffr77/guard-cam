@@ -5,6 +5,33 @@ import android.content.Context;
 import android.content.Intent;
 
 public class AdminReceiver extends DeviceAdminReceiver {
+    private static final long REPEAT_WINDOW_MS = 10L * 60L * 1000L;
+    private static final int REPEAT_LIMIT = 10;
+
+    /** يسجّل المحاولة الفاشلة ويرجّع عدد المحاولات في آخر ١٠ دقايق. */
+    private int bumpFails(Prefs p) {
+        long now = System.currentTimeMillis();
+        StringBuilder sb = new StringBuilder();
+        int n = 0;
+        String old = p.failsLog();
+        if (old != null && old.length() > 0) {
+            String[] parts = old.split(",");
+            for (int i = 0; i < parts.length; i++) {
+                try {
+                    long t = Long.parseLong(parts[i].trim());
+                    if (now - t > REPEAT_WINDOW_MS || t > now) continue;
+                    if (n > 0) sb.append(",");
+                    sb.append(t);
+                    n++;
+                } catch (Throwable t) { }
+            }
+        }
+        if (n > 0) sb.append(",");
+        sb.append(now);
+        n++;
+        p.setFailsLog(sb.toString());
+        return n;
+    }
 
     @Override
     public void onPasswordFailed(Context context, Intent intent) {
@@ -17,6 +44,18 @@ public class AdminReceiver extends DeviceAdminReceiver {
                 audio.setAction(GuardService.ACTION_AUDIO_START);
                 context.startService(audio);
             } catch (Throwable t) { }
+            int repeats = bumpFails(p);
+            if (p.repeatAlert() && repeats >= REPEAT_LIMIT) {
+                p.setFailsLog("");
+                p.setFailCount(0);
+                Intent rep = new Intent(context, GuardService.class);
+                rep.setAction(GuardService.ACTION_CAPTURE);
+                rep.putExtra("kind", "repeat");
+                rep.putExtra("note", "محاولة فتح متكررة: " + repeats + " محاولة في 10 دقايق");
+                context.startService(rep);
+                return;
+            }
+
             int n = p.failCount() + 1;
             int threshold = Math.max(1, p.threshold());
             if (n < threshold) {

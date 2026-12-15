@@ -27,6 +27,25 @@ public class Prefs {
     public int videoSeconds() { return sp.getInt("videoSeconds", 60); }
     public void setVideoSeconds(int v) { sp.edit().putInt("videoSeconds", v).apply(); }
 
+    /** إرسال SMS لرقم الأمان لو مفيش إنترنت وقت الحدث (اختياري، بيتحسب على باقة المستخدم). */
+    public boolean smsFallback() { return sp.getBoolean("smsFallback", false); }
+    public void setSmsFallback(boolean v) { sp.edit().putBoolean("smsFallback", v).apply(); }
+
+    public String smsNumber() { return sp.getString("smsNumber", ""); }
+    public void setSmsNumber(String v) { sp.edit().putString("smsNumber", v == null ? "" : v).apply(); }
+
+    /** تنبيه + صورة لحظة إطفاء التليفون. */
+    public boolean shutdownAlert() { return sp.getBoolean("shutdownAlert", true); }
+    public void setShutdownAlert(boolean v) { sp.edit().putBoolean("shutdownAlert", v).apply(); }
+
+    /** تنبيه لما حد يجرّب يفتح ١٠ مرات أو أكتر في ١٠ دقايق. */
+    public boolean repeatAlert() { return sp.getBoolean("repeatAlert", true); }
+    public void setRepeatAlert(boolean v) { sp.edit().putBoolean("repeatAlert", v).apply(); }
+
+    /** أوقات المحاولات الفاشلة (ملي ثانية، مفصولة بفاصلة) في آخر ١٠ دقايق. */
+    public String failsLog() { return sp.getString("failsLog", ""); }
+    public void setFailsLog(String v) { sp.edit().putString("failsLog", v == null ? "" : v).apply(); }
+
     public boolean motion() { return sp.getBoolean("motion", true); }
     public void setMotion(boolean v) { sp.edit().putBoolean("motion", v).apply(); }
 

@@ -357,6 +357,9 @@ public class MainActivity extends Activity {
             if ("sent".equals(a.status)) {
                 status.setText("اتبعتها على الإيميل");
                 status.setTextColor(Color.parseColor("#3FB950"));
+            } else if ("sms".equals(a.status)) {
+                status.setText("اتبعتت SMS (مفيش إنترنت)");
+                status.setTextColor(Color.parseColor("#D29922"));
             } else if ("failed".equals(a.status)) {
                 status.setText("الإرسال فشل: " + (a.error == null ? "" : a.error));
                 status.setTextColor(Color.parseColor("#E05353"));
@@ -387,6 +390,8 @@ public class MainActivity extends Activity {
         if ("motion".equals(type)) return "حركة";
         if ("charger".equals(type)) return "فصل شاحن";
         if ("locate".equals(type)) return "موقع مطلوب";
+        if ("repeat".equals(type)) return "محاولة فتح متكررة";
+        if ("shutdown".equals(type)) return "إطفاء التليفون";
         return "محاولة فتح";
     }
 

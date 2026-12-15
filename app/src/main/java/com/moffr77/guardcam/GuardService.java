@@ -12,6 +12,8 @@ import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.hardware.Sensor;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
@@ -44,6 +46,7 @@ public class GuardService extends Service implements SensorEventListener {
     private static final long MAX_AUDIO_MS = 10L * 60L * 1000L;
     private static final long MOTION_COOLDOWN_MS = 60000L;
     private static final long LOCATION_PERIOD_MS = 15L * 60L * 1000L;
+    private static final long RETRY_PERIOD_MS = 5L * 60L * 1000L;
 
     private volatile boolean busy = false;
     private AudioRecorder recorder;
@@ -56,10 +59,32 @@ public class GuardService extends Service implements SensorEventListener {
     private long lastMotionAt = 0L;
     private int motionHits = 0;
     private boolean receiversOn = false;
+    private Object netCallback = null;
+    private boolean netRegistered = false;
 
     private final Runnable audioTimeout = new Runnable() {
         public void run() { stopAudioAndAttach(); }
     };
+    private final Runnable retryTick = new Runnable() {
+        public void run() {
+            try {
+                if (Net.online(GuardService.this)) retryPending();
+            } catch (Throwable t) { }
+            try { mainHandler.postDelayed(this, RETRY_PERIOD_MS); } catch (Throwable t) { }
+        }
+    };
+
+    /** لحظة إطفاء التليفون: بنلحق نحفظ آخر موقع وصورة ونحاول نبعت بسرعة. */
+    private final BroadcastReceiver shutdownReceiver = new BroadcastReceiver() {
+        public void onReceive(Context context, Intent intent) {
+            try {
+                Prefs p = new Prefs(GuardService.this);
+                if (!p.enabled() || !p.shutdownAlert()) return;
+                captureShutdown();
+            } catch (Throwable t) { }
+        }
+    };
+
     private final Runnable locationTick = new Runnable() {
         public void run() {
             saveLastLocation();
@@ -112,7 +137,9 @@ public class GuardService extends Service implements SensorEventListener {
         Store.migrate(this);
         mainHandler = new Handler(getMainLooper());
         registerWatchers();
+        registerNetworkWatch();
         mainHandler.postDelayed(locationTick, 5000);
+        mainHandler.postDelayed(retryTick, RETRY_PERIOD_MS);
     }
 
     @Override
@@ -122,6 +149,8 @@ public class GuardService extends Service implements SensorEventListener {
         try { if (receiversOn) unregisterReceiver(simReceiver); } catch (Throwable t) { }
         try { if (receiversOn) unregisterReceiver(powerReceiver); } catch (Throwable t) { }
         try { if (receiversOn) unregisterReceiver(screenReceiver); } catch (Throwable t) { }
+        try { if (receiversOn) unregisterReceiver(shutdownReceiver); } catch (Throwable t) { }
+        try { unregisterNetworkWatch(); } catch (Throwable t) { }
         try { mainHandler.removeCallbacksAndMessages(null); } catch (Throwable t) { }
         super.onDestroy();
     }
@@ -138,6 +167,10 @@ public class GuardService extends Service implements SensorEventListener {
             screen.addAction(Intent.ACTION_SCREEN_OFF);
             screen.addAction(Intent.ACTION_SCREEN_ON);
             registerReceiver(screenReceiver, screen);
+            IntentFilter off = new IntentFilter();
+            off.addAction(Intent.ACTION_SHUTDOWN);
+            off.addAction(Intent.ACTION_REBOOT);
+            registerReceiver(shutdownReceiver, off);
             receiversOn = true;
         } catch (Throwable t) { }
     }
@@ -166,7 +199,11 @@ public class GuardService extends Service implements SensorEventListener {
         }
         if (ACTION_CAPTURE.equals(action)) {
             boolean test = intent != null && intent.getBooleanExtra(EXTRA_TEST, false);
-            capture("unlock", test ? "تجربة من داخل التطبيق" : "", true, test);
+            String kind = intent == null ? null : intent.getStringExtra("kind");
+            String note = intent == null ? null : intent.getStringExtra("note");
+            if (kind == null || kind.length() == 0) kind = "unlock";
+            if (note == null) note = test ? "تجربة من داخل التطبيق" : "";
+            capture(kind, note, true, test);
             return START_STICKY;
         }
         retryPending();
@@ -256,13 +293,26 @@ public class GuardService extends Service implements SensorEventListener {
                     }
 
                     try {
-                        LocationCapture.Loc loc = LocationCapture.get(GuardService.this, 8000);
-                        if (loc != null) {
-                            a.hasLoc = loc.hasFix;
+                        LocationCapture.Loc loc = LocationCapture.get(GuardService.this, 9000);
+                        if (loc != null && loc.hasFix) {
+                            a.hasLoc = true;
                             a.lat = loc.lat;
                             a.lon = loc.lon;
                             a.address = loc.address == null ? "" : loc.address;
-                            if (loc.hasFix) prefs.setLastLocation(loc.lat, loc.lon, loc.address);
+                            a.locSource = loc.sourceText();
+                            a.locAgeMs = loc.ageMs;
+                            prefs.setLastLocation(loc.lat, loc.lon, loc.address);
+                        } else {
+                            // GPS مقفول ومفيش شبكة: آخر موقع معروف على التليفون
+                            long ts = prefs.lastLocTs();
+                            if (ts > 0) {
+                                a.hasLoc = true;
+                                a.lat = prefs.lastLat();
+                                a.lon = prefs.lastLon();
+                                a.address = prefs.lastAddr();
+                                a.locSource = "آخر موقع معروف";
+                                a.locAgeMs = System.currentTimeMillis() - ts;
+                            }
                         }
                     } catch (Throwable t) { }
 
@@ -270,14 +320,7 @@ public class GuardService extends Service implements SensorEventListener {
                     notifyAlert(a, test);
                     broadcastRefresh();
 
-                    String err = Uploader.send(GuardService.this, a);
-                    if (err == null) {
-                        a.status = "sent";
-                        a.error = "";
-                    } else {
-                        a.status = "failed";
-                        a.error = err;
-                    }
+                    sendWithFallback(a);
                     AttemptStore.update(GuardService.this, a);
                     broadcastRefresh();
                 } catch (Throwable t) {
@@ -298,10 +341,9 @@ public class GuardService extends Service implements SensorEventListener {
                 for (int i = 0; i < list.size(); i++) {
                     Attempt a = list.get(i);
                     if ("sent".equals(a.status)) continue;
-                    String err = Uploader.send(GuardService.this, a);
-                    if (err == null) {
-                        a.status = "sent";
-                        a.error = "";
+                    String before = a.status;
+                    sendWithFallback(a);
+                    if (!before.equals(a.status)) {
                         changed = true;
                         AttemptStore.update(GuardService.this, a);
                     }
@@ -409,14 +451,7 @@ public class GuardService extends Service implements SensorEventListener {
                         AttemptStore.update(GuardService.this, target);
                     }
                     broadcastRefresh();
-                    String err = Uploader.send(GuardService.this, target);
-                    if (err == null) {
-                        target.status = "sent";
-                        target.error = "";
-                    } else {
-                        target.status = "failed";
-                        target.error = err;
-                    }
+                    sendWithFallback(target);
                     AttemptStore.update(GuardService.this, target);
                     broadcastRefresh();
                 } catch (Throwable t) {
@@ -521,11 +556,14 @@ public class GuardService extends Service implements SensorEventListener {
             String place = a.address == null || a.address.length() == 0
                     ? (a.hasLoc ? String.format(Locale.US, "%.5f, %.5f", a.lat, a.lon) : "مكان غير معروف")
                     : a.address;
+            if (a.hasLoc && a.locSource != null && a.locSource.length() > 0) place = place + " • " + a.locSource;
             String title;
             if ("sim".equals(a.type)) title = "الشريحة اتغيرت";
             else if ("motion".equals(a.type)) title = "التليفون اتحرك";
             else if ("charger".equals(a.type)) title = "الشاحن اتفصل";
             else if ("locate".equals(a.type)) title = "موقع التليفون";
+            else if ("repeat".equals(a.type)) title = "محاولة فتح متكررة";
+            else if ("shutdown".equals(a.type)) title = "التليفون بيتقفل";
             else title = test ? "تجربة: محاولة فتح خاطئة" : "محاولة فتح خاطئة " + when;
 
             Intent open = new Intent(this, MainActivity.class);
@@ -552,6 +590,121 @@ public class GuardService extends Service implements SensorEventListener {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             nm.notify(NOTIF_ALERT, b.build());
         } catch (Throwable t) { }
+    }
+
+    /** يبعت على الإيميل، ولو مفيش إنترنت يبعت SMS لرقم الأمان (لو المستخدم مفعّله). */
+    private void sendWithFallback(Attempt a) {
+        String err = Uploader.send(this, a);
+        if (err == null) {
+            a.status = "sent";
+            a.error = "";
+            return;
+        }
+        a.status = "failed";
+        a.error = err;
+        try {
+            Prefs p = new Prefs(this);
+            if (!p.smsFallback() || a.sms) return;
+            if (Net.online(this)) return; // النت شغال: المشكلة في السيرفر وهيتعاد الإرسال لوحده
+            String serr = SmsFallback.send(this, a);
+            if (serr == null) {
+                a.sms = true;
+                a.status = "sms";
+            } else {
+                a.error = err + " • SMS: " + serr;
+            }
+        } catch (Throwable t) { }
+    }
+
+    /** لحظة الإطفاء: آخر موقع معروف + صورة سريعة، ومحاولة إرسال بمهل قصيرة. */
+    private void captureShutdown() {
+        if (busy) return;
+        busy = true;
+        try {
+            Prefs prefs = new Prefs(this);
+            Attempt a = new Attempt();
+            a.id = "a" + System.currentTimeMillis();
+            a.ts = System.currentTimeMillis();
+            a.type = "shutdown";
+            a.note = "التليفون بيتقفل";
+            a.status = "pending";
+
+            long ts = prefs.lastLocTs();
+            if (ts > 0) {
+                a.hasLoc = true;
+                a.lat = prefs.lastLat();
+                a.lon = prefs.lastLon();
+                a.address = prefs.lastAddr();
+                a.locSource = "آخر موقع معروف";
+                a.locAgeMs = System.currentTimeMillis() - ts;
+            }
+
+            try {
+                if (checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                    byte[] jpeg = CameraCapture.captureFront(this, 1500);
+                    if (jpeg != null && jpeg.length > 0) {
+                        File dir = Store.attemptsDir(this);
+                        File f = new File(dir, a.id + ".jpg");
+                        FileOutputStream fos = new FileOutputStream(f);
+                        fos.write(jpeg);
+                        fos.close();
+                        a.photoPath = f.getAbsolutePath();
+                    }
+                }
+            } catch (Throwable t) {
+                a.error = "كاميرا: " + shortMsg(t);
+            }
+
+            AttemptStore.add(this, a);
+            notifyAlert(a, false);
+            broadcastRefresh();
+
+            String err = Uploader.send(this, a, 3000, 5000);
+            if (err == null) {
+                a.status = "sent";
+                a.error = "";
+            } else {
+                a.status = "failed";
+                a.error = err;
+            }
+            AttemptStore.update(this, a);
+            broadcastRefresh();
+        } catch (Throwable t) {
+        } finally {
+            busy = false;
+        }
+    }
+
+    /** أول ما الشبكة ترجع: نبعت كل الأحداث المعلّقة. */
+    private void registerNetworkWatch() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            if (Build.VERSION.SDK_INT >= 24) {
+                ConnectivityManager.NetworkCallback cb = new ConnectivityManager.NetworkCallback() {
+                    public void onAvailable(Network network) {
+                        try { retryPending(); } catch (Throwable t) { }
+                    }
+                };
+                cm.registerDefaultNetworkCallback(cb);
+                netCallback = cb;
+                netRegistered = true;
+            }
+        } catch (Throwable t) {
+            netRegistered = false;
+            netCallback = null;
+        }
+    }
+
+    private void unregisterNetworkWatch() {
+        try {
+            if (netRegistered && netCallback instanceof ConnectivityManager.NetworkCallback) {
+                ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                if (cm != null) cm.unregisterNetworkCallback((ConnectivityManager.NetworkCallback) netCallback);
+            }
+        } catch (Throwable t) { }
+        netRegistered = false;
+        netCallback = null;
     }
 
     private void broadcastRefresh() {

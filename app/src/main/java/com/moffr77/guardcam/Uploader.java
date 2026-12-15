@@ -18,6 +18,11 @@ import java.net.URL;
 public final class Uploader {
 
     public static String send(Context ctx, Attempt a) {
+        return send(ctx, a, 20000, 60000);
+    }
+
+    /** نفس الإرسال بمهل مخصصة (بنستخدمها وقت إطفاء التليفون: ثواني بس). */
+    public static String send(Context ctx, Attempt a, int connectMs, int readMs) {
         String endpoint = new Prefs(ctx).endpoint();
         if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "مفيش عنوان سيرفر مضبوط";
         HttpURLConnection conn = null;
@@ -38,6 +43,10 @@ public final class Uploader {
             body.put("lat", a.hasLoc ? a.lat : JSONObject.NULL);
             body.put("lon", a.hasLoc ? a.lon : JSONObject.NULL);
             body.put("address", a.address == null ? "" : a.address);
+            body.put("locSource", a.locSource == null ? "" : a.locSource);
+            body.put("locAgeMin", a.locAgeMs <= 0 ? 0 : (a.locAgeMs / 60000L));
+            body.put("network", Net.describe(ctx));
+            body.put("smsFallback", a.sms);
             if (a.photoPath != null && a.photoPath.length() > 0) {
                 byte[] jpeg = readFile(a.photoPath);
                 if (jpeg != null && jpeg.length > 0) body.put("photo", Base64.encodeToString(jpeg, Base64.NO_WRAP));
@@ -62,8 +71,8 @@ public final class Uploader {
 
             URL url = new URL(endpoint);
             conn = (HttpURLConnection) url.openConnection();
-            conn.setConnectTimeout(20000);
-            conn.setReadTimeout(60000);
+            conn.setConnectTimeout(connectMs);
+            conn.setReadTimeout(readMs);
             conn.setRequestMethod("POST");
             conn.setDoOutput(true);
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");

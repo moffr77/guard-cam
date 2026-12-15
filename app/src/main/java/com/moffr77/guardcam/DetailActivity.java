@@ -64,12 +64,18 @@ public class DetailActivity extends Activity {
         }
 
         if (attempt.hasLoc) {
-            coords.setText(String.format(Locale.US, "الإحداثيات: %.6f, %.6f", attempt.lat, attempt.lon));
+            String extra = "";
+            if (attempt.locSource != null && attempt.locSource.length() > 0) {
+                extra = " • المصدر: " + attempt.locSource;
+                if (attempt.locAgeMs > 60000L) extra += " (قديم " + (attempt.locAgeMs / 60000L) + " دقيقة)";
+            }
+            coords.setText(String.format(Locale.US, "الإحداثيات: %.6f, %.6f", attempt.lat, attempt.lon) + extra);
         } else {
             coords.setText("الإحداثيات: غير متاحة");
         }
 
-        if ("sent".equals(attempt.status)) state.setText("الحالة: اتبعتت على الإيميل");
+        if ("sms".equals(attempt.status)) state.setText("الحالة: اتبعتت SMS لرقم الأمان (مفيش إنترنت) — " + attempt.error);
+        else if ("sent".equals(attempt.status)) state.setText("الحالة: اتبعتت على الإيميل");
         else if ("failed".equals(attempt.status)) state.setText("الحالة: الإرسال فشل - " + attempt.error);
         else state.setText("الحالة: جاري الإرسال");
 

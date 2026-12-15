@@ -1,16 +1,19 @@
 package com.moffr77.guardcam;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.CompoundButton;
 import android.widget.NumberPicker;
 import android.widget.Switch;
@@ -21,6 +24,8 @@ import android.widget.Toast;
 public class SettingsActivity extends Activity {
     private Prefs prefs;
     private Switch swEnabled, swVideo, swMotion, swCharger, swAppLock, swAutoStart;
+    private Switch swShutdown, swRepeat, swSms;
+    private EditText edSmsNumber;
     private TextView txtBootInfo;
     private NumberPicker num;
     private TextView txtAppLock, txtVideoHint;
@@ -40,6 +45,10 @@ public class SettingsActivity extends Activity {
         swCharger = (Switch) findViewById(R.id.swCharger);
         swAppLock = (Switch) findViewById(R.id.swAppLock);
         swAutoStart = (Switch) findViewById(R.id.swAutoStart);
+        swShutdown = (Switch) findViewById(R.id.swShutdown);
+        swRepeat = (Switch) findViewById(R.id.swRepeat);
+        swSms = (Switch) findViewById(R.id.swSms);
+        edSmsNumber = (EditText) findViewById(R.id.edSmsNumber);
         txtBootInfo = (TextView) findViewById(R.id.txtBootInfo);
         txtAppLock = (TextView) findViewById(R.id.txtAppLock);
         txtVideoHint = (TextView) findViewById(R.id.txtVideoHint);
@@ -59,6 +68,10 @@ public class SettingsActivity extends Activity {
         swCharger.setChecked(prefs.chargerAlert());
         swAppLock.setChecked(prefs.appLock());
         swAutoStart.setChecked(prefs.autoStart());
+        swShutdown.setChecked(prefs.shutdownAlert());
+        swRepeat.setChecked(prefs.repeatAlert());
+        swSms.setChecked(prefs.smsFallback());
+        edSmsNumber.setText(prefs.smsNumber());
         num.setValue(Math.max(1, Math.min(10, prefs.threshold())));
         binding = false;
         updateAppLockText();
@@ -99,6 +112,54 @@ public class SettingsActivity extends Activity {
                 if (!binding) prefs.setChargerAlert(checked);
             }
         });
+        swShutdown.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                if (!binding) prefs.setShutdownAlert(checked);
+            }
+        });
+        swRepeat.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                if (!binding) prefs.setRepeatAlert(checked);
+            }
+        });
+        swSms.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                if (binding) return;
+                if (!checked) {
+                    prefs.setSmsFallback(false);
+                    return;
+                }
+                String num = edSmsNumber.getText().toString().trim();
+                if (num.length() < 7) {
+                    Toast.makeText(SettingsActivity.this, "اكتب رقم الأمان الأول واحفظه", Toast.LENGTH_LONG).show();
+                    prefs.setSmsFallback(false);
+                    binding = true;
+                    swSms.setChecked(false);
+                    binding = false;
+                    return;
+                }
+                prefs.setSmsNumber(num);
+                if (checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[] { Manifest.permission.SEND_SMS }, 21);
+                } else {
+                    prefs.setSmsFallback(true);
+                }
+            }
+        });
+
+        findViewById(R.id.btnSaveSms).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                String num = edSmsNumber.getText().toString().trim();
+                String digits = num.replace("+", "").replace(" ", "").replace("-", "");
+                if (digits.length() < 7 || digits.length() > 15 || !digits.matches("[0-9]+")) {
+                    Toast.makeText(SettingsActivity.this, "رقم غير صحيح — اكتبه أرقام بس", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                prefs.setSmsNumber(num);
+                Toast.makeText(SettingsActivity.this, "اتحفظ رقم الأمان", Toast.LENGTH_SHORT).show();
+            }
+        });
+
         swAutoStart.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton b, boolean checked) {
                 if (binding) return;
@@ -187,6 +248,19 @@ public class SettingsActivity extends Activity {
         binding = false;
         updateAppLockText();
         updateBootInfo();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != 21) return;
+        boolean ok = grantResults != null && grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        prefs.setSmsFallback(ok);
+        binding = true;
+        swSms.setChecked(ok);
+        binding = false;
+        Toast.makeText(this, ok ? "SMS اتفعّل" : "من غير صلاحية SMS مينفعش نبعت رسالة", Toast.LENGTH_LONG).show();
     }
 
     private void buildDurations() {
