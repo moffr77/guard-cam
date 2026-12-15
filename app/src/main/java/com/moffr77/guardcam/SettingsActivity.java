@@ -14,6 +14,7 @@ import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.NumberPicker;
 import android.widget.Switch;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -21,7 +22,8 @@ public class SettingsActivity extends Activity {
     private Prefs prefs;
     private Switch swEnabled, swVideo, swMotion, swCharger, swAppLock;
     private NumberPicker num;
-    private TextView txtAppLock;
+    private TextView txtAppLock, txtVideoHint;
+    private LinearLayout videoDurations;
     private boolean binding = false;
 
     @Override
@@ -37,6 +39,8 @@ public class SettingsActivity extends Activity {
         swCharger = (Switch) findViewById(R.id.swCharger);
         swAppLock = (Switch) findViewById(R.id.swAppLock);
         txtAppLock = (TextView) findViewById(R.id.txtAppLock);
+        txtVideoHint = (TextView) findViewById(R.id.txtVideoHint);
+        videoDurations = (LinearLayout) findViewById(R.id.videoDurations);
         num = (NumberPicker) findViewById(R.id.numThreshold);
         TextView endpoint = (TextView) findViewById(R.id.txtEndpoint);
 
@@ -54,6 +58,7 @@ public class SettingsActivity extends Activity {
         num.setValue(Math.max(1, Math.min(10, prefs.threshold())));
         binding = false;
         updateAppLockText();
+        buildDurations();
 
         swEnabled.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton b, boolean checked) {
@@ -74,7 +79,9 @@ public class SettingsActivity extends Activity {
 
         swVideo.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton b, boolean checked) {
-                if (!binding) prefs.setVideo(checked);
+                if (binding) return;
+                prefs.setVideo(checked);
+                buildDurations();
             }
         });
         swMotion.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -158,6 +165,53 @@ public class SettingsActivity extends Activity {
         swAppLock.setChecked(prefs.appLock());
         binding = false;
         updateAppLockText();
+    }
+
+    private void buildDurations() {
+        videoDurations.removeAllViews();
+        int current = prefs.videoSeconds();
+        int[] values = new int[] { 30, 60, 180, 300 };
+        String[] labels = new String[] { "٣٠ ثانية", "دقيقة", "٣ دقايق", "٥ دقايق" };
+        boolean enabled = prefs.video();
+        for (int i = 0; i < values.length; i++) {
+            final int seconds = values[i];
+            TextView chip = new TextView(this);
+            chip.setText(labels[i]);
+            chip.setTextSize(13);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setPadding(24, 12, 24, 12);
+            boolean active = current == seconds && enabled;
+            chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
+            chip.setTextColor(active ? android.graphics.Color.parseColor("#141005") : android.graphics.Color.parseColor("#A8A29A"));
+            chip.setAlpha(enabled ? 1f : 0.45f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(8);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    prefs.setVideoSeconds(seconds);
+                    if (!prefs.video()) {
+                        prefs.setVideo(true);
+                        binding = true;
+                        swVideo.setChecked(true);
+                        binding = false;
+                    }
+                    buildDurations();
+                }
+            });
+            videoDurations.addView(chip);
+        }
+        txtVideoHint.setText(enabled
+                ? "مدة الفيديو: " + durationLabel(current) + " — بيقف لوحده لما الباسورد الصح يتكتب"
+                : "الفيديو متوقف — هيتسجل صوت بس");
+    }
+
+    private String durationLabel(int seconds) {
+        if (seconds >= 300) return "٥ دقايق";
+        if (seconds >= 180) return "٣ دقايق";
+        if (seconds >= 60) return "دقيقة";
+        return "٣٠ ثانية";
     }
 
     private void updateAppLockText() {

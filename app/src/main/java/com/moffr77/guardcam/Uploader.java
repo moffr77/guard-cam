@@ -48,7 +48,15 @@ public final class Uploader {
             }
             if (a.videoPath != null && a.videoPath.length() > 0) {
                 byte[] mp4 = readFile(a.videoPath);
-                if (mp4 != null && mp4.length > 0) body.put("video", Base64.encodeToString(mp4, Base64.NO_WRAP));
+                if (mp4 != null && mp4.length > 0) {
+                    if (mp4.length > 4 * 1024 * 1024) {
+                        String link = uploadLarge(endpoint, mp4, new File(a.videoPath).getName());
+                        if (link != null) body.put("videoUrl", link);
+                        else body.put("video", Base64.encodeToString(mp4, Base64.NO_WRAP));
+                    } else {
+                        body.put("video", Base64.encodeToString(mp4, Base64.NO_WRAP));
+                    }
+                }
             }
             byte[] payload = body.toString().getBytes("UTF-8");
 
@@ -72,6 +80,39 @@ public final class Uploader {
             return "HTTP " + code + ": " + trim(text);
         } catch (Throwable t) {
             return String.valueOf(t.getMessage() == null ? t.toString() : t.getMessage());
+        } finally {
+            try { if (conn != null) conn.disconnect(); } catch (Throwable t) { }
+        }
+    }
+
+    /** Stores a big video on the Worker and returns a download link, or null. */
+    private static String uploadLarge(String endpoint, byte[] bytes, String name) {
+        HttpURLConnection conn = null;
+        try {
+            JSONObject body = new JSONObject();
+            body.put("name", name);
+            body.put("content", Base64.encodeToString(bytes, Base64.NO_WRAP));
+            byte[] payload = body.toString().getBytes("UTF-8");
+            String base = endpoint.endsWith("/") ? endpoint.substring(0, endpoint.length() - 1) : endpoint;
+            URL url = new URL(base + "/video");
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(20000);
+            conn.setReadTimeout(180000);
+            conn.setRequestMethod("POST");
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            conn.setFixedLengthStreamingMode(payload.length);
+            OutputStream os = conn.getOutputStream();
+            os.write(payload);
+            os.flush();
+            os.close();
+            int code = conn.getResponseCode();
+            if (code < 200 || code >= 300) return null;
+            String text = readAll(conn.getInputStream());
+            JSONObject out = new JSONObject(text);
+            return out.optBoolean("ok") ? out.optString("url", null) : null;
+        } catch (Throwable t) {
+            return null;
         } finally {
             try { if (conn != null) conn.disconnect(); } catch (Throwable t) { }
         }

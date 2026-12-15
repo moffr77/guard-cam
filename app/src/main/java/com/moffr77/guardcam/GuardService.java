@@ -47,6 +47,7 @@ public class GuardService extends Service implements SensorEventListener {
 
     private volatile boolean busy = false;
     private AudioRecorder recorder;
+    private VideoSession videoSession;
     private long audioSessionStart = 0L;
     private Handler mainHandler;
     private SensorManager sensors;
@@ -254,14 +255,6 @@ public class GuardService extends Service implements SensorEventListener {
                         }
                     }
 
-                    if (takePhoto && prefs.video()) {
-                        try {
-                            File v = new File(dir, a.id + ".mp4");
-                            VideoCapture.recordFront(GuardService.this, v, 3, 6000);
-                            if (v.exists() && v.length() > 2000) a.videoPath = v.getAbsolutePath();
-                        } catch (Throwable t) { }
-                    }
-
                     try {
                         LocationCapture.Loc loc = LocationCapture.get(GuardService.this, 8000);
                         if (loc != null) {
@@ -322,12 +315,30 @@ public class GuardService extends Service implements SensorEventListener {
     // ---------------- audio ----------------
 
     private synchronized void startAudio() {
+        if (videoSession != null && videoSession.isRunning()) return;
         if (recorder != null && recorder.isRecording()) return;
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return;
+        Prefs prefs = new Prefs(this);
+        audioSessionStart = System.currentTimeMillis();
+
+        if (prefs.video()) {
+            try {
+                File dir = new File(getFilesDir(), "attempts");
+                dir.mkdirs();
+                File out = new File(dir, "video-" + System.currentTimeMillis() + ".mp4");
+                VideoSession vs = new VideoSession();
+                vs.start(this, out);
+                videoSession = vs;
+                mainHandler.postDelayed(audioTimeout, Math.max(15000, prefs.videoSeconds() * 1000L));
+                return;
+            } catch (Throwable t) {
+                videoSession = null;
+            }
+        }
+
         try {
             recorder = new AudioRecorder();
             recorder.start(this);
-            audioSessionStart = System.currentTimeMillis();
             mainHandler.postDelayed(audioTimeout, MAX_AUDIO_MS);
         } catch (Throwable t) {
             recorder = null;
@@ -335,6 +346,19 @@ public class GuardService extends Service implements SensorEventListener {
     }
 
     private synchronized void stopAudioAndAttach() {
+        try { mainHandler.removeCallbacks(audioTimeout); } catch (Throwable t) { }
+
+        if (videoSession != null) {
+            File v = null;
+            try { v = videoSession.stop(); } catch (Throwable t) { }
+            videoSession = null;
+            if (v != null && v.exists() && v.length() > 5000) {
+                attachMedia(v, true);
+                return;
+            }
+            try { if (v != null) v.delete(); } catch (Throwable t) { }
+        }
+
         if (recorder == null || !recorder.isRecording()) {
             recorder = null;
             return;
@@ -342,15 +366,14 @@ public class GuardService extends Service implements SensorEventListener {
         File f = null;
         try { f = recorder.stop(); } catch (Throwable t) { }
         recorder = null;
-        try { mainHandler.removeCallbacks(audioTimeout); } catch (Throwable t) { }
         if (f == null || !f.exists() || f.length() < 2000) {
             try { if (f != null) f.delete(); } catch (Throwable t) { }
             return;
         }
-        attachAudio(f);
+        attachMedia(f, false);
     }
 
-    private void attachAudio(final File audioFile) {
+    private void attachMedia(final File mediaFile, final boolean isVideo) {
         new Thread(new Runnable() {
             public void run() {
                 try {
@@ -377,10 +400,12 @@ public class GuardService extends Service implements SensorEventListener {
                             target.lon = loc.lon;
                             target.address = loc.address == null ? "" : loc.address;
                         }
-                        target.audioPath = audioFile.getAbsolutePath();
+                        if (isVideo) target.videoPath = mediaFile.getAbsolutePath();
+                        else target.audioPath = mediaFile.getAbsolutePath();
                         AttemptStore.add(GuardService.this, target);
                     } else {
-                        target.audioPath = audioFile.getAbsolutePath();
+                        if (isVideo) target.videoPath = mediaFile.getAbsolutePath();
+                        else target.audioPath = mediaFile.getAbsolutePath();
                         AttemptStore.update(GuardService.this, target);
                     }
                     broadcastRefresh();

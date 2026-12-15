@@ -10,6 +10,14 @@ const LIMIT_PER_HOUR = 40;
 
 export default {
   async fetch(request, env) {
+    const path = new URL(request.url).pathname;
+
+    if (request.method === "GET" && path.startsWith("/v/")) {
+      return serveVideo(path.substring(3), env);
+    }
+    if (request.method === "POST" && path === "/video") {
+      return uploadVideo(request, env);
+    }
     if (request.method === "GET") return json({ ok: true, service: "kashef-ellosoos-mail" }, 200);
     if (request.method !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
 
@@ -45,9 +53,10 @@ export default {
     if (typeof data.video === "string" && data.video.length > 100) {
       attachments.push({ name: `clip-${stamp(data.time)}.mp4`, content: data.video });
     }
+    const videoUrl = typeof data.videoUrl === "string" && /^https:\/\//.test(data.videoUrl) ? data.videoUrl : "";
 
     const subject = subjectFor(kind, data.time);
-    const html = htmlFor(kind, data, attachments.length);
+    const html = htmlFor(kind, data, attachments.length, videoUrl);
 
     if (env.APPS_SCRIPT_URL) {
       const body = {
@@ -149,7 +158,7 @@ function subjectFor(kind, ms) {
   return `كاشف اللصوص — محاولة فتح خاطئة (${when})`;
 }
 
-function htmlFor(kind, data, attachmentCount) {
+function htmlFor(kind, data, attachmentCount, videoUrl) {
   const when = formatTime(data.time);
   const place = data.address || (data.lat != null ? `${data.lat}, ${data.lon}` : "مكان غير معروف");
   const maps = data.lat != null ? `https://www.google.com/maps?q=${data.lat},${data.lon}` : "";
@@ -178,6 +187,7 @@ function htmlFor(kind, data, attachmentCount) {
     </table>
     ${maps ? `<p style="margin:14px 0 0"><a href="${maps}" style="color:#d4af37;font-size:13px">افتح المكان في خرائط جوجل</a></p>` : ""}
     ${attachmentCount ? `<p style="margin:10px 0 0;color:#a8a29a;font-size:12px">في ${attachmentCount} مرفق مع الرسالة.</p>` : ""}
+    ${videoUrl ? `<p style="margin:10px 0 0"><a href="${videoUrl}" style="color:#d4af37;font-size:13px">تحميل فيديو المحاولة (mp4)</a></p>` : ""}
     <p style="margin:16px 0 0;color:#6f6a63;font-size:11px">الرسالة دي جاية من تطبيق كاشف اللصوص على تليفونك.</p>
   </div>
 </body></html>`;
@@ -207,4 +217,64 @@ function stamp(ms) {
 
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+async function uploadVideo(request, env) {
+  if (!env.VIDEOS) return json({ ok: false, error: "video storage not configured" }, 500);
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  if (!allow(ip)) return json({ ok: false, error: "too many requests" }, 429);
+
+  let data;
+  try {
+    data = await request.json();
+  } catch (e) {
+    return json({ ok: false, error: "bad json" }, 400);
+  }
+  const content = typeof data.content === "string" ? data.content : "";
+  if (content.length < 100) return json({ ok: false, error: "empty video" }, 400);
+  if (content.length > 24 * 1024 * 1024) return json({ ok: false, error: "video too large" }, 413);
+
+  const id = randomId();
+  const name = typeof data.name === "string" && data.name.length ? data.name.replace(/[^A-Za-z0-9._-]/g, "") : "clip.mp4";
+  try {
+    await env.VIDEOS.put("v:" + id, JSON.stringify({ name, content }), { expirationTtl: 60 * 60 * 24 * 30 });
+  } catch (e) {
+    return json({ ok: false, error: "store failed: " + e }, 502);
+  }
+  const base = new URL(request.url).origin;
+  return json({ ok: true, url: `${base}/v/${id}` }, 200);
+}
+
+async function serveVideo(id, env) {
+  if (!env.VIDEOS) return new Response("not configured", { status: 500 });
+  if (!/^[a-z0-9]{16,40}$/.test(id)) return new Response("bad id", { status: 400 });
+  const raw = await env.VIDEOS.get("v:" + id);
+  if (!raw) return new Response("not found or expired", { status: 404 });
+  let meta;
+  try { meta = JSON.parse(raw); } catch (e) { return new Response("corrupt", { status: 500 }); }
+  const bytes = base64ToBytes(meta.content);
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      "content-type": "video/mp4",
+      "content-disposition": `attachment; filename="${meta.name || "clip.mp4"}"`,
+      "cache-control": "private, max-age=0",
+    },
+  });
+}
+
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function randomId() {
+  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+  let s = "";
+  const buf = new Uint8Array(24);
+  crypto.getRandomValues(buf);
+  for (let i = 0; i < buf.length; i++) s += chars[buf[i] % chars.length];
+  return s;
 }

@@ -14,8 +14,11 @@ public class Prefs {
     public boolean enabled() { return sp.getBoolean("enabled", false); }
     public void setEnabled(boolean v) { sp.edit().putBoolean("enabled", v).apply(); }
 
-    public boolean video() { return sp.getBoolean("video", false); }
+    public boolean video() { return sp.getBoolean("video", true); }
     public void setVideo(boolean v) { sp.edit().putBoolean("video", v).apply(); }
+
+    public int videoSeconds() { return sp.getInt("videoSeconds", 60); }
+    public void setVideoSeconds(int v) { sp.edit().putInt("videoSeconds", v).apply(); }
 
     public boolean motion() { return sp.getBoolean("motion", true); }
     public void setMotion(boolean v) { sp.edit().putBoolean("motion", v).apply(); }
