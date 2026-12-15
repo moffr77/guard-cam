@@ -74,7 +74,11 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait">
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
         <!-- الأيقونة على الـalias (بعد الـactivity اللي بيستهدفها زي ما التوثيق بيطلب)،
              عشان نقدر نخفيها ونرجّعها من غير ما نلمس الشاشات -->
         <activity-alias

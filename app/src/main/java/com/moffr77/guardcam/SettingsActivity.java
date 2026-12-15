@@ -445,6 +445,17 @@ public class SettingsActivity extends Activity {
         findViewById(R.id.btnKeep90).setOnClickListener(keep);
         findViewById(R.id.btnKeep180).setOnClickListener(keep);
 
+        View.OnClickListener overlay = new View.OnClickListener() {
+            public void onClick(View v) {
+                int ms = v.getId() == R.id.btnOverlay2 ? 2000 : (v.getId() == R.id.btnOverlay6 ? 6000 : 4000);
+                p.setOverlayMs(ms);
+                Toast.makeText(SettingsActivity.this, "صورة المتطفل هتظهر " + (ms / 1000) + " ثانية", Toast.LENGTH_SHORT).show();
+            }
+        };
+        findViewById(R.id.btnOverlay2).setOnClickListener(overlay);
+        findViewById(R.id.btnOverlay4).setOnClickListener(overlay);
+        findViewById(R.id.btnOverlay6).setOnClickListener(overlay);
+
         findViewById(R.id.btnCleanup).setOnClickListener(new View.OnClickListener() {
             public void onClick(final View v) {
                 v.setEnabled(false);

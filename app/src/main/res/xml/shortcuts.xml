@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="stats"
+        android:shortcutLongLabel="@string/sc_stats_long"
+        android:shortcutShortLabel="@string/sc_stats">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.moffr77.guardcam.MainActivity"
+            android:targetPackage="com.moffr77.guardcam">
+            <extra
+                android:name="open"
+                android:value="stats" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="history"
+        android:shortcutLongLabel="@string/sc_history_long"
+        android:shortcutShortLabel="@string/sc_history">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.moffr77.guardcam.MainActivity"
+            android:targetPackage="com.moffr77.guardcam">
+            <extra
+                android:name="open"
+                android:value="history" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="settings"
+        android:shortcutLongLabel="@string/sc_settings_long"
+        android:shortcutShortLabel="@string/sc_settings">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.moffr77.guardcam.MainActivity"
+            android:targetPackage="com.moffr77.guardcam">
+            <extra
+                android:name="open"
+                android:value="settings" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+</shortcuts>

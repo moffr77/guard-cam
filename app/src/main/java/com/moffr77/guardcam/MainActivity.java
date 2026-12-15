@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
     private LinearLayout permContainer, listContainer, filterContainer, featureGrid;
     private BroadcastReceiver receiver;
     private String filter = "all";
+    private String query = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -98,6 +99,18 @@ public class MainActivity extends Activity {
         listContainer = (LinearLayout) findViewById(R.id.listContainer);
         filterContainer = (LinearLayout) findViewById(R.id.filterContainer);
 
+        android.widget.EditText edSearch = (android.widget.EditText) findViewById(R.id.edSearch);
+        if (edSearch != null) {
+            edSearch.addTextChangedListener(new android.text.TextWatcher() {
+                public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+                public void onTextChanged(CharSequence s, int a, int b, int c) { }
+                public void afterTextChanged(android.text.Editable e) {
+                    query = e == null ? "" : e.toString();
+                    buildTimeline();
+                }
+            });
+        }
+
         findViewById(R.id.btnStats).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(MainActivity.this, StatsActivity.class)); }
         });
@@ -106,6 +119,11 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             public void run() { try { Cleanup.run(MainActivity.this); } catch (Throwable t) { } }
         }).start();
+
+        String open = getIntent() == null ? null : getIntent().getStringExtra("open");
+        if ("stats".equals(open)) startActivity(new Intent(this, StatsActivity.class));
+        else if ("settings".equals(open)) startActivity(new Intent(this, SettingsActivity.class));
+        else if ("history".equals(open)) startActivity(new Intent(this, NotificationsActivity.class));
         featureGrid = (LinearLayout) findViewById(R.id.featureGrid);
 
         btnToggle.setOnClickListener(new View.OnClickListener() {
@@ -608,6 +626,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean matches(Attempt a) {
+        if (!AttemptFilter.matches(a, query)) return false;
         if ("all".equals(filter)) return true;
         if ("photo".equals(filter)) return a.photoPath != null && a.photoPath.length() > 0;
         if ("audio".equals(filter)) return a.audioPath != null && a.audioPath.length() > 0;

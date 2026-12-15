@@ -51,6 +51,10 @@ public class Prefs {
         sp.edit().putString("autoCheckJson", json == null ? "" : json).putLong("autoCheckAt", at).apply();
     }
 
+    /** مدة ظهور صورة المتطفل على شاشة القفل بالملي ثانية. */
+    public int overlayMs() { return sp.getInt("overlayMs", 4000); }
+    public void setOverlayMs(int v) { sp.edit().putInt("overlayMs", Math.max(1000, Math.min(10000, v))).apply(); }
+
     /** تنظيف تلقائي للأحداث القديمة وعدد الأيام اللي بنحتفظ بيها. */
     public boolean autoCleanup() { return sp.getBoolean("autoCleanup", true); }
     public void setAutoCleanup(boolean v) { sp.edit().putBoolean("autoCleanup", v).apply(); }

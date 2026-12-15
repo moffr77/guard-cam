@@ -562,6 +562,21 @@
             android:layout_marginTop="4dp"
             android:text="كل حدث مُسجَّل — اضغط على أي حدث لعرض التفاصيل" />
 
+        <EditText
+            android:id="@+id/edSearch"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/field"
+            android:hint="ابحث في الأحداث: مكان، نوع، أو تاريخ"
+            android:inputType="text"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_muted"
+            android:textSize="13sp" />
+
         <LinearLayout
             android:id="@+id/filterContainer"
             android:layout_width="match_parent"

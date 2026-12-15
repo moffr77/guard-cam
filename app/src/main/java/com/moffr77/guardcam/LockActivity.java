@@ -121,7 +121,7 @@ public class LockActivity extends Activity {
                         if (shotMsg != null) shotMsg.setText("📸 تم التصوير");
                         overlay.setVisibility(View.VISIBLE);
                         ui.removeCallbacks(hideOverlay);
-                        ui.postDelayed(hideOverlay, SHOW_MS);
+                        ui.postDelayed(hideOverlay, new Prefs(LockActivity.this).overlayMs());
                     }
                 });
             }
