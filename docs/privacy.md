@@ -1,7 +1,7 @@
 # سياسة الخصوصية — كاشف اللصوص
 # Privacy Policy — Guard Cam (كاشف اللصوص)
 
-آخر تحديث / Last updated: 15 ديسمبر 2025 / December 15, 2025
+آخر تحديث / Last updated: 15 ديسمبر 2026 / December 15, 2026
 
 ---
 
