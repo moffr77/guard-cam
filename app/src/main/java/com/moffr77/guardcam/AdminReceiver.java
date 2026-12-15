@@ -47,6 +47,11 @@ public class AdminReceiver extends DeviceAdminReceiver {
     }
 
     @Override
+    public CharSequence onDisableRequested(Context context, Intent intent) {
+        return "لو ألغيت صلاحية مدير الجهاز، كاشف اللصوص مش هيقدر يراقب المحاولات الغلط، والتطبيق ممكن يتشال من غير كلمة السر. متأكد؟";
+    }
+
+    @Override
     public void onDisabled(Context context, Intent intent) {
         try {
             Prefs p = new Prefs(context);

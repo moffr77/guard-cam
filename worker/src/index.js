@@ -1,18 +1,20 @@
 /**
- * Guard Cam mail relay.
- * Receives {photo, video, lat, lon, address, time, device} from the app
- * and forwards it to the owner's inbox through Resend.
- * No secrets live in the app; the API key is a Cloudflare secret here.
+ * كاشف اللصوص — mail relay.
+ * Receives one event from the app (photo / audio / video / location / kind)
+ * and emails it to the address the user registered inside the app.
+ * No secrets live in the app or in the repository: the mail API key is a Worker secret.
  */
+const EMAIL_RE = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{2,190}\.[A-Za-z]{2,}$/;
+const hits = new Map();
+const LIMIT_PER_HOUR = 40;
+
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
-    if (request.method === "GET") {
-      return json({ ok: true, service: "guardcam-mail" }, 200);
-    }
-    if (request.method !== "POST") {
-      return json({ ok: false, error: "method not allowed" }, 405);
-    }
+    if (request.method === "GET") return json({ ok: true, service: "kashef-ellosoos-mail" }, 200);
+    if (request.method !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
+
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    if (!allow(ip)) return json({ ok: false, error: "too many requests" }, 429);
 
     let data;
     try {
@@ -21,84 +23,172 @@ export default {
       return json({ ok: false, error: "bad json" }, 400);
     }
 
-    const to = env.MAIL_TO || "moffr77@gmail.com";
-    const from = env.MAIL_FROM || "onboarding@resend.dev";
-    const key = env.RESEND_API_KEY;
-    if (!key) return json({ ok: false, error: "RESEND_API_KEY missing" }, 500);
+    const to = typeof data.to === "string" ? data.to.trim().toLowerCase() : "";
+    if (!to || !EMAIL_RE.test(to)) {
+      return json({ ok: false, error: "invalid recipient email" }, 400);
+    }
+
+    const apiKey = env.BREVO_API_KEY || env.RESEND_API_KEY;
+    if (!apiKey) return json({ ok: false, error: "mail api key missing" }, 500);
+
+    const kind = typeof data.kind === "string" ? data.kind : "unlock";
+    const from = env.MAIL_FROM || "moffr77@gmail.com";
+    const fromName = env.MAIL_FROM_NAME || "كاشف اللصوص";
 
     const attachments = [];
     if (typeof data.photo === "string" && data.photo.length > 100) {
-      attachments.push({ filename: `attempt-${stamp(data.time)}.jpg`, content: data.photo });
+      attachments.push({ name: `photo-${stamp(data.time)}.jpg`, content: data.photo });
     }
     if (typeof data.audio === "string" && data.audio.length > 100) {
-      attachments.push({ filename: `voice-${stamp(data.time)}.m4a`, content: data.audio });
+      attachments.push({ name: `voice-${stamp(data.time)}.m4a`, content: data.audio });
     }
     if (typeof data.video === "string" && data.video.length > 100) {
-      attachments.push({ filename: `attempt-${stamp(data.time)}.mp4`, content: data.video });
+      attachments.push({ name: `clip-${stamp(data.time)}.mp4`, content: data.video });
     }
 
-    const when = formatTime(data.time);
-    const place = data.address || (data.lat != null ? `${data.lat}, ${data.lon}` : "مكان غير معروف");
-    const maps = data.lat != null ? `https://www.google.com/maps?q=${data.lat},${data.lon}` : "";
+    const subject = subjectFor(kind, data.time);
+    const html = htmlFor(kind, data, attachments.length);
 
-    const rows = [
-      ["الوقت", when],
-      ["المكان", place],
-      ["الإحداثيات", data.lat != null ? `${data.lat}, ${data.lon}` : "غير متاحة"],
-      ["الجهاز", `${data.device || ""} — أندرويد ${data.android || ""}`],
-      ["المعرّف", data.id || ""],
-    ];
+    if (env.APPS_SCRIPT_URL) {
+      const body = {
+        to,
+        subject,
+        html,
+        text: `${subject}\n${data.address || ""}`,
+        attachments: attachments.map((a) => ({
+          name: a.name,
+          mimeType: a.name.endsWith(".jpg") ? "image/jpeg" : a.name.endsWith(".mp4") ? "video/mp4" : "audio/mp4",
+          content: a.content,
+        })),
+      };
+      let res;
+      try {
+        res = await fetch(env.APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+          redirect: "follow",
+        });
+      } catch (e) {
+        return json({ ok: false, error: `gmail relay failed: ${e}` }, 502);
+      }
+      const text = await res.text();
+      const parsed = safeJson(text);
+      if (!res.ok || parsed.ok === false) {
+        return json({ ok: false, error: `gmail relay ${res.status}: ${text.slice(0, 300)}` }, 502);
+      }
+      return json({ ok: true, via: "gmail" }, 200);
+    }
 
-    const html = `<!doctype html><html dir="rtl" lang="ar"><body style="margin:0;background:#0a0a0a;padding:24px;font-family:Arial,Helvetica,sans-serif">
-  <div style="max-width:560px;margin:0 auto;background:#151515;border:1px solid #2a2a2a;border-radius:16px;padding:20px">
-    <h2 style="margin:0 0 4px;color:#d4af37;font-size:20px">حارس الكاميرا — محاولة فتح خاطئة</h2>
-    <p style="margin:0 0 16px;color:#a8a29a;font-size:13px">محاولة فتح القفل بباسورد غلط على تليفونك</p>
-    <table style="width:100%;border-collapse:collapse;color:#f5f1e6;font-size:14px">
-      ${rows.map(([k, v]) => `<tr><td style="padding:6px 0;color:#a8a29a;width:90px">${esc(k)}</td><td style="padding:6px 0">${esc(v)}</td></tr>`).join("")}
-    </table>
-    ${maps ? `<p style="margin:14px 0 0"><a href="${maps}" style="color:#d4af37;font-size:13px">افتح المكان في خرائط جوجل</a></p>` : ""}
-    ${typeof data.audio === "string" ? `<p style="margin:10px 0 0;color:#a8a29a;font-size:12px">التسجيل الصوتي في المرفقات (m4a).</p>` : ""}
-    <p style="margin:16px 0 0;color:#6f6a63;font-size:11px">الصورة في المرفقات. الرسالة دي جاية من تطبيقك على تليفونك.</p>
-  </div>
-</body></html>`;
+    if (env.BREVO_API_KEY) {
+      const body = {
+        sender: { email: from, name: fromName },
+        to: [{ email: to }],
+        subject,
+        htmlContent: html,
+      };
+      if (attachments.length) body.attachment = attachments;
+      let res;
+      try {
+        res = await fetch("https://api.brevo.com/v3/smtp/email", {
+          method: "POST",
+          headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify(body),
+        });
+      } catch (e) {
+        return json({ ok: false, error: `brevo request failed: ${e}` }, 502);
+      }
+      const text = await res.text();
+      if (!res.ok) return json({ ok: false, error: `brevo ${res.status}: ${text.slice(0, 300)}` }, 502);
+      return json({ ok: true, id: safeJson(text).messageId || null }, 200);
+    }
 
     const payload = {
-      from,
+      from: env.MAIL_FROM_RESEND || "onboarding@resend.dev",
       to: [to],
-      subject: `حارس الكاميرا — محاولة فتح خاطئة (${when})${typeof data.audio === "string" ? " + تسجيل صوتي" : ""}`,
+      subject,
       html,
+      attachments: attachments.map((a) => ({ filename: a.name, content: a.content })),
     };
-    if (attachments.length) payload.attachments = attachments;
-
+    if (!payload.attachments.length) delete payload.attachments;
     let res;
     try {
       res = await fetch("https://api.resend.com/emails", {
         method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
     } catch (e) {
       return json({ ok: false, error: `resend request failed: ${e}` }, 502);
     }
-
     const text = await res.text();
-    if (!res.ok) {
-      return json({ ok: false, error: `resend ${res.status}: ${text.slice(0, 300)}` }, 502);
-    }
+    if (!res.ok) return json({ ok: false, error: `resend ${res.status}: ${text.slice(0, 300)}` }, 502);
     return json({ ok: true, id: safeJson(text).id || null }, 200);
   },
 };
+
+function allow(ip) {
+  const now = Date.now();
+  const arr = (hits.get(ip) || []).filter((t) => now - t < 3600000);
+  if (arr.length >= LIMIT_PER_HOUR) {
+    hits.set(ip, arr);
+    return false;
+  }
+  arr.push(now);
+  hits.set(ip, arr);
+  if (hits.size > 5000) hits.clear();
+  return true;
+}
+
+function subjectFor(kind, ms) {
+  const when = formatTime(ms);
+  if (kind === "sim") return `كاشف اللصوص — الشريحة اتغيرت (${when})`;
+  if (kind === "motion") return `كاشف اللصوص — التليفون اتحرك (${when})`;
+  if (kind === "charger") return `كاشف اللصوص — الشاحن اتفصل (${when})`;
+  if (kind === "locate") return `كاشف اللصوص — موقع التليفون (${when})`;
+  return `كاشف اللصوص — محاولة فتح خاطئة (${when})`;
+}
+
+function htmlFor(kind, data, attachmentCount) {
+  const when = formatTime(data.time);
+  const place = data.address || (data.lat != null ? `${data.lat}, ${data.lon}` : "مكان غير معروف");
+  const maps = data.lat != null ? `https://www.google.com/maps?q=${data.lat},${data.lon}` : "";
+  const head = {
+    sim: "الشريحة اتغيرت أو اتشالت",
+    motion: "التليفون اتحرك وهو مقفول",
+    charger: "الشاحن اتفصل",
+    locate: "موقع التليفون دلوقتي",
+    unlock: "محاولة فتح القفل بباسورد غلط",
+  }[kind] || "تنبيه من كاشف اللصوص";
+
+  const rows = [
+    ["الوقت", when],
+    ["المكان", place],
+    ["الإحداثيات", data.lat != null ? `${data.lat}, ${data.lon}` : "غير متاحة"],
+    ["الجهاز", `${data.device || ""} — أندرويد ${data.android || ""}`],
+  ];
+  if (data.note) rows.push(["ملاحظة", data.note]);
+
+  return `<!doctype html><html dir="rtl" lang="ar"><body style="margin:0;background:#0a0a0a;padding:24px;font-family:Arial,Helvetica,sans-serif">
+  <div style="max-width:560px;margin:0 auto;background:#151515;border:1px solid #2a2a2a;border-radius:16px;padding:20px">
+    <h2 style="margin:0 0 4px;color:#d4af37;font-size:20px">كاشف اللصوص</h2>
+    <p style="margin:0 0 16px;color:#a8a29a;font-size:13px">${esc(head)}</p>
+    <table style="width:100%;border-collapse:collapse;color:#f5f1e6;font-size:14px">
+      ${rows.map(([k, v]) => `<tr><td style="padding:6px 0;color:#a8a29a;width:90px">${esc(k)}</td><td style="padding:6px 0">${esc(v)}</td></tr>`).join("")}
+    </table>
+    ${maps ? `<p style="margin:14px 0 0"><a href="${maps}" style="color:#d4af37;font-size:13px">افتح المكان في خرائط جوجل</a></p>` : ""}
+    ${attachmentCount ? `<p style="margin:10px 0 0;color:#a8a29a;font-size:12px">في ${attachmentCount} مرفق مع الرسالة.</p>` : ""}
+    <p style="margin:16px 0 0;color:#6f6a63;font-size:11px">الرسالة دي جاية من تطبيق كاشف اللصوص على تليفونك.</p>
+  </div>
+</body></html>`;
+}
 
 function json(obj, status) {
   return new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json; charset=utf-8" } });
 }
 
 function safeJson(text) {
-  try {
-    return JSON.parse(text);
-  } catch (e) {
-    return {};
-  }
+  try { return JSON.parse(text); } catch (e) { return {}; }
 }
 
 function formatTime(ms) {

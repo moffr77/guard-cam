@@ -23,8 +23,14 @@ public final class Uploader {
         HttpURLConnection conn = null;
         try {
             JSONObject body = new JSONObject();
+            Prefs prefs = new Prefs(ctx);
+            String to = prefs.email();
+            if (to == null || to.trim().length() == 0) return "مفيش إيميل مسجّل في التطبيق";
             body.put("app", "guardcam");
             body.put("version", Config.VERSION);
+            body.put("to", to.trim());
+            body.put("kind", a.type == null || a.type.length() == 0 ? "unlock" : a.type);
+            body.put("note", a.note == null ? "" : a.note);
             body.put("id", a.id);
             body.put("time", a.ts);
             body.put("device", Build.MANUFACTURER + " " + Build.MODEL);

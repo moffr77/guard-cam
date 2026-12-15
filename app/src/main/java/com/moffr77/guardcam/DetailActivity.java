@@ -51,10 +51,17 @@ public class DetailActivity extends Activity {
         Button btnDelete = (Button) findViewById(R.id.btnDelete);
 
         SimpleDateFormat fmt = new SimpleDateFormat("EEEE dd/MM/yyyy  HH:mm:ss", Locale.US);
-        time.setText(fmt.format(new Date(attempt.ts)));
+        time.setText(MainActivity.typeLabel(attempt.type) + "\n" + fmt.format(new Date(attempt.ts)));
+        if (attempt.note != null && attempt.note.length() > 0) {
+            place.setText(attempt.note);
+        }
 
-        if (attempt.address != null && attempt.address.length() > 0) place.setText(attempt.address);
-        else place.setText(attempt.hasLoc ? "عنوان تقديري غير متاح" : "مكان غير معروف");
+        if (attempt.address != null && attempt.address.length() > 0) {
+            String note = attempt.note == null || attempt.note.length() == 0 ? "" : attempt.note + "\n";
+            place.setText(note + attempt.address);
+        } else if (attempt.note == null || attempt.note.length() == 0) {
+            place.setText(attempt.hasLoc ? "عنوان تقديري غير متاح" : "مكان غير معروف");
+        }
 
         if (attempt.hasLoc) {
             coords.setText(String.format(Locale.US, "الإحداثيات: %.6f, %.6f", attempt.lat, attempt.lon));
@@ -66,8 +73,35 @@ public class DetailActivity extends Activity {
         else if ("failed".equals(attempt.status)) state.setText("الحالة: الإرسال فشل - " + attempt.error);
         else state.setText("الحالة: جاري الإرسال");
 
-        Bitmap bmp = MainActivity.decode(attempt.photoPath, 1200);
+        Bitmap bmp = MainActivity.decode(attempt.photoPath, 1600);
         if (bmp != null) photo.setImageBitmap(bmp);
+
+        Button btnSave = (Button) findViewById(R.id.btnSavePhoto);
+        Button btnShare = (Button) findViewById(R.id.btnSharePhoto);
+        final File photoFile = attempt.photoPath == null ? null : new File(attempt.photoPath);
+        if (photoFile == null || !photoFile.exists()) {
+            btnSave.setVisibility(View.GONE);
+            btnShare.setVisibility(View.GONE);
+            photo.setVisibility(View.GONE);
+        } else {
+            btnSave.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    boolean ok = MediaSaver.save(DetailActivity.this, photoFile);
+                    Toast.makeText(DetailActivity.this, ok ? "اتحفظت في المعرض" : "الحفظ فشل", Toast.LENGTH_SHORT).show();
+                }
+            });
+            btnShare.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    try {
+                        Intent share = new Intent(Intent.ACTION_SEND);
+                        share.setType("image/jpeg");
+                        share.putExtra(Intent.EXTRA_STREAM, MediaProvider.uriFor(photoFile));
+                        share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(share, "مشاركة الصورة"));
+                    } catch (Throwable t) { }
+                }
+            });
+        }
 
         final String lat = String.valueOf(attempt.lat);
         final String lon = String.valueOf(attempt.lon);

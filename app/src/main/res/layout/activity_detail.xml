@@ -20,14 +20,52 @@
             android:textSize="22sp"
             android:textStyle="bold" />
 
-        <ImageView
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="دوس مرتين للزووم، واسحب بإصبعك"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
+
+        <com.moffr77.guardcam.ZoomImageView
             android:id="@+id/imgPhoto"
             android:layout_width="match_parent"
-            android:layout_height="360dp"
-            android:layout_marginTop="14dp"
+            android:layout_height="380dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/thumb_bg"
             android:contentDescription="صورة المحاولة"
-            android:scaleType="fitCenter" />
+            android:scaleType="matrix" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnSavePhoto"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1"
+                android:background="@drawable/btn_dark"
+                android:text="حفظ في المعرض"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnSharePhoto"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1"
+                android:background="@drawable/btn_dark"
+                android:text="مشاركة"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

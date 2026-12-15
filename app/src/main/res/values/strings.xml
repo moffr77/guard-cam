@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">حارس الكاميرا</string>
+    <string name="app_name">كاشف اللصوص</string>
+    <string name="app_lock_desc">قفل التطبيقات اللي تختارها بكلمة سر. الخدمة بتشوف اسم التطبيق اللي بيفتح بس، ومش بتقرأ أي محتوى جواه.</string>
 </resources>

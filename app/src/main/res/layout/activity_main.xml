@@ -12,26 +12,58 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="حارس الكاميرا"
-            android:textColor="@color/gold"
-            android:textSize="26sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:contentDescription="شعار"
+                android:src="@mipmap/ic_launcher" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="كاشف اللصوص"
+                    android:textColor="@color/gold"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtEmail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
 
         <TextView
-            android:layout_width="wrap_content"
+            android:id="@+id/bannerSetup"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="بيصوّر ويبعت المكان مع كل محاولة فتح خاطئة"
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card"
+            android:padding="14dp"
+            android:text="لازم تكمّل الإعداد الأول (إيميلك وكلمة السر) عشان التنبيهات توصلك"
+            android:textColor="@color/gold"
+            android:textSize="13sp"
+            android:visibility="gone" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/card"
             android:orientation="vertical"
             android:padding="16dp">
@@ -50,7 +82,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="شغّل الحماية عشان التطبيق يشتغل في الخلفية"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
@@ -64,12 +95,66 @@
                 android:textColor="@color/on_gold"
                 android:textSize="17sp"
                 android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnLocate"
+                    android:layout_width="0dp"
+                    android:layout_height="54dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/btn_outline"
+                    android:text="وين تليفوني؟"
+                    android:textColor="@color/gold"
+                    android:textSize="15sp" />
+
+                <Button
+                    android:id="@+id/btnTest"
+                    android:layout_width="0dp"
+                    android:layout_height="54dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/btn_dark"
+                    android:text="جرّب الآن"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="آخر موقع معروف"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtLastLoc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:background="@drawable/card"
             android:orientation="vertical"
             android:padding="16dp">
@@ -101,10 +186,28 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="آخر المحاولات"
+                android:text="التايم لاين"
                 android:textColor="@color/text_primary"
                 android:textSize="17sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnAlbum"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="6dp"
+                android:text="الألبوم"
+                android:textColor="@color/gold"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/btnExport"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="6dp"
+                android:text="تصدير"
+                android:textColor="@color/gold"
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/btnClear"
@@ -117,10 +220,17 @@
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/listContainer"
+            android:id="@+id/filterContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:id="@+id/listContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:orientation="vertical" />
 
         <TextView
@@ -131,38 +241,19 @@
             android:background="@drawable/card"
             android:gravity="center"
             android:padding="24dp"
-            android:text="لا توجد محاولات مسجلة لحد الآن"
+            android:text="لا توجد أحداث مسجلة لحد الآن"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
 
-        <LinearLayout
+        <Button
+            android:id="@+id/btnSettings"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:layout_marginTop="18dp"
             android:layout_marginBottom="10dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/btnSettings"
-                android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:background="@drawable/btn_dark"
-                android:text="الإعدادات"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp" />
-
-            <Button
-                android:id="@+id/btnTest"
-                android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:background="@drawable/btn_outline"
-                android:text="جرّب الآن"
-                android:textColor="@color/gold"
-                android:textSize="15sp" />
-        </LinearLayout>
+            android:background="@drawable/btn_dark"
+            android:text="الإعدادات"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp" />
     </LinearLayout>
 </ScrollView>

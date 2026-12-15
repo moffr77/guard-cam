@@ -5,13 +5,15 @@ import org.json.JSONObject;
 public class Attempt {
     public String id = "";
     public long ts = 0L;
+    public String type = "unlock"; // unlock | sim | motion | charger | locate
+    public String note = "";
     public double lat = 0, lon = 0;
     public boolean hasLoc = false;
     public String address = "";
     public String photoPath = "";
     public String videoPath = "";
     public String audioPath = "";
-    public String status = "pending"; // pending | sent | failed | local
+    public String status = "pending"; // pending | sent | failed
     public String error = "";
 
     public JSONObject toJson() {
@@ -19,6 +21,8 @@ public class Attempt {
         try {
             o.put("id", id);
             o.put("ts", ts);
+            o.put("type", type);
+            o.put("note", note);
             o.put("lat", lat);
             o.put("lon", lon);
             o.put("hasLoc", hasLoc);
@@ -36,6 +40,8 @@ public class Attempt {
         Attempt a = new Attempt();
         a.id = o.optString("id", "");
         a.ts = o.optLong("ts", 0L);
+        a.type = o.optString("type", "unlock");
+        a.note = o.optString("note", "");
         a.lat = o.optDouble("lat", 0);
         a.lon = o.optDouble("lon", 0);
         a.hasLoc = o.optBoolean("hasLoc", false);

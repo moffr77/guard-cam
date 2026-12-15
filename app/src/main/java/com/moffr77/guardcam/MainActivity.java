@@ -17,6 +17,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -25,7 +26,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONArray;
+
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -35,10 +39,11 @@ public class MainActivity extends Activity {
     private static final int REQ_PERMS = 11;
 
     private Prefs prefs;
-    private TextView txtStatus, txtStatusSub, txtEmpty;
+    private TextView txtStatus, txtStatusSub, txtEmpty, txtEmail, txtLastLoc, bannerSetup;
     private Button btnToggle;
-    private LinearLayout permContainer, listContainer;
+    private LinearLayout permContainer, listContainer, filterContainer;
     private BroadcastReceiver receiver;
+    private String filter = "all";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,9 +55,13 @@ public class MainActivity extends Activity {
         txtStatus = (TextView) findViewById(R.id.txtStatus);
         txtStatusSub = (TextView) findViewById(R.id.txtStatusSub);
         txtEmpty = (TextView) findViewById(R.id.txtEmpty);
+        txtEmail = (TextView) findViewById(R.id.txtEmail);
+        txtLastLoc = (TextView) findViewById(R.id.txtLastLoc);
+        bannerSetup = (TextView) findViewById(R.id.bannerSetup);
         btnToggle = (Button) findViewById(R.id.btnToggle);
         permContainer = (LinearLayout) findViewById(R.id.permContainer);
         listContainer = (LinearLayout) findViewById(R.id.listContainer);
+        filterContainer = (LinearLayout) findViewById(R.id.filterContainer);
 
         btnToggle.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { onToggle(); }
@@ -63,6 +72,9 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnTest).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { runTest(); }
         });
+        findViewById(R.id.btnLocate).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { locateMe(); }
+        });
         findViewById(R.id.btnClear).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 AttemptStore.clear(MainActivity.this);
@@ -70,10 +82,23 @@ public class MainActivity extends Activity {
                 Toast.makeText(MainActivity.this, "تم مسح السجلات", Toast.LENGTH_SHORT).show();
             }
         });
+        findViewById(R.id.btnAlbum).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, GalleryActivity.class)); }
+        });
+        findViewById(R.id.btnExport).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { exportLog(); }
+        });
+        bannerSetup.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, SetupActivity.class)); }
+        });
 
         receiver = new BroadcastReceiver() {
             public void onReceive(Context context, Intent intent) { refresh(); }
         };
+
+        if (prefs.email() == null || prefs.email().length() == 0) {
+            startActivity(new Intent(this, SetupActivity.class));
+        }
     }
 
     @Override
@@ -105,9 +130,9 @@ public class MainActivity extends Activity {
     }
 
     private boolean cameraOk() { return has(Manifest.permission.CAMERA); }
-    private boolean locOk() { return has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION); }
     private boolean micOk() { return has(Manifest.permission.RECORD_AUDIO); }
-
+    private boolean phoneOk() { return has(Manifest.permission.READ_PHONE_STATE); }
+    private boolean locOk() { return has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION); }
     private boolean notifOk() {
         if (Build.VERSION.SDK_INT < 33) return true;
         return has("android.permission.POST_NOTIFICATIONS");
@@ -118,25 +143,49 @@ public class MainActivity extends Activity {
             return pm.isIgnoringBatteryOptimizations(getPackageName());
         } catch (Throwable t) { return false; }
     }
+    private boolean accessibilityOk() {
+        try {
+            String s = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            return s != null && s.contains(getPackageName() + "/" + AppLockService.class.getName());
+        } catch (Throwable t) { return false; }
+    }
 
-    private boolean ready() { return cameraOk() && locOk() && adminActive(); }
+    private boolean ready() { return cameraOk() && locOk() && adminActive() && (prefs.email() != null && prefs.email().length() > 0); }
 
     private void refresh() {
+        String mail = prefs.email();
+        txtEmail.setText(mail == null || mail.length() == 0 ? "مفيش إيميل مسجل — اضغط للإعداد" : mail);
+        bannerSetup.setVisibility(mail == null || mail.length() == 0 ? View.VISIBLE : View.GONE);
+
         boolean on = prefs.enabled() && ready();
         if (on) {
             txtStatus.setText("الحماية شغالة");
             txtStatus.setTextColor(Color.parseColor("#D4AF37"));
-            txtStatusSub.setText("أي محاولة فتح غلط هتتصور وتوصلك على إيميلك");
+            txtStatusSub.setText("التنبيهات بتوصلك على " + mail);
             btnToggle.setText("إيقاف الحماية");
         } else {
             txtStatus.setText("الحماية متوقفة");
             txtStatus.setTextColor(Color.parseColor("#F5F1E6"));
-            if (!adminActive()) txtStatusSub.setText("محتاج تفعّل صلاحية مدير الجهاز الأول");
+            if (mail == null || mail.length() == 0) txtStatusSub.setText("كمّل الإعداد الأول: إيميلك وكلمة السر");
+            else if (!adminActive()) txtStatusSub.setText("محتاج تفعّل صلاحية مدير الجهاز الأول");
             else if (!cameraOk() || !locOk()) txtStatusSub.setText("ناقص إذن كاميرا أو موقع");
             else txtStatusSub.setText("دوس تشغيل الحماية عشان يشتغل في الخلفية");
             btnToggle.setText("تشغيل الحماية");
         }
+
+        long ts = prefs.lastLocTs();
+        if (ts > 0) {
+            SimpleDateFormat f = new SimpleDateFormat("dd/MM HH:mm", Locale.US);
+            String addr = prefs.lastAddr();
+            String where = addr != null && addr.length() > 0 ? addr
+                    : String.format(Locale.US, "%.5f, %.5f", prefs.lastLat(), prefs.lastLon());
+            txtLastLoc.setText(f.format(new Date(ts)) + " — " + where);
+        } else {
+            txtLastLoc.setText("لسه مفيش موقع مسجل. شغّل الحماية وسيبه يسجل.");
+        }
+
         buildPermRows();
+        buildFilters();
         buildTimeline();
     }
 
@@ -146,21 +195,29 @@ public class MainActivity extends Activity {
         addPerm(inf, "إذن الكاميرا", "بيصوّر من الكاميرا الأمامية من غير معاينة", cameraOk(), new View.OnClickListener() {
             public void onClick(View v) { requestPerms(); }
         });
-        addPerm(inf, "إذن الموقع", "بيسجل مكان المحاولة مع الصورة", locOk(), new View.OnClickListener() {
+        addPerm(inf, "إذن الميكروفون", "تسجيل صوت من أول محاولة غلط لحد الفتح الصح", micOk(), new View.OnClickListener() {
             public void onClick(View v) { requestPerms(); }
         });
-        addPerm(inf, "إذن الميكروفون", "بيسجل صوت من أول محاولة غلط لحد ما الباسورد الصح يتكتب", micOk(), new View.OnClickListener() {
+        addPerm(inf, "إذن الموقع", "مكان كل حدث + آخر موقع معروف", locOk(), new View.OnClickListener() {
             public void onClick(View v) { requestPerms(); }
         });
-        addPerm(inf, "الإشعارات", "تنبيه فوري بكل محاولة", notifOk(), new View.OnClickListener() {
+        addPerm(inf, "حالة الشريحة", "تنبيه لو الشريحة اتغيرت أو اتشالت", phoneOk(), new View.OnClickListener() {
             public void onClick(View v) { requestPerms(); }
         });
-        addPerm(inf, "مدير الجهاز", "عشان يعرف إن الباسورد اتغلط", adminActive(), new View.OnClickListener() {
+        addPerm(inf, "الإشعارات", "تنبيه فوري بكل حدث", notifOk(), new View.OnClickListener() {
+            public void onClick(View v) { requestPerms(); }
+        });
+        addPerm(inf, "مدير الجهاز", "يمنع إلغاء التثبيت من غير كلمة السر", adminActive(), new View.OnClickListener() {
             public void onClick(View v) { askAdmin(); }
         });
         addPerm(inf, "استثناء البطارية", "عشان النظام ميقفلوش في الخلفية", batteryOk(), new View.OnClickListener() {
             public void onClick(View v) { askBattery(); }
         });
+        if (prefs.appLock()) {
+            addPerm(inf, "خدمة قفل التطبيقات", "عشان يعرف التطبيق اللي بيفتح", accessibilityOk(), new View.OnClickListener() {
+                public void onClick(View v) { openAccessibilitySettings(); }
+            });
+        }
     }
 
     private void addPerm(LayoutInflater inf, String title, String desc, boolean ok, View.OnClickListener click) {
@@ -184,29 +241,69 @@ public class MainActivity extends Activity {
         permContainer.addView(row);
     }
 
+    private void buildFilters() {
+        filterContainer.removeAllViews();
+        String[][] items = new String[][] {
+                { "all", "الكل" }, { "photo", "صور" }, { "audio", "صوت" }, { "alert", "تنبيهات" }
+        };
+        for (int i = 0; i < items.length; i++) {
+            final String key = items[i][0];
+            TextView chip = new TextView(this);
+            chip.setText(items[i][1]);
+            chip.setTextSize(13);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(26, 12, 26, 12);
+            boolean active = key.equals(filter);
+            chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
+            chip.setTextColor(active ? Color.parseColor("#141005") : Color.parseColor("#A8A29A"));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(8);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    filter = key;
+                    buildFilters();
+                    buildTimeline();
+                }
+            });
+            filterContainer.addView(chip);
+        }
+    }
+
+    private boolean matches(Attempt a) {
+        if ("all".equals(filter)) return true;
+        if ("photo".equals(filter)) return a.photoPath != null && a.photoPath.length() > 0;
+        if ("audio".equals(filter)) return a.audioPath != null && a.audioPath.length() > 0;
+        return "sim".equals(a.type) || "motion".equals(a.type) || "charger".equals(a.type) || "locate".equals(a.type);
+    }
+
     private void buildTimeline() {
         listContainer.removeAllViews();
         List<Attempt> list = AttemptStore.load(this);
-        if (list.isEmpty()) {
+        List<Attempt> shown = new ArrayList<Attempt>();
+        for (int i = 0; i < list.size() && shown.size() < 40; i++) {
+            if (matches(list.get(i))) shown.add(list.get(i));
+        }
+        if (shown.isEmpty()) {
             txtEmpty.setVisibility(View.VISIBLE);
             return;
         }
         txtEmpty.setVisibility(View.GONE);
         LayoutInflater inf = LayoutInflater.from(this);
         SimpleDateFormat fmt = new SimpleDateFormat("dd/MM  HH:mm", Locale.US);
-        int shown = 0;
-        for (int i = 0; i < list.size() && shown < 30; i++, shown++) {
-            final Attempt a = list.get(i);
+        for (int i = 0; i < shown.size(); i++) {
+            final Attempt a = shown.get(i);
             View row = inf.inflate(R.layout.item_attempt, listContainer, false);
             TextView time = (TextView) row.findViewById(R.id.itemTime);
             TextView place = (TextView) row.findViewById(R.id.itemPlace);
             TextView status = (TextView) row.findViewById(R.id.itemStatus);
             ImageView thumb = (ImageView) row.findViewById(R.id.imgThumb);
 
-            time.setText(fmt.format(new Date(a.ts)));
+            time.setText(typeLabel(a.type) + " • " + fmt.format(new Date(a.ts)));
             if (a.address != null && a.address.length() > 0) place.setText(a.address);
             else if (a.hasLoc) place.setText(String.format(Locale.US, "%.5f, %.5f", a.lat, a.lon));
-            else place.setText("مكان غير معروف");
+            else place.setText(a.note != null && a.note.length() > 0 ? a.note : "مكان غير معروف");
 
             if ("sent".equals(a.status)) {
                 status.setText("اتبعتها على الإيميل");
@@ -236,6 +333,14 @@ public class MainActivity extends Activity {
         }
     }
 
+    public static String typeLabel(String type) {
+        if ("sim".equals(type)) return "تغيير شريحة";
+        if ("motion".equals(type)) return "حركة";
+        if ("charger".equals(type)) return "فصل شاحن";
+        if ("locate".equals(type)) return "موقع مطلوب";
+        return "محاولة فتح";
+    }
+
     public static Bitmap decode(String path, int maxSize) {
         try {
             if (path == null || path.length() == 0) return null;
@@ -253,6 +358,10 @@ public class MainActivity extends Activity {
     }
 
     private void onToggle() {
+        if (prefs.email() == null || prefs.email().length() == 0) {
+            startActivity(new Intent(this, SetupActivity.class));
+            return;
+        }
         if (prefs.enabled()) {
             prefs.setEnabled(false);
             stopService(new Intent(this, GuardService.class));
@@ -277,9 +386,7 @@ public class MainActivity extends Activity {
             else requestPerms();
             return;
         }
-        if (!prefs.enabled()) {
-            prefs.setEnabled(true);
-        }
+        prefs.setEnabled(true);
         Intent svc = new Intent(this, GuardService.class);
         svc.setAction(GuardService.ACTION_CAPTURE);
         svc.putExtra(GuardService.EXTRA_TEST, true);
@@ -288,21 +395,44 @@ public class MainActivity extends Activity {
         Toast.makeText(this, "بيصور ويبعت... استنى شوية", Toast.LENGTH_LONG).show();
     }
 
-    private void requestPerms() {
-        if (Build.VERSION.SDK_INT >= 33) {
-            requestPermissions(new String[] {
-                    Manifest.permission.CAMERA,
-                    Manifest.permission.RECORD_AUDIO,
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                    "android.permission.POST_NOTIFICATIONS" }, REQ_PERMS);
-        } else {
-            requestPermissions(new String[] {
-                    Manifest.permission.CAMERA,
-                    Manifest.permission.RECORD_AUDIO,
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION }, REQ_PERMS);
+    private void locateMe() {
+        if (prefs.email() == null || prefs.email().length() == 0) {
+            startActivity(new Intent(this, SetupActivity.class));
+            return;
         }
+        if (!locOk()) { requestPerms(); return; }
+        Intent svc = new Intent(this, GuardService.class);
+        svc.setAction(GuardService.ACTION_LOCATE);
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
+        else startService(svc);
+        Toast.makeText(this, "بيدوّر على موقعك ويبعته... استنى شوية", Toast.LENGTH_LONG).show();
+    }
+
+    private void exportLog() {
+        try {
+            List<Attempt> list = AttemptStore.load(this);
+            JSONArray arr = new JSONArray();
+            for (int i = 0; i < list.size(); i++) arr.put(list.get(i).toJson());
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_SUBJECT, "كاشف اللصوص — تصدير السجل");
+            send.putExtra(Intent.EXTRA_TEXT, arr.toString(2));
+            startActivity(Intent.createChooser(send, "تصدير السجل"));
+        } catch (Throwable t) {
+            Toast.makeText(this, "التصدير فشل", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void requestPerms() {
+        List<String> perms = new ArrayList<String>();
+        perms.add(Manifest.permission.CAMERA);
+        perms.add(Manifest.permission.RECORD_AUDIO);
+        perms.add(Manifest.permission.ACCESS_FINE_LOCATION);
+        perms.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        perms.add(Manifest.permission.READ_PHONE_STATE);
+        if (Build.VERSION.SDK_INT >= 26) perms.add(Manifest.permission.READ_PHONE_NUMBERS);
+        if (Build.VERSION.SDK_INT >= 33) perms.add("android.permission.POST_NOTIFICATIONS");
+        requestPermissions(perms.toArray(new String[perms.size()]), REQ_PERMS);
     }
 
     private void askAdmin() {
@@ -311,7 +441,7 @@ public class MainActivity extends Activity {
             Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
             i.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cn);
             i.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                    "التطبيق محتاج يعرف إن الباسورد اتغلط عشان يصوّر. مش بيشوف الباسورد نفسه.");
+                    "كاشف اللصوص محتاج مدير الجهاز عشان يعرف المحاولات الغلط ويمنع إلغاء التثبيت من غير كلمة السر.");
             startActivity(i);
         } catch (Throwable t) { }
     }
@@ -321,6 +451,12 @@ public class MainActivity extends Activity {
             Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
             i.setData(Uri.parse("package:" + getPackageName()));
             startActivity(i);
+        } catch (Throwable t) { }
+    }
+
+    private void openAccessibilitySettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         } catch (Throwable t) { }
     }
 

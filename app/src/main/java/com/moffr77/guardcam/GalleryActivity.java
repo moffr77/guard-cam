@@ -1,0 +1,128 @@
+package com.moffr77.guardcam;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+public class GalleryActivity extends Activity {
+
+    private static class Cell {
+        Attempt attempt;
+        File file;
+        String kind;
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_gallery);
+        getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+        LinearLayout grid = (LinearLayout) findViewById(R.id.grid);
+        TextView empty = (TextView) findViewById(R.id.txtGalleryEmpty);
+        List<Cell> cells = new ArrayList<Cell>();
+
+        List<Attempt> list = AttemptStore.load(this);
+        for (int i = 0; i < list.size(); i++) {
+            Attempt a = list.get(i);
+            if (a.photoPath != null && a.photoPath.length() > 0 && new File(a.photoPath).exists()) {
+                Cell c = new Cell();
+                c.attempt = a;
+                c.file = new File(a.photoPath);
+                c.kind = "photo";
+                cells.add(c);
+            }
+            if (a.videoPath != null && a.videoPath.length() > 0 && new File(a.videoPath).exists()) {
+                Cell c = new Cell();
+                c.attempt = a;
+                c.file = new File(a.videoPath);
+                c.kind = "video";
+                cells.add(c);
+            }
+            if (a.audioPath != null && a.audioPath.length() > 0 && new File(a.audioPath).exists()) {
+                Cell c = new Cell();
+                c.attempt = a;
+                c.file = new File(a.audioPath);
+                c.kind = "audio";
+                cells.add(c);
+            }
+        }
+
+        if (cells.isEmpty()) {
+            empty.setVisibility(View.VISIBLE);
+            return;
+        }
+
+        SimpleDateFormat fmt = new SimpleDateFormat("dd/MM HH:mm", Locale.US);
+        LinearLayout row = null;
+        LayoutInflater inf = LayoutInflater.from(this);
+        for (int i = 0; i < cells.size(); i++) {
+            if (i % 3 == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setLayoutParams(new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                grid.addView(row);
+            }
+            final Cell c = cells.get(i);
+            View cell = inf.inflate(R.layout.item_media, row, false);
+            ImageView thumb = (ImageView) cell.findViewById(R.id.mediaThumb);
+            TextView label = (TextView) cell.findViewById(R.id.mediaLabel);
+
+            if ("photo".equals(c.kind)) {
+                Bitmap bmp = MainActivity.decode(c.file.getAbsolutePath(), 300);
+                if (bmp != null) thumb.setImageBitmap(bmp);
+                label.setText(fmt.format(new Date(c.attempt.ts)));
+            } else if ("video".equals(c.kind)) {
+                thumb.setScaleType(ImageView.ScaleType.CENTER);
+                thumb.setImageResource(android.R.drawable.ic_media_play);
+                label.setText("فيديو • " + fmt.format(new Date(c.attempt.ts)));
+            } else {
+                thumb.setScaleType(ImageView.ScaleType.CENTER);
+                thumb.setImageResource(android.R.drawable.ic_btn_speak_now);
+                label.setText("صوت • " + fmt.format(new Date(c.attempt.ts)));
+            }
+
+            cell.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    if ("photo".equals(c.kind)) {
+                        Intent i = new Intent(GalleryActivity.this, DetailActivity.class);
+                        i.putExtra("id", c.attempt.id);
+                        startActivity(i);
+                    } else {
+                        try {
+                            Intent i = new Intent(Intent.ACTION_VIEW);
+                            i.setDataAndType(MediaProvider.uriFor(c.file), "video".equals(c.kind) ? "video/mp4" : "audio/mp4");
+                            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            startActivity(i);
+                        } catch (Throwable t) {
+                            MediaSaver.save(GalleryActivity.this, c.file);
+                        }
+                    }
+                }
+            });
+            row.addView(cell);
+        }
+        while (row != null && row.getChildCount() < 3) {
+            View filler = new View(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1f);
+            lp.setMargins(4, 4, 4, 4);
+            filler.setLayoutParams(lp);
+            row.addView(filler);
+        }
+    }
+}
