@@ -1,0 +1,111 @@
+package com.moffr77.guardcam;
+
+import android.content.Context;
+import android.os.Build;
+import android.util.Base64;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+/** Sends one attempt to the user's Cloudflare Worker, which emails it. */
+public final class Uploader {
+
+    public static String send(Context ctx, Attempt a) {
+        String endpoint = new Prefs(ctx).endpoint();
+        if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "مفيش عنوان سيرفر مضبوط";
+        HttpURLConnection conn = null;
+        try {
+            JSONObject body = new JSONObject();
+            body.put("app", "guardcam");
+            body.put("version", Config.VERSION);
+            body.put("id", a.id);
+            body.put("time", a.ts);
+            body.put("device", Build.MANUFACTURER + " " + Build.MODEL);
+            body.put("android", Build.VERSION.RELEASE);
+            body.put("lat", a.hasLoc ? a.lat : JSONObject.NULL);
+            body.put("lon", a.hasLoc ? a.lon : JSONObject.NULL);
+            body.put("address", a.address == null ? "" : a.address);
+            if (a.photoPath != null && a.photoPath.length() > 0) {
+                byte[] jpeg = readFile(a.photoPath);
+                if (jpeg != null && jpeg.length > 0) body.put("photo", Base64.encodeToString(jpeg, Base64.NO_WRAP));
+            }
+            if (a.audioPath != null && a.audioPath.length() > 0) {
+                byte[] m4a = readFile(a.audioPath);
+                if (m4a != null && m4a.length > 0) body.put("audio", Base64.encodeToString(m4a, Base64.NO_WRAP));
+            }
+            if (a.videoPath != null && a.videoPath.length() > 0) {
+                byte[] mp4 = readFile(a.videoPath);
+                if (mp4 != null && mp4.length > 0) body.put("video", Base64.encodeToString(mp4, Base64.NO_WRAP));
+            }
+            byte[] payload = body.toString().getBytes("UTF-8");
+
+            URL url = new URL(endpoint);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(20000);
+            conn.setReadTimeout(60000);
+            conn.setRequestMethod("POST");
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            conn.setFixedLengthStreamingMode(payload.length);
+            OutputStream os = conn.getOutputStream();
+            os.write(payload);
+            os.flush();
+            os.close();
+
+            int code = conn.getResponseCode();
+            InputStream is = code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream();
+            String text = readAll(is);
+            if (code >= 200 && code < 300) return null;
+            return "HTTP " + code + ": " + trim(text);
+        } catch (Throwable t) {
+            return String.valueOf(t.getMessage() == null ? t.toString() : t.getMessage());
+        } finally {
+            try { if (conn != null) conn.disconnect(); } catch (Throwable t) { }
+        }
+    }
+
+    private static byte[] readFile(String path) {
+        try {
+            File f = new File(path);
+            if (!f.exists()) return null;
+            byte[] buf = new byte[(int) f.length()];
+            FileInputStream in = new FileInputStream(f);
+            int off = 0;
+            while (off < buf.length) {
+                int n = in.read(buf, off, buf.length - off);
+                if (n <= 0) break;
+                off += n;
+            }
+            in.close();
+            return buf;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static String readAll(InputStream is) {
+        if (is == null) return "";
+        try {
+            BufferedReader r = new BufferedReader(new InputStreamReader(is, "UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = r.readLine()) != null) sb.append(line);
+            r.close();
+            return sb.toString();
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    private static String trim(String s) {
+        if (s == null) return "";
+        return s.length() > 200 ? s.substring(0, 200) : s;
+    }
+}

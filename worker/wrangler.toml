@@ -1,0 +1,10 @@
+name = "guardcam-mail"
+main = "src/index.js"
+account_id = "eb3de8e6d4e09e6f9496a7aa8815eae2"
+compatibility_date = "2026-12-01"
+
+# Secrets (set with: wrangler secret put NAME):
+#   RESEND_API_KEY  - API key from resend.com
+# Vars (optional, defaults are built in):
+#   MAIL_TO   - recipient, defaults to moffr77@gmail.com
+#   MAIL_FROM - sender, defaults to onboarding@resend.dev

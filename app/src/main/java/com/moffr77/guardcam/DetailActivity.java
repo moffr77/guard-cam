@@ -1,0 +1,183 @@
+package com.moffr77.guardcam;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.io.File;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+public class DetailActivity extends Activity {
+    private Attempt attempt;
+    private Prefs prefs;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_detail);
+        getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        prefs = new Prefs(this);
+
+        String id = getIntent().getStringExtra("id");
+        attempt = id == null ? null : AttemptStore.byId(this, id);
+        if (attempt == null) {
+            finish();
+            return;
+        }
+
+        TextView time = (TextView) findViewById(R.id.txtTime);
+        TextView place = (TextView) findViewById(R.id.txtPlace);
+        TextView coords = (TextView) findViewById(R.id.txtCoords);
+        TextView state = (TextView) findViewById(R.id.txtState);
+        ImageView photo = (ImageView) findViewById(R.id.imgPhoto);
+        ImageView map = (ImageView) findViewById(R.id.imgMap);
+        Button btnMap = (Button) findViewById(R.id.btnMap);
+        Button btnVideo = (Button) findViewById(R.id.btnVideo);
+        Button btnResend = (Button) findViewById(R.id.btnResend);
+        Button btnDelete = (Button) findViewById(R.id.btnDelete);
+
+        SimpleDateFormat fmt = new SimpleDateFormat("EEEE dd/MM/yyyy  HH:mm:ss", Locale.US);
+        time.setText(fmt.format(new Date(attempt.ts)));
+
+        if (attempt.address != null && attempt.address.length() > 0) place.setText(attempt.address);
+        else place.setText(attempt.hasLoc ? "عنوان تقديري غير متاح" : "مكان غير معروف");
+
+        if (attempt.hasLoc) {
+            coords.setText(String.format(Locale.US, "الإحداثيات: %.6f, %.6f", attempt.lat, attempt.lon));
+        } else {
+            coords.setText("الإحداثيات: غير متاحة");
+        }
+
+        if ("sent".equals(attempt.status)) state.setText("الحالة: اتبعتت على الإيميل");
+        else if ("failed".equals(attempt.status)) state.setText("الحالة: الإرسال فشل - " + attempt.error);
+        else state.setText("الحالة: جاري الإرسال");
+
+        Bitmap bmp = MainActivity.decode(attempt.photoPath, 1200);
+        if (bmp != null) photo.setImageBitmap(bmp);
+
+        final String lat = String.valueOf(attempt.lat);
+        final String lon = String.valueOf(attempt.lon);
+        if (attempt.hasLoc) {
+            new Thread(new Runnable() {
+                public void run() {
+                    final Bitmap m = loadStaticMap(attempt.lat, attempt.lon);
+                    if (m != null) {
+                        runOnUiThread(new Runnable() {
+                            public void run() { ((ImageView) findViewById(R.id.imgMap)).setImageBitmap(m); }
+                        });
+                    }
+                }
+            }).start();
+            btnMap.setEnabled(true);
+            btnMap.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    try {
+                        Uri uri = Uri.parse("geo:" + lat + "," + lon + "?q=" + lat + "," + lon + "(محاولة فتح)");
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (Throwable t) { }
+                }
+            });
+        } else {
+            btnMap.setEnabled(false);
+            map.setVisibility(View.GONE);
+        }
+
+        File video = attempt.videoPath == null ? null : new File(attempt.videoPath);
+        if (video != null && video.exists()) {
+            btnVideo.setVisibility(View.VISIBLE);
+            btnVideo.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_VIEW);
+                        i.setDataAndType(Uri.fromFile(new File(attempt.videoPath)), "video/mp4");
+                        startActivity(i);
+                    } catch (Throwable t) { }
+                }
+            });
+        } else {
+            btnVideo.setVisibility(View.GONE);
+        }
+
+        Button btnAudio = (Button) findViewById(R.id.btnAudio);
+        File audio = attempt.audioPath == null ? null : new File(attempt.audioPath);
+        if (audio != null && audio.exists()) {
+            btnAudio.setVisibility(View.VISIBLE);
+            btnAudio.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_VIEW);
+                        i.setDataAndType(Uri.fromFile(new File(attempt.audioPath)), "audio/mp4");
+                        startActivity(i);
+                    } catch (Throwable t) { }
+                }
+            });
+        } else {
+            btnAudio.setVisibility(View.GONE);
+        }
+
+        btnResend.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                Toast.makeText(DetailActivity.this, "بيبعتها تاني...", Toast.LENGTH_SHORT).show();
+                new Thread(new Runnable() {
+                    public void run() {
+                        String err = Uploader.send(DetailActivity.this, attempt);
+                        attempt.status = err == null ? "sent" : "failed";
+                        attempt.error = err == null ? "" : err;
+                        AttemptStore.update(DetailActivity.this, attempt);
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                Toast.makeText(DetailActivity.this,
+                                        "sent".equals(attempt.status) ? "اتبعتت" : "فشلت: " + attempt.error,
+                                        Toast.LENGTH_LONG).show();
+                                finish();
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
+
+        btnDelete.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                new AlertDialog.Builder(DetailActivity.this)
+                        .setMessage("تحذف المحاولة دي؟")
+                        .setPositiveButton("احذف", new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int w) {
+                                AttemptStore.remove(DetailActivity.this, attempt);
+                                finish();
+                            }
+                        })
+                        .setNegativeButton("إلغاء", null)
+                        .show();
+            }
+        });
+    }
+
+    private Bitmap loadStaticMap(double lat, double lon) {
+        try {
+            String u = "https://staticmap.openstreetmap.de/staticmap.php?center=" + lat + "," + lon
+                    + "&zoom=15&size=600x320&maptype=mapnik&markers=" + lat + "," + lon + ",red-pushpin";
+            HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+            c.setConnectTimeout(10000);
+            c.setReadTimeout(15000);
+            c.setRequestProperty("User-Agent", "GuardCam/1.0");
+            return BitmapFactory.decodeStream(c.getInputStream());
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+}

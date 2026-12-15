@@ -1,0 +1,11 @@
+build/
+keystore/
+*.jks
+*.pass
+dist/
+node_modules/
+.dev.vars
+.wrangler/
+.cf_token
+.resend_key
+endpoint.txt

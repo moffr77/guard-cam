@@ -1,0 +1,35 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0a;color:#f5f1e6;font-family:"Noto Naskh Arabic","Droid Arabic Naskh",Arial,sans-serif;direction:rtl;width:360px;min-height:800px}
+.screen{width:360px;padding:16px;min-height:800px;background:#0a0a0a}
+.title{color:#d4af37;font-size:26px;font-weight:700}
+.sub{color:#a8a29a;font-size:13px;margin-top:4px}
+.card{background:#151515;border:1px solid #2a2a2a;border-radius:18px;padding:16px;margin-top:14px}
+.card h3{font-size:16px;font-weight:700;color:#f5f1e6}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0}
+.icon{width:26px;font-size:17px;font-weight:700;text-align:center}
+.row .grow{flex:1}
+.row .t{font-size:15px}
+.row .d{font-size:12px;color:#a8a29a;margin-top:2px}
+.btn{border-radius:14px;padding:14px;text-align:center;font-size:15px;font-weight:600;display:block;width:100%}
+.btn.gold{background:linear-gradient(180deg,#f3de9b,#d4af37);color:#141005;font-size:17px;font-weight:700}
+.btn.dark{background:#1b1b1b;border:1px solid #2a2a2a;color:#f5f1e6}
+.btn.outline{background:transparent;border:1px solid #d4af37;color:#d4af37}
+.btn.small{width:auto;padding:9px 14px;font-size:13px;border-radius:14px}
+.sw{width:46px;height:26px;border-radius:13px;background:#3a3a3a;position:relative}
+.sw.on{background:#d4af37}
+.sw:after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:10px;background:#0a0a0a}
+.sw.off:after{right:auto;left:3px}
+.stat{font-size:19px;font-weight:700}
+.statsub{font-size:13px;color:#a8a29a;margin-top:6px}
+.hr{height:1px;background:#2a2a2a;margin:14px 0}
+.attempt{display:flex;gap:12px;align-items:center;background:#151515;border:1px solid #2a2a2a;border-radius:18px;padding:10px;margin-bottom:10px}
+.thumb{width:66px;height:66px;border-radius:12px;background:#1e1e1e;border:1px solid #333;flex:none}
+.at{font-size:15px;font-weight:700}
+.ap{font-size:12px;color:#a8a29a;margin-top:3px}
+.as{font-size:12px;margin-top:4px}
+.green{color:#3fb950}.red{color:#e05353}.gold{color:#d4af37}
+.empty{background:#151515;border:1px solid #2a2a2a;border-radius:18px;padding:24px;text-align:center;color:#a8a29a;font-size:14px;margin-top:12px}
+.foot{display:flex;gap:12px;margin-top:18px}
+.foot .btn{flex:1}
+.p{font-size:13px;color:#a8a29a;margin-top:6px;line-height:1.6}
+.sect{font-size:17px;font-weight:700}

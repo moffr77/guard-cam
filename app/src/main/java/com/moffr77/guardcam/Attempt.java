@@ -1,0 +1,50 @@
+package com.moffr77.guardcam;
+
+import org.json.JSONObject;
+
+public class Attempt {
+    public String id = "";
+    public long ts = 0L;
+    public double lat = 0, lon = 0;
+    public boolean hasLoc = false;
+    public String address = "";
+    public String photoPath = "";
+    public String videoPath = "";
+    public String audioPath = "";
+    public String status = "pending"; // pending | sent | failed | local
+    public String error = "";
+
+    public JSONObject toJson() {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("id", id);
+            o.put("ts", ts);
+            o.put("lat", lat);
+            o.put("lon", lon);
+            o.put("hasLoc", hasLoc);
+            o.put("address", address);
+            o.put("photo", photoPath);
+            o.put("video", videoPath);
+            o.put("audio", audioPath);
+            o.put("status", status);
+            o.put("error", error);
+        } catch (Exception e) { }
+        return o;
+    }
+
+    public static Attempt fromJson(JSONObject o) {
+        Attempt a = new Attempt();
+        a.id = o.optString("id", "");
+        a.ts = o.optLong("ts", 0L);
+        a.lat = o.optDouble("lat", 0);
+        a.lon = o.optDouble("lon", 0);
+        a.hasLoc = o.optBoolean("hasLoc", false);
+        a.address = o.optString("address", "");
+        a.photoPath = o.optString("photo", "");
+        a.videoPath = o.optString("video", "");
+        a.audioPath = o.optString("audio", "");
+        a.status = o.optString("status", "pending");
+        a.error = o.optString("error", "");
+        return a;
+    }
+}
