@@ -10,6 +10,7 @@ import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -54,9 +55,7 @@ public class LockActivity extends Activity {
         final EditText pass = (EditText) findViewById(R.id.edLockPass);
         TextView title = (TextView) findViewById(R.id.txtLockApp);
 
-        overlay = findViewById(R.id.lockOverlay);
-        shot = (ImageView) findViewById(R.id.lockShot);
-        shotMsg = (TextView) findViewById(R.id.lockShotMsg);
+        buildOverlay();
 
         final boolean gate = getIntent().getBooleanExtra("gate", false);
         String name = pkg;
@@ -153,6 +152,36 @@ public class LockActivity extends Activity {
             if (err != null) a.error = err;
             AttemptStore.update(this, a);
         } catch (Throwable t) { }
+    }
+
+    /** شاشة العرض بتتبني بالكود وبتتضاف فوق المحتوى، عشان مانلمسش تخطيط شاشة القفل. */
+    private void buildOverlay() {
+        try {
+            FrameLayout box = new FrameLayout(this);
+            box.setBackgroundColor(0xF2050506);
+            shot = new ImageView(this);
+            shot.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            box.addView(shot, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            shotMsg = new TextView(this);
+            shotMsg.setText("📸 تم التصوير");
+            shotMsg.setTextSize(16);
+            shotMsg.setTextColor(0xFF1A0303);
+            shotMsg.setTypeface(null, android.graphics.Typeface.BOLD);
+            shotMsg.setPadding(40, 24, 40, 24);
+            try { shotMsg.setBackgroundResource(R.drawable.chip_on); } catch (Throwable t) { }
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+            lp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL;
+            lp.bottomMargin = 110;
+            box.addView(shotMsg, lp);
+            box.setVisibility(View.GONE);
+            addContentView(box, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            overlay = box;
+        } catch (Throwable t) {
+            overlay = null;
+        }
     }
 
     private void goHome() {
