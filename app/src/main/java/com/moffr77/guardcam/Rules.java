@@ -12,6 +12,14 @@ public final class Rules {
         return p.enabled() && (p.audio() || p.video());
     }
 
+    /**
+     * الصورة والفيديو مش بيشتغلوا على نفس الكاميرا في نفس اللحظة:
+     * لو فيه جلسة فيديو شغالة وطلبنا صورة، لازم نوقف الفيديو الأول.
+     */
+    public static boolean pauseVideoForPhoto(boolean videoRunning, boolean takePhoto, boolean photoOn) {
+        return videoRunning && takePhoto && photoOn;
+    }
+
     public static boolean video(Prefs p) { return p.enabled() && p.video(); }
     public static boolean photo(Prefs p) { return p.enabled() && p.photo(); }
     public static boolean location(Prefs p) { return p.enabled() && p.location(); }

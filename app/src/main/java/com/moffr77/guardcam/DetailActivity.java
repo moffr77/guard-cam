@@ -75,7 +75,8 @@ public class DetailActivity extends Activity {
         }
 
         if ("sms".equals(attempt.status)) state.setText("الحالة: أُرسلت رسالة SMS لرقم الأمان (لا يوجد إنترنت) — " + attempt.error);
-        else if ("sent".equals(attempt.status)) state.setText("الحالة: أُرسلت إلى البريد الإلكتروني");
+        else if ("sent".equals(attempt.status)) state.setText("الحالة: أُرسلت إلى البريد الإلكتروني"
+                + (attempt.error != null && attempt.error.length() > 0 ? " • " + attempt.error : ""));
         else if ("failed".equals(attempt.status)) state.setText("الحالة: فشل الإرسال - " + attempt.error);
         else state.setText("الحالة: جارٍ الإرسال");
 

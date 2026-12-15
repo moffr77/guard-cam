@@ -31,6 +31,15 @@ public final class Uploader {
             JSONObject body = new JSONObject();
             Prefs prefs = new Prefs(ctx);
             String to = recipient(prefs);
+            // لو التوكن متحقق وإحنا مش عارفين إيميله المربوط: نسأل السيرفر قبل ما نبعت
+            // (كده الإرسال يشتغل من غير ما المستخدم يفتح التطبيق حتى)
+            if (prefs.tokenVerified()) {
+                String te = prefs.tokenEmail();
+                if (te == null || te.length() == 0) {
+                    String bound = whoami(ctx);
+                    if (bound.length() > 0) to = bound;
+                }
+            }
             if (to == null || to.trim().length() == 0) return "لا يوجد بريد مسجّل في التطبيق";
             body.put("app", "guardcam");
             body.put("version", Config.VERSION);

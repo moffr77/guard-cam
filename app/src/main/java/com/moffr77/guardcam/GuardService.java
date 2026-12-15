@@ -49,6 +49,8 @@ public class GuardService extends Service implements SensorEventListener {
     private static final long RETRY_PERIOD_MS = 5L * 60L * 1000L;
 
     private volatile boolean busy = false;
+    private volatile int audioDeferCount = 0;
+    private File pausedVideoPart = null;
     private AudioRecorder recorder;
     private VideoSession videoSession;
     private long audioSessionStart = 0L;
@@ -297,16 +299,41 @@ public class GuardService extends Service implements SensorEventListener {
                     a.status = "pending";
                     File dir = Store.attemptsDir(GuardService.this);
 
-                    if (takePhoto && Rules.photo(prefs) && checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                        try {
-                            byte[] jpeg = CameraCapture.captureFront(GuardService.this, 9000);
-                            File f = new File(dir, a.id + ".jpg");
-                            FileOutputStream fos = new FileOutputStream(f);
-                            fos.write(jpeg);
-                            fos.close();
-                            a.photoPath = f.getAbsolutePath();
-                        } catch (Throwable t) {
-                            a.error = "كاميرا: " + shortMsg(t);
+                    boolean resumeVideo = false;
+                    if (takePhoto && Rules.photo(prefs)) {
+                        // الفيديو بياخد الكاميرا: نوقفه لحظة عشان الصورة تطلع، وبعدها نرجّعه
+                        if (Rules.pauseVideoForPhoto(videoSession != null && videoSession.isRunning(), takePhoto, true)) {
+                            try {
+                                File part = videoSession.stop();
+                                if (part != null && part.exists() && part.length() > 5000) pausedVideoPart = part;
+                            } catch (Throwable t) { }
+                            videoSession = null;
+                            resumeVideo = true;
+                            try { Thread.sleep(300); } catch (Throwable t) { }
+                        }
+                        if (checkSelfPermission(android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                            a.error = "الكاميرا: الإذن غير ممنوح";
+                        } else {
+                            try {
+                                byte[] jpeg = CameraCapture.captureFront(GuardService.this, 9000);
+                                File f = new File(dir, a.id + ".jpg");
+                                FileOutputStream fos = new FileOutputStream(f);
+                                fos.write(jpeg);
+                                fos.close();
+                                a.photoPath = f.getAbsolutePath();
+                                a.error = "";
+                            } catch (Throwable t) {
+                                a.error = "الكاميرا: " + shortMsg(t);
+                            }
+                        }
+                        if (pausedVideoPart != null) {
+                            if (a.videoPath == null || a.videoPath.length() == 0) a.videoPath = pausedVideoPart.getAbsolutePath();
+                            pausedVideoPart = null;
+                        }
+                        if (resumeVideo) {
+                            mainHandler.postDelayed(new Runnable() {
+                                public void run() { startAudio(); }
+                            }, 700);
                         }
                     }
 
@@ -377,6 +404,17 @@ public class GuardService extends Service implements SensorEventListener {
     private synchronized void startAudio() {
         if (videoSession != null && videoSession.isRunning()) return;
         if (recorder != null && recorder.isRecording()) return;
+        // الكاميرا مشغولة بتصوير صورة دلوقتي: نستنى لحد ما تخلص (الفيديو بياخد الكاميرا)
+        if (busy) {
+            if (audioDeferCount < 40) {
+                audioDeferCount++;
+                mainHandler.postDelayed(new Runnable() {
+                    public void run() { startAudio(); }
+                }, 400);
+            }
+            return;
+        }
+        audioDeferCount = 0;
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             new Prefs(this).setMediaError("يلزم إذن الميكروفون لتسجيل الصوت والفيديو");
             return;

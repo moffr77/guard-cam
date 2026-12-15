@@ -94,4 +94,16 @@ public class DefaultsTest {
         }
         return n;
     }
+
+    @Test
+    public void photoAndVideoNeverFightOverTheCamera() {
+        // جلسة فيديو شغالة + طلب صورة = لازم نوقف الفيديو الأول
+        assertTrue(Rules.pauseVideoForPhoto(true, true, true));
+        // مفيش جلسة = مفيش داعي نوقف حاجة
+        assertFalse(Rules.pauseVideoForPhoto(false, true, true));
+        // مش طالبين صورة = سيب الفيديو شغال
+        assertFalse(Rules.pauseVideoForPhoto(true, false, true));
+        // التصوير مقفول من الإعدادات = سيب الفيديو شغال
+        assertFalse(Rules.pauseVideoForPhoto(true, true, false));
+    }
 }

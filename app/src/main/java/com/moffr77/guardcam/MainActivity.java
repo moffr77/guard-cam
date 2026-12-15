@@ -525,6 +525,10 @@ public class MainActivity extends Activity {
             if (a.audioPath != null && a.audioPath.length() > 0) {
                 status.setText(status.getText() + " • مع تسجيل صوتي");
             }
+            if (a.error != null && a.error.length() > 0) {
+                status.setText(status.getText() + " • " + a.error);
+                status.setTextColor(Color.parseColor("#E8C86A"));
+            }
 
             Bitmap bmp = decode(a.photoPath, 200);
             if (bmp != null) thumb.setImageBitmap(bmp);
