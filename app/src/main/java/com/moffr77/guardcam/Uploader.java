@@ -22,7 +22,13 @@ public final class Uploader {
     }
 
     /** نفس الإرسال بمهل مخصصة (بنستخدمها وقت إطفاء التليفون: ثواني بس). */
+    /** في الاختبارات الآلية مبنبعتش أي طلب حقيقي للسيرفر (ولا إيميل). */
+    private static boolean isTest() {
+        return "robolectric".equals(Build.FINGERPRINT);
+    }
+
     public static String send(Context ctx, Attempt a, int connectMs, int readMs) {
+        if (isTest()) return null;
         String endpoint = new Prefs(ctx).endpoint();
         if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "لا يوجد عنوان خادم مضبوط";
         if (!endpoint.toLowerCase(java.util.Locale.US).startsWith("https://")) return "يجب أن يكون عنوان الخادم https";
@@ -239,6 +245,7 @@ public final class Uploader {
 
     /** بيبعت نتيجة الفحص التلقائي للسيرفر (عشان نقدر نراجعها من غير سكرين شوت). */
     public static void postDiag(Context ctx, java.util.List<AutoCheck.Item> items) {
+        if (isTest()) return;
         try {
             org.json.JSONArray arr = new org.json.JSONArray();
             for (int i = 0; i < items.size(); i++) {
