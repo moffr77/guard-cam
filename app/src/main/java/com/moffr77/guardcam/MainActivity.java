@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
     private Prefs prefs;
     private TextView txtStatus, txtStatusSub, txtEmpty, txtEmail, txtLastLoc, bannerSetup;
     private Button btnToggle;
-    private LinearLayout permContainer, listContainer, filterContainer;
+    private LinearLayout permContainer, listContainer, filterContainer, featureGrid;
     private BroadcastReceiver receiver;
     private String filter = "all";
 
@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
         permContainer = (LinearLayout) findViewById(R.id.permContainer);
         listContainer = (LinearLayout) findViewById(R.id.listContainer);
         filterContainer = (LinearLayout) findViewById(R.id.filterContainer);
+        featureGrid = (LinearLayout) findViewById(R.id.featureGrid);
 
         btnToggle.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { onToggle(); }
@@ -160,11 +161,11 @@ public class MainActivity extends Activity {
         boolean on = prefs.enabled() && ready();
         if (on) {
             txtStatus.setText("الحماية شغالة");
-            txtStatus.setTextColor(Color.parseColor("#D4AF37"));
+            txtStatus.setTextColor(Color.parseColor("#E01B1B"));
             txtStatusSub.setText("التنبيهات بتوصلك على " + mail);
             btnToggle.setText("إيقاف الحماية");
         } else {
-            txtStatus.setText("الحماية متوقفة");
+            txtStatus.setText("الحماية مقفولة");
             txtStatus.setTextColor(Color.parseColor("#F5F1E6"));
             if (mail == null || mail.length() == 0) txtStatusSub.setText("كمّل الإعداد الأول: إيميلك وكلمة السر");
             else if (!adminActive()) txtStatusSub.setText("محتاج تفعّل صلاحية مدير الجهاز الأول");
@@ -184,9 +185,56 @@ public class MainActivity extends Activity {
             txtLastLoc.setText("لسه مفيش موقع مسجل. شغّل الحماية وسيبه يسجل.");
         }
 
+        buildFeatures();
         buildPermRows();
         buildFilters();
         buildTimeline();
+    }
+
+    private void buildFeatures() {
+        featureGrid.removeAllViews();
+        LayoutInflater inf = LayoutInflater.from(this);
+        List<String[]> rows = new ArrayList<String[]>();
+        rows.add(new String[] { "▶", "فيديو المحاولة", prefs.video() ? ("مفعّل • " + videoLabel(prefs.videoSeconds())) : "متوقف", prefs.video() ? "1" : "0" });
+        rows.add(new String[] { "♪", "تسجيل الصوت", micOk() ? "مفعّل" : "محتاج إذن الميكروفون", micOk() ? "1" : "0" });
+        rows.add(new String[] { "📷", "تصوير المحاولة", cameraOk() ? "مفعّل" : "محتاج إذن الكاميرا", cameraOk() ? "1" : "0" });
+        rows.add(new String[] { "⌖", "تسجيل الموقع", locOk() ? "مفعّل" : "محتاج إذن الموقع", locOk() ? "1" : "0" });
+        rows.add(new String[] { "▣", "تغيير الشريحة", phoneOk() ? "مفعّل" : "محتاج إذن حالة الشريحة", phoneOk() ? "1" : "0" });
+        rows.add(new String[] { "⇄", "كشف الحركة", prefs.motion() ? "مفعّل" : "متوقف", prefs.motion() ? "1" : "0" });
+        rows.add(new String[] { "⚡", "فصل الشاحن", prefs.chargerAlert() ? "مفعّل" : "متوقف", prefs.chargerAlert() ? "1" : "0" });
+
+        LinearLayout row = null;
+        for (int i = 0; i < rows.size(); i++) {
+            if (i % 2 == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setLayoutParams(new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                featureGrid.addView(row);
+            }
+            String[] f = rows.get(i);
+            View cell = inf.inflate(R.layout.row_feature, row, false);
+            ((TextView) cell.findViewById(R.id.featIcon)).setText(f[0]);
+            ((TextView) cell.findViewById(R.id.featName)).setText(f[1]);
+            TextView state = (TextView) cell.findViewById(R.id.featState);
+            state.setText(("1".equals(f[3]) ? "✓ " : "✕ ") + f[2]);
+            state.setTextColor(Color.parseColor("1".equals(f[3]) ? "#35C759" : "#E05353"));
+            row.addView(cell);
+        }
+        if (row != null && row.getChildCount() < 2) {
+            View filler = new View(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1f);
+            lp.setMargins(4, 4, 4, 4);
+            filler.setLayoutParams(lp);
+            row.addView(filler);
+        }
+    }
+
+    private String videoLabel(int seconds) {
+        if (seconds >= 300) return "٥ دقايق";
+        if (seconds >= 180) return "٣ دقايق";
+        if (seconds >= 60) return "دقيقة";
+        return "٣٠ ثانية";
     }
 
     private void buildPermRows() {
@@ -255,7 +303,7 @@ public class MainActivity extends Activity {
             chip.setPadding(26, 12, 26, 12);
             boolean active = key.equals(filter);
             chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
-            chip.setTextColor(active ? Color.parseColor("#141005") : Color.parseColor("#A8A29A"));
+            chip.setTextColor(active ? Color.parseColor("#1A0303") : Color.parseColor("#B0A4A4"));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.setMarginEnd(8);
@@ -313,7 +361,7 @@ public class MainActivity extends Activity {
                 status.setTextColor(Color.parseColor("#E05353"));
             } else {
                 status.setText("جاري الإرسال...");
-                status.setTextColor(Color.parseColor("#D4AF37"));
+                status.setTextColor(Color.parseColor("#E01B1B"));
             }
             if (a.audioPath != null && a.audioPath.length() > 0) {
                 status.setText(status.getText() + " • مع تسجيل صوتي");

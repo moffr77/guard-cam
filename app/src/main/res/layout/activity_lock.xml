@@ -21,7 +21,7 @@
         android:layout_marginTop="16dp"
         android:gravity="center"
         android:text="التطبيق مقفول"
-        android:textColor="@color/gold"
+        android:textColor="@color/accent"
         android:textSize="20sp"
         android:textStyle="bold" />
 
@@ -42,9 +42,9 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:layout_marginTop="12dp"
-        android:background="@drawable/btn_gold"
+        android:background="@drawable/btn_primary"
         android:text="فتح"
-        android:textColor="@color/on_gold"
+        android:textColor="@color/on_accent"
         android:textSize="17sp"
         android:textStyle="bold" />
 

@@ -49,7 +49,7 @@ public class AppLockPickerActivity extends Activity {
         TextView access = (TextView) findViewById(R.id.txtAccess);
         if (!accessibilityOk()) {
             access.setText("خدمة قفل التطبيقات مش مفعّلة. اضغط هنا وفعّل «كاشف اللصوص» في إعدادات إمكانية الوصول.");
-            access.setTextColor(Color.parseColor("#D4AF37"));
+            access.setTextColor(Color.parseColor("#E01B1B"));
             access.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); } catch (Throwable t) { }

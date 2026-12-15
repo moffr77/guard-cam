@@ -46,6 +46,6 @@
         android:background="@drawable/btn_outline"
         android:minWidth="86dp"
         android:text="منح"
-        android:textColor="@color/gold"
+        android:textColor="@color/accent"
         android:textSize="13sp" />
 </LinearLayout>

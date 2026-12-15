@@ -16,7 +16,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="تفاصيل المحاولة"
-            android:textColor="@color/gold"
+            android:textColor="@color/accent"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -104,7 +104,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textColor="@color/gold"
+                android:textColor="@color/accent"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -124,7 +124,7 @@
             android:layout_marginTop="12dp"
             android:background="@drawable/btn_outline"
             android:text="افتح المكان في الخرائط"
-            android:textColor="@color/gold"
+            android:textColor="@color/accent"
             android:textSize="15sp" />
 
         <Button

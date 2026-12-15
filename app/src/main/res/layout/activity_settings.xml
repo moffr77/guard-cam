@@ -16,14 +16,31 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="الإعدادات"
-            android:textColor="@color/gold"
+            android:textColor="@color/accent"
             android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="ظبّط الحماية والتسجيل والتنبيهات من هنا"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="🛡 الحماية"
+            android:textColor="@color/accent"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/card"
             android:orientation="vertical"
             android:padding="16dp">
@@ -51,7 +68,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="الخدمة تشتغل في الخلفية وتراقب المحاولات"
+                        android:text="الخدمة تشتغل في الخلفية وتراقب كل حدث"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -62,12 +79,33 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <View
+            <Button
+                android:id="@+id/btnAdmin"
                 android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="14dp"
-                android:layout_marginBottom="14dp"
-                android:background="@color/card_stroke" />
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/btn_dark"
+                android:text="🛡 صلاحية مدير الجهاز"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="▶ التسجيل"
+            android:textColor="@color/accent"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:padding="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -92,7 +130,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="يسجّل فيديو بالصوت من أول محاولة لحد الفتح الصح (أثقل على البطارية)"
+                        android:text="فيديو 480p بالصوت من أول محاولة لحد الفتح الصح"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -125,6 +163,45 @@
                 android:layout_marginBottom="14dp"
                 android:background="@color/card_stroke" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="عدد المحاولات قبل التنبيه"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="لو ٣: التطبيق يصوّر ويبعت بعد تالت محاولة غلط"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <NumberPicker
+                android:id="@+id/numThreshold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="✉ التنبيهات"
+            android:textColor="@color/accent"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -140,7 +217,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="كشف الحركة"
+                        android:text="⇄ كشف الحركة"
                         android:textColor="@color/text_primary"
                         android:textSize="16sp" />
 
@@ -181,7 +258,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="تنبيه فصل الشاحن"
+                        android:text="⚡ تنبيه فصل الشاحن"
                         android:textColor="@color/text_primary"
                         android:textSize="16sp" />
 
@@ -200,12 +277,33 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <View
+            <Button
+                android:id="@+id/btnEmail"
                 android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="14dp"
-                android:layout_marginBottom="14dp"
-                android:background="@color/card_stroke" />
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/btn_dark"
+                android:text="✉ تغيير إيميل التنبيهات"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="▣ قفل التطبيقات"
+            android:textColor="@color/accent"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:padding="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -222,7 +320,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="قفل التطبيقات"
+                        android:text="قفل تطبيقات مختارة"
                         android:textColor="@color/text_primary"
                         android:textSize="16sp" />
 
@@ -247,72 +345,34 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="10dp"
                 android:background="@drawable/btn_outline"
-                android:text="اختار التطبيقات المقفولة"
-                android:textColor="@color/gold"
-                android:textSize="15sp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="14dp"
-                android:layout_marginBottom="14dp"
-                android:background="@color/card_stroke" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="عدد المحاولات قبل التنبيه"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="لو ٣: التطبيق يصوّر ويبعت بعد تالت محاولة غلط"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
-
-            <NumberPicker
-                android:id="@+id/numThreshold"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp" />
+                android:text="▣ اختار التطبيقات المقفولة"
+                android:textColor="@color/accent"
+                android:textSize="14sp" />
         </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="⏱ البطارية والخلفية"
+            android:textColor="@color/accent"
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/card"
             android:orientation="vertical"
             android:padding="16dp">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="البطارية والخلفية"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
                 android:text="لو النظام قفل التطبيق في الخلفية، المحاولات مش هتتصور. استثني التطبيق من تحسين البطارية، وفي شاشة الشركة المصنعة (شاومي/أوبو/سامسونج) فعّل التشغيل التلقائي واقفل التطبيق من قائمة التنظيف."
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
-
-            <Button
-                android:id="@+id/btnEmail"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/btn_dark"
-                android:text="تغيير إيميل التنبيهات"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp" />
 
             <Button
                 android:id="@+id/btnBattery"
@@ -320,32 +380,32 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/btn_outline"
-                android:text="استثناء من تحسين البطارية"
-                android:textColor="@color/gold"
-                android:textSize="15sp" />
+                android:text="⚡ استثناء من تحسين البطارية"
+                android:textColor="@color/accent"
+                android:textSize="14sp" />
         </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="ℹ الصلاحيات والخصوصية"
+            android:textColor="@color/accent"
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/card"
             android:orientation="vertical"
             android:padding="16dp">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="الصلاحيات"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="• مدير الجهاز: بيخلّي التطبيق يعرف إن الباسورد/النمط اتغلط، من غير ما يشوف الباسورد نفسه. التطبيق مش بيقدر يمسح بياناتك ولا يقفل الجهاز."
+                android:text="• مدير الجهاز: يعرف إن الباسورد/النمط اتغلط، من غير ما يشوف الباسورد. مش بيقدر يمسح بياناتك ولا يقفل الجهاز."
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
@@ -353,7 +413,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="• الكاميرا: بتشتغل في الخلفية من غير معاينة على الشاشة، بس وقت المحاولة الغلط."
+                android:text="• الكاميرا والميكروفون: بيشتغلوا في الخلفية من غير معاينة، بس وقت المحاولة."
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
@@ -361,7 +421,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="• الموقع: بيتسجل مع الصورة، والعنوان التقديري لو الشبكة متاحة."
+                android:text="• الموقع وحالة الشريحة: عشان تعرف مكان الحدث والشريحة اللي فيه."
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
@@ -369,40 +429,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="• الميكروفون: بيسجل صوت من أول محاولة غلط لحد ما الباسورد الصح يتكتب (بحد أقصى ١٠ دقايق)، والملف يتيحفظ على التليفون ويتبعت مع المحاولة."
+                android:text="• الإشعارات: تنبيه فوري بكل حدث."
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="• الإشعارات: عشان يوصلك تنبيه فوري بكل محاولة."
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/card"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="الخصوصية"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="الصور والسجل محفوظين على تليفونك بس. المرفوع بيتشال بعد ما يتأكد الإرسال. مفيش أي تتبع أو إعلانات، والسيرفر الوحيد هو الـWorker بتاعك اللي بيبعت على إيميلك."
+                android:layout_marginTop="8dp"
+                android:text="الصور والتسجيلات محفوظة على تليفونك، والرفع بيتم لإيميلك انت بس. مفيش إعلانات ولا تتبع."
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
@@ -415,24 +450,23 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/btnAdmin"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/btn_dark"
-            android:text="إلغاء صلاحية مدير الجهاز"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="🗂 السجل"
+            android:textColor="@color/accent"
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnClearAll"
             android:layout_width="match_parent"
             android:layout_height="54dp"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:layout_marginBottom="10dp"
             android:background="@drawable/btn_dark"
-            android:text="مسح كل السجلات والصور"
+            android:text="🗑 مسح كل السجلات والصور"
             android:textColor="@color/red"
             android:textSize="15sp" />
     </LinearLayout>

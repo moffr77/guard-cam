@@ -139,12 +139,15 @@ public class SettingsActivity extends Activity {
                     DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
                     ComponentName cn = new ComponentName(SettingsActivity.this, AdminReceiver.class);
                     if (!dpm.isAdminActive(cn)) {
-                        Toast.makeText(SettingsActivity.this, "الصلاحية مش مفعّلة أصلاً", Toast.LENGTH_SHORT).show();
+                        Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+                        i.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cn);
+                        i.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "كاشف اللصوص محتاج مدير الجهاز عشان يعرف المحاولات الغلط ويمنع إلغاء التثبيت من غير كلمة السر.");
+                        startActivity(i);
                         return;
                     }
                     Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
                     i.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cn);
-                    i.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "اكتب كلمة السر بعدين عشان تلغي الحماية");
+                    i.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "متأكد إنك عايز تلغي الحماية؟");
                     startActivity(i);
                 } catch (Throwable t) { }
             }
@@ -177,16 +180,16 @@ public class SettingsActivity extends Activity {
             final int seconds = values[i];
             TextView chip = new TextView(this);
             chip.setText(labels[i]);
-            chip.setTextSize(13);
+            chip.setTextSize(12);
             chip.setGravity(android.view.Gravity.CENTER);
-            chip.setPadding(24, 12, 24, 12);
+            chip.setPadding(4, 12, 4, 12);
+            chip.setSingleLine(true);
             boolean active = current == seconds && enabled;
             chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
-            chip.setTextColor(active ? android.graphics.Color.parseColor("#141005") : android.graphics.Color.parseColor("#A8A29A"));
+            chip.setTextColor(active ? android.graphics.Color.parseColor("#1A0303") : android.graphics.Color.parseColor("#B0A4A4"));
             chip.setAlpha(enabled ? 1f : 0.45f);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.setMarginEnd(8);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMarginEnd(6);
             chip.setLayoutParams(lp);
             chip.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
