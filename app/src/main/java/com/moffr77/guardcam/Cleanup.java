@@ -27,6 +27,7 @@ public final class Cleanup {
 
     public static int[] runNow(Context c, int days, int max) {
         deleteOldBackups(c);
+        deleteOrphans(c);
         List<Attempt> list = AttemptStore.load(c);
         long now = System.currentTimeMillis();
         long cutoff = now - Math.max(1, days) * 24L * 60L * 60L * 1000L;
@@ -50,6 +51,40 @@ public final class Cleanup {
         }
         if (deleted > 0) AttemptStore.replace(c, keep);
         return new int[] { deleted, (int) (freed / 1024L) };
+    }
+
+    /** ملفات في مجلد التطبيق مش مرتبطة بأي حدث (باقي حذف ناقص أو كراش) بتتشال بعد يوم. */
+    static int deleteOrphans(Context c) {
+        int n = 0;
+        try {
+            java.util.Set<String> used = new java.util.HashSet<String>();
+            for (Attempt a : AttemptStore.load(c)) {
+                addName(used, a.photoPath);
+                addName(used, a.photoBackPath);
+                addName(used, a.videoPath);
+                addName(used, a.audioPath);
+            }
+            File dir = Store.attemptsDir(c);
+            File[] files = dir.listFiles();
+            if (files == null) return 0;
+            long cutoff = System.currentTimeMillis() - 24L * 60L * 60L * 1000L;
+            for (File f : files) {
+                if (f == null || !f.isFile()) continue;
+                String name = f.getName();
+                if (name.endsWith(".json") || name.endsWith(".zip")) continue;
+                if (used.contains(name)) continue;
+                if (f.lastModified() > cutoff) continue;
+                if (f.delete()) n++;
+            }
+        } catch (Throwable t) { }
+        return n;
+    }
+
+    private static void addName(java.util.Set<String> set, String path) {
+        try {
+            if (path == null || path.length() == 0) return;
+            set.add(new File(path).getName());
+        } catch (Throwable t) { }
     }
 
     /** بيمسح ملفات النسخ الاحتياطية اللي عدّت ٧ أيام عشان مكلّفش مساحة. */

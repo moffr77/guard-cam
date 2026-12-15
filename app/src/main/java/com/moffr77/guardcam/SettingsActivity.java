@@ -21,6 +21,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
+import java.util.List;
 
 public class SettingsActivity extends Activity {
 
@@ -422,6 +423,37 @@ public class SettingsActivity extends Activity {
         return "٣٠ ثانية";
     }
 
+    /** سطر معلومات التخزين: الحجم، آخر نسخة احتياطية، آخر إرسال ناجح. */
+    private void refreshStorageInfo() {
+        try {
+            TextView t = (TextView) findViewById(R.id.txtStorageInfo);
+            if (t == null) return;
+            Prefs p = new Prefs(this);
+            List<Attempt> list = AttemptStore.load(this);
+            long bytes = 0L, lastSent = 0L;
+            for (Attempt a : list) {
+                bytes += size(a.photoPath) + size(a.photoBackPath) + size(a.videoPath) + size(a.audioPath);
+                if (("sent".equals(a.status) || "sms".equals(a.status)) && a.ts > lastSent) lastSent = a.ts;
+            }
+            String backup = p.lastBackupAt() > 0
+                    ? new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.US).format(new java.util.Date(p.lastBackupAt()))
+                    : "مفيش نسخة احتياطية بعد";
+            String sent = lastSent > 0
+                    ? new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.US).format(new java.util.Date(lastSent))
+                    : "مفيش إرسال ناجح بعد";
+            t.setText(list.size() + " حدث • " + String.format(java.util.Locale.US, "%.1f", bytes / (1024.0 * 1024.0))
+                    + " ميجابايت\nآخر نسخة احتياطية: " + backup + "\nآخر إرسال ناجح: " + sent);
+        } catch (Throwable t) { }
+    }
+
+    private static long size(String path) {
+        try {
+            if (path == null || path.length() == 0) return 0L;
+            File f = new File(path);
+            return f.exists() ? f.length() : 0L;
+        } catch (Throwable t) { return 0L; }
+    }
+
     private void refreshPause() {
         try {
             Prefs p = new Prefs(this);
@@ -517,7 +549,8 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        findViewById(R.id.btnPauseToggle).setOnClickListener(new View.OnClickListener() {            public void onClick(View v) {
+        findViewById(R.id.btnPauseToggle).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
                 Prefs q = new Prefs(SettingsActivity.this);
                 if (q.paused()) q.resumeNow();
                 else q.pauseFor(PauseReceiver.MINUTES);
@@ -525,6 +558,7 @@ public class SettingsActivity extends Activity {
             }
         });
         refreshPause();
+        refreshStorageInfo();
 
         findViewById(R.id.btnExportCsv).setOnClickListener(new View.OnClickListener() {
             public void onClick(final View v) {

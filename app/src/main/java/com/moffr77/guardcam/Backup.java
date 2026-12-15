@@ -45,6 +45,7 @@ public final class Backup {
         } finally {
             zip.close();
         }
+        try { new Prefs(c).setLastBackupAt(System.currentTimeMillis()); } catch (Throwable t) { }
         return out;
     }
 

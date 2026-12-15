@@ -51,6 +51,10 @@ public class Prefs {
         sp.edit().putString("autoCheckJson", json == null ? "" : json).putLong("autoCheckAt", at).apply();
     }
 
+    /** وقت آخر نسخة احتياطية ناجحة. */
+    public long lastBackupAt() { return sp.getLong("lastBackupAt", 0L); }
+    public void setLastBackupAt(long v) { sp.edit().putLong("lastBackupAt", v).apply(); }
+
     /** قفل التطبيق نفسه بكلمة المرور عند فتحه. */
     public boolean appGate() { return sp.getBoolean("appGate", false); }
     public void setAppGate(boolean v) { sp.edit().putBoolean("appGate", v).apply(); }
