@@ -702,6 +702,16 @@
                     android:trackTint="@color/switch_track" />
             </LinearLayout>
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="right"
+                android:lineSpacingExtra="2dp"
+                android:text="التحكم عن بُعد: من رقم الأمان ابعت «كاشف موقع» أو «كاشف صورة» أو «كاشف صوت» — التطبيق ينفّذ ويبعتلك تأكيد."
+                android:textColor="@color/accent"
+                android:textSize="12sp" />
+
             <EditText
                 android:id="@+id/edSmsNumber"
                 android:layout_width="match_parent"
