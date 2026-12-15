@@ -44,11 +44,11 @@ public final class SmsFallback {
                   .append(String.format(Locale.US, "%.6f,%.6f", p.lastLat(), p.lastLon()))
                   .append("\nوقته: ").append(f.format(new Date(ts)));
             } else {
-                sb.append("\nمفيش موقع متاح");
+                sb.append("\nلا يوجد موقع متاح");
             }
         }
         if ((a.photoPath != null && a.photoPath.length() > 0) || (a.audioPath != null && a.audioPath.length() > 0)) {
-            sb.append("\n(فيه صورة/تسجيل محفوظ في التطبيق)");
+            sb.append("\n(توجد صورة أو تسجيل محفوظ في التطبيق)");
         }
         return sb.toString();
     }
@@ -57,13 +57,13 @@ public final class SmsFallback {
     public static String send(Context c, Attempt a) {
         try {
             if (!canSend(c)) {
-                if (c.checkSelfPermission(android.Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return "صلاحية SMS مش ممنوحة";
-                return "مفيش رقم أمان متسجل";
+                if (c.checkSelfPermission(android.Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return "صلاحية الرسائل النصية غير ممنوحة";
+                return "لا يوجد رقم أمان مسجّل";
             }
             String num = new Prefs(c).smsNumber().trim();
             SmsManager sm = SmsManager.getDefault();
             ArrayList<String> parts = sm.divideMessage(body(c, a));
-            if (parts == null || parts.size() == 0) return "الرسالة فاضية";
+            if (parts == null || parts.size() == 0) return "الرسالة فارغة";
             if (parts.size() == 1) sm.sendTextMessage(num, null, parts.get(0), null, null);
             else sm.sendMultipartTextMessage(num, null, parts, null, null);
             return null;

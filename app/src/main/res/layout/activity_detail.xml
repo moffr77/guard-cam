@@ -3,74 +3,122 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layoutDirection="rtl"
-    android:background="@color/bg"
-    android:fillViewport="true">
+    android:background="@drawable/bg_screen"
+    android:fillViewport="true"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="تفاصيل المحاولة"
-            android:textColor="@color/accent"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center"
-            android:text="دوس مرتين للزووم، واسحب بإصبعك"
-            android:textColor="@color/text_secondary"
-            android:textSize="11sp" />
-
-        <com.moffr77.guardcam.ZoomImageView
-            android:id="@+id/imgPhoto"
-            android:layout_width="match_parent"
-            android:layout_height="380dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/thumb_bg"
-            android:contentDescription="صورة المحاولة"
-            android:scaleType="matrix" />
+        android:paddingStart="18dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="26dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/btnSavePhoto"
-                android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_marginEnd="5dp"
-                android:layout_weight="1"
-                android:background="@drawable/btn_dark"
-                android:text="حفظ في المعرض"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp" />
+            <ImageView
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/chip_icon"
+                android:contentDescription="شعار التطبيق"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@mipmap/ic_launcher" />
 
-            <Button
-                android:id="@+id/btnSharePhoto"
+            <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_marginStart="5dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
-                android:background="@drawable/btn_dark"
-                android:text="مشاركة"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="right"
+                    android:letterSpacing="0.04"
+                    android:text="تفاصيل المحاولة"
+                    android:textColor="@color/accent"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:gravity="right"
+                    android:text="اضغط مرتين للتكبير، واسحب بإصبعك"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
         </LinearLayout>
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/divider" />
+
+        <!-- الصورة -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/card_hero"
+            android:orientation="vertical"
+            android:padding="10dp">
+
+            <com.moffr77.guardcam.ZoomImageView
+                android:id="@+id/imgPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="280dp"
+                android:background="@drawable/thumb_bg"
+                android:contentDescription="صورة المحاولة"
+                android:scaleType="centerCrop" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnSavePhoto"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/btn_dark"
+                    android:stateListAnimator="@null"
+                    android:text="حفظ في المعرض"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnSharePhoto"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/btn_outline"
+                    android:stateListAnimator="@null"
+                    android:text="مشاركة"
+                    android:textColor="@color/accent"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- المعلومات -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:background="@drawable/card"
             android:orientation="vertical"
             android:padding="16dp">
@@ -79,15 +127,18 @@
                 android:id="@+id/txtTime"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="right"
                 android:textColor="@color/text_primary"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/txtPlace"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
+                android:gravity="right"
+                android:lineSpacingExtra="3dp"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
@@ -95,35 +146,40 @@
                 android:id="@+id/txtCoords"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="6dp"
+                android:gravity="right"
                 android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/txtState"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="8dp"
+                android:gravity="right"
+                android:lineSpacingExtra="2dp"
                 android:textColor="@color/accent"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
+        <!-- الخريطة -->
         <Button
             android:id="@+id/btnLoadMap"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="50dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/btn_dark"
-            android:text="🗺 اعرض صورة الخريطة (بتتصل بخدمة خرائط خارجية)"
+            android:stateListAnimator="@null"
+            android:text="🗺 عرض صورة الخريطة (يتصل بخدمة خرائط خارجية)"
             android:textColor="@color/text_primary"
             android:textSize="13sp" />
 
         <ImageView
             android:id="@+id/imgMap"
             android:layout_width="match_parent"
-            android:layout_height="180dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/thumb_bg"
+            android:layout_height="220dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/card"
             android:contentDescription="خريطة المكان"
             android:scaleType="centerCrop"
             android:visibility="gone" />
@@ -131,52 +187,58 @@
         <Button
             android:id="@+id/btnMap"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="12dp"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
             android:background="@drawable/btn_outline"
-            android:text="افتح المكان في الخرائط"
+            android:stateListAnimator="@null"
+            android:text="فتح المكان في الخرائط"
             android:textColor="@color/accent"
-            android:textSize="15sp" />
+            android:textSize="13sp" />
 
+        <!-- الوسائط والإجراءات -->
         <Button
             android:id="@+id/btnVideo"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="50dp"
             android:layout_marginTop="10dp"
             android:background="@drawable/btn_dark"
-            android:text="تشغيل الفيديو"
+            android:stateListAnimator="@null"
+            android:text="▶ تشغيل الفيديو"
             android:textColor="@color/text_primary"
-            android:textSize="15sp" />
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/btnAudio"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="10dp"
+            android:layout_height="50dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/btn_dark"
-            android:text="تشغيل التسجيل الصوتي"
+            android:stateListAnimator="@null"
+            android:text="♪ تشغيل التسجيل الصوتي"
             android:textColor="@color/text_primary"
-            android:textSize="15sp" />
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/btnResend"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/btn_dark"
+            android:layout_height="50dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/btn_outline"
+            android:stateListAnimator="@null"
             android:text="إعادة الإرسال"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
+            android:textColor="@color/accent"
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/btnDelete"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="10dp"
+            android:layout_height="50dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="6dp"
             android:background="@drawable/btn_dark"
-            android:text="حذف المحاولة"
+            android:stateListAnimator="@null"
+            android:text="🗑 حذف المحاولة"
             android:textColor="@color/red"
-            android:textSize="15sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>

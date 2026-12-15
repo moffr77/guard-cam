@@ -27,7 +27,7 @@ public class SecretCodeReceiver extends BroadcastReceiver {
             open.putExtra("gate", true);
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(open);
-            Toast.makeText(context, "الأيقونة رجعت — اكتب كلمة السر", Toast.LENGTH_LONG).show();
+            Toast.makeText(context, "عادت الأيقونة — أدخل كلمة المرور", Toast.LENGTH_LONG).show();
         } catch (Throwable t) { }
     }
 }

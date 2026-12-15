@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
     private interface FeatureSetter { void set(boolean on); }
 
     private Prefs prefs;
-    private TextView txtStatus, txtStatusSub, txtEmpty, txtEmail, txtLastLoc, bannerSetup, txtAutoCheck;
+    private TextView txtStatus, txtStatusSub, txtEmpty, txtEmail, txtLastLoc, bannerSetup, txtAutoCheck, txtPill;
     private static boolean autoCheckRanThisProcess = false;
     private Button btnToggle;
     private LinearLayout permContainer, listContainer, filterContainer, featureGrid;
@@ -79,6 +79,7 @@ public class MainActivity extends Activity {
         txtLastLoc = (TextView) findViewById(R.id.txtLastLoc);
         bannerSetup = (TextView) findViewById(R.id.bannerSetup);
         txtAutoCheck = (TextView) findViewById(R.id.txtAutoCheck);
+        txtPill = (TextView) findViewById(R.id.txtPill);
         if (txtAutoCheck != null) {
             txtAutoCheck.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
@@ -101,6 +102,9 @@ public class MainActivity extends Activity {
             }
         });
 
+        findViewById(R.id.btnGrantAll).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { requestPerms(); }
+        });
         findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(MainActivity.this, SettingsActivity.class)); }
         });
@@ -134,6 +138,8 @@ public class MainActivity extends Activity {
         if (prefs.email() == null || prefs.email().length() == 0) {
             startActivity(new Intent(this, SetupActivity.class));
         }
+        animateIn(findViewById(R.id.cardHero), 40);
+        maybeAskPermissions();
     }
 
     @Override
@@ -156,7 +162,7 @@ public class MainActivity extends Activity {
             long last = prefs.autoCheckAt();
             if (System.currentTimeMillis() - last < 10L * 60L * 1000L) { updateAutoCheckText(); return; }
             autoCheckRanThisProcess = true;
-            txtAutoCheck.setText("الفحص التلقائي بيشتغل دلوقتي... (كاميرا، مايك، موقع، سيرفر)");
+            txtAutoCheck.setText("جارٍ تنفيذ الفحص التلقائي... (الكاميرا، الميكروفون، الموقع، الخادم)");
             new Thread(new Runnable() {
                 public void run() {
                     try { AutoCheck.run(MainActivity.this); } catch (Throwable t) { }
@@ -172,8 +178,8 @@ public class MainActivity extends Activity {
         try {
             String s = AutoCheck.summary(this);
             txtAutoCheck.setText(s.length() == 0
-                    ? "الفحص التلقائي: لسه ما اتعملش — دوس هنا عشان تفتح فحص شامل"
-                    : ("الفحص التلقائي: " + s + " — دوس للتفاصيل"));
+                    ? "الفحص التلقائي: لم يُنفَّذ بعد — اضغط هنا لفتح الفحص الشامل"
+                    : ("الفحص التلقائي: " + s + " — اضغط لعرض التفاصيل"));
         } catch (Throwable t) { }
     }
 
@@ -219,22 +225,36 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         String mail = prefs.email();
-        txtEmail.setText(mail == null || mail.length() == 0 ? "مفيش إيميل مسجل — اضغط للإعداد" : mail);
-        bannerSetup.setVisibility(mail == null || mail.length() == 0 ? View.VISIBLE : View.GONE);
+        boolean noMail = mail == null || mail.length() == 0;
+        boolean needVerify = !noMail && !prefs.tokenVerified();
+        txtEmail.setText(noMail ? "لا يوجد بريد مُسجّل — اضغط للإعداد" : mail);
+        if (noMail) {
+            bannerSetup.setText("لا يوجد بريد مُسجّل — اضغط هنا لإدخاله وتأكيده");
+            bannerSetup.setVisibility(View.VISIBLE);
+        } else if (needVerify) {
+            bannerSetup.setText("البريد بحاجة إلى تأكيد — اضغط هنا وأدخل الرمز المُرسل إليك");
+            bannerSetup.setVisibility(View.VISIBLE);
+        } else {
+            bannerSetup.setVisibility(View.GONE);
+        }
 
         boolean on = prefs.enabled() && ready();
+        if (txtPill != null) {
+            txtPill.setText(on ? "● نشِط الآن" : "● غير نشِط");
+            txtPill.setTextColor(Color.parseColor(on ? "#E8C86A" : "#9A97A6"));
+        }
         if (on) {
-            txtStatus.setText("الحماية شغالة");
-            txtStatus.setTextColor(Color.parseColor("#E01B1B"));
-            txtStatusSub.setText("التنبيهات بتوصلك على " + mail);
+            txtStatus.setText("الحماية مُفعّلة");
+            txtStatus.setTextColor(Color.parseColor("#E8C86A"));
+            txtStatusSub.setText("التنبيهات تصل إلى " + mail);
             btnToggle.setText("إيقاف الحماية");
         } else {
-            txtStatus.setText("الحماية مقفولة");
-            txtStatus.setTextColor(Color.parseColor("#F5F1E6"));
-            if (mail == null || mail.length() == 0) txtStatusSub.setText("كمّل الإعداد الأول: إيميلك وكلمة السر");
-            else if (!adminActive()) txtStatusSub.setText("محتاج تفعّل صلاحية مدير الجهاز الأول");
-            else if (!cameraOk() || !locOk()) txtStatusSub.setText("ناقص إذن كاميرا أو موقع");
-            else txtStatusSub.setText("دوس تشغيل الحماية عشان يشتغل في الخلفية");
+            txtStatus.setText("الحماية غير مُفعّلة");
+            txtStatus.setTextColor(Color.parseColor("#9A97A6"));
+            if (mail == null || mail.length() == 0) txtStatusSub.setText("أكمل الإعداد الأولي: البريد الإلكتروني وكلمة المرور");
+            else if (!adminActive()) txtStatusSub.setText("يلزم تفعيل صلاحية مدير الجهاز أولاً");
+            else if (!cameraOk() || !locOk()) txtStatusSub.setText("ينقص إذن الكاميرا أو الموقع");
+            else txtStatusSub.setText("اضغط على تفعيل الحماية ليعمل في الخلفية");
             btnToggle.setText("تشغيل الحماية");
         }
 
@@ -246,7 +266,7 @@ public class MainActivity extends Activity {
                     : String.format(Locale.US, "%.5f, %.5f", prefs.lastLat(), prefs.lastLon());
             txtLastLoc.setText(f.format(new Date(ts)) + " — " + where);
         } else {
-            txtLastLoc.setText("لسه مفيش موقع مسجل. شغّل الحماية وسيبه يسجل.");
+            txtLastLoc.setText("لا يوجد موقع مُسجّل بعد. فعّل الحماية واتركه يُسجّل.");
         }
 
         buildFeatures();
@@ -260,43 +280,49 @@ public class MainActivity extends Activity {
         LayoutInflater inf = LayoutInflater.from(this);
 
         addFeature(inf, "▶", "فيديو المحاولة", prefs.video(),
-                prefs.video() ? ("شغال • " + videoLabel(prefs.videoSeconds())) : "متوقف — دوس تشغيل",
+                prefs.video() ? ("مُفعّلة • " + videoLabel(prefs.videoSeconds())) : "متوقفة — اضغط للتفعيل",
                 Manifest.permission.CAMERA, new FeatureSetter() {
                     public void set(boolean on) { prefs.setVideo(on); }
                 });
 
         addFeature(inf, "♪", "تسجيل الصوت", prefs.audio(),
-                prefs.audio() ? (micOk() ? "شغال" : "محتاج إذن المايك") : "متوقف — دوس تشغيل",
+                prefs.audio() ? (micOk() ? "مُفعّلة" : "يلزم إذن الميكروفون") : "متوقفة — اضغط للتفعيل",
                 Manifest.permission.RECORD_AUDIO, new FeatureSetter() {
                     public void set(boolean on) { prefs.setAudio(on); }
                 });
 
-        addFeature(inf, "📷", "تصوير المحاولة", prefs.photo(),
-                prefs.photo() ? (cameraOk() ? "شغال" : "محتاج إذن الكاميرا") : "متوقف — دوس تشغيل",
+        addFeature(inf, "◎", "تصوير المحاولة", prefs.photo(),
+                prefs.photo() ? (cameraOk() ? "مُفعّلة" : "يلزم إذن الكاميرا") : "متوقفة — اضغط للتفعيل",
                 Manifest.permission.CAMERA, new FeatureSetter() {
                     public void set(boolean on) { prefs.setPhoto(on); }
                 });
 
         addFeature(inf, "⌖", "تسجيل الموقع", prefs.location(),
-                prefs.location() ? (locOk() ? "شغال" : "محتاج إذن الموقع") : "متوقف — دوس تشغيل",
+                prefs.location() ? (locOk() ? "مُفعّلة" : "يلزم إذن الموقع") : "متوقفة — اضغط للتفعيل",
                 Manifest.permission.ACCESS_FINE_LOCATION, new FeatureSetter() {
                     public void set(boolean on) { prefs.setLocation(on); }
                 });
 
         addFeature(inf, "▣", "تغيير الشريحة", prefs.sim(),
-                prefs.sim() ? (phoneOk() ? "شغال" : "محتاج إذن حالة الشريحة") : "متوقف — دوس تشغيل",
+                prefs.sim() ? (phoneOk() ? "مُفعّلة" : "يلزم إذن حالة الشريحة") : "متوقفة — اضغط للتفعيل",
                 Manifest.permission.READ_PHONE_STATE, new FeatureSetter() {
                     public void set(boolean on) { prefs.setSim(on); }
                 });
 
         addFeature(inf, "⇄", "كشف الحركة", prefs.motion(),
-                prefs.motion() ? "شغال — بيحس لو التليفون اتحرك وهو مقفول" : "متوقف — دوس تشغيل",
+                prefs.motion() ? "مُفعّلة — يُنبّه عند تحرّك الجهاز أثناء القفل" : "متوقفة — اضغط للتفعيل",
                 null, new FeatureSetter() {
                     public void set(boolean on) { prefs.setMotion(on); }
                 });
 
+        addFeature(inf, "✉", "رسالة SMS", prefs.smsFallback(),
+                prefs.smsFallback() ? (has(Manifest.permission.SEND_SMS) ? "مُفعّلة" : "يلزم إذن الرسائل") : "متوقفة — اضغط للتفعيل",
+                Manifest.permission.SEND_SMS, new FeatureSetter() {
+                    public void set(boolean on) { prefs.setSmsFallback(on); }
+                });
+
         addFeature(inf, "⚡", "فصل الشاحن", prefs.chargerAlert(),
-                prefs.chargerAlert() ? "شغال — تنبيه لحظة فصل الشاحن" : "متوقف — دوس تشغيل",
+                prefs.chargerAlert() ? "مُفعّلة — تنبيه فور فصل الشاحن" : "متوقفة — اضغط للتفعيل",
                 null, new FeatureSetter() {
                     public void set(boolean on) { prefs.setChargerAlert(on); }
                 });
@@ -314,13 +340,13 @@ public class MainActivity extends Activity {
         boolean needsPerm = on && perm != null && !has(perm);
         if (!on) {
             state.setText("✕ " + sub);
-            state.setTextColor(Color.parseColor("#E05353"));
+            state.setTextColor(Color.parseColor("#E5484D"));
         } else if (needsPerm) {
             state.setText("⚠ " + sub);
-            state.setTextColor(Color.parseColor("#D29922"));
+            state.setTextColor(Color.parseColor("#E8C86A"));
         } else {
             state.setText("✓ " + sub);
-            state.setTextColor(Color.parseColor("#35C759"));
+            state.setTextColor(Color.parseColor("#4ED07A"));
         }
 
         final Switch sw = (Switch) cell.findViewById(R.id.featSwitch);
@@ -336,13 +362,13 @@ public class MainActivity extends Activity {
                     sw.setChecked(false);
                     binding = false;
                     pendingSetter = setter;
-                    Toast.makeText(MainActivity.this, "محتاج توافق على الإذن الأول", Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this, "يلزم منح الإذن أولاً", Toast.LENGTH_LONG).show();
                     requestPermissions(new String[] { perm }, REQ_ONE);
                     return;
                 }
                 setter.set(checked);
-                state.setText(checked ? "✓ شغال" : "✕ متوقف");
-                state.setTextColor(Color.parseColor(checked ? "#35C759" : "#E05353"));
+                state.setText(checked ? "✓ مُفعّلة" : "✕ متوقفة");
+                state.setTextColor(Color.parseColor(checked ? "#4ED07A" : "#E5484D"));
                 featureGrid.post(new Runnable() {
                     public void run() { refresh(); }
                 });
@@ -357,8 +383,8 @@ public class MainActivity extends Activity {
     }
 
     private String videoLabel(int seconds) {
-        if (seconds >= 300) return "٥ دقايق";
-        if (seconds >= 180) return "٣ دقايق";
+        if (seconds >= 300) return "٥ دقائق";
+        if (seconds >= 180) return "٣ دقائق";
         if (seconds >= 60) return "دقيقة";
         return "٣٠ ثانية";
     }
@@ -366,29 +392,32 @@ public class MainActivity extends Activity {
     private void buildPermRows() {
         permContainer.removeAllViews();
         LayoutInflater inf = LayoutInflater.from(this);
-        addPerm(inf, "إذن الكاميرا", "بيصوّر من الكاميرا الأمامية من غير معاينة", cameraOk(), new View.OnClickListener() {
+        addPerm(inf, "إذن الكاميرا", "التقاط صورة بالكاميرا الأمامية دون معاينة", cameraOk(), new View.OnClickListener() {
             public void onClick(View v) { requestPerms(); }
         });
-        addPerm(inf, "إذن الميكروفون", "تسجيل صوت من أول محاولة غلط لحد الفتح الصح", micOk(), new View.OnClickListener() {
+        addPerm(inf, "إذن الميكروفون", "تسجيل الصوت من أول محاولة خاطئة حتى الفتح الصحيح", micOk(), new View.OnClickListener() {
             public void onClick(View v) { requestPerms(); }
         });
-        addPerm(inf, "إذن الموقع", "مكان كل حدث + آخر موقع معروف", locOk(), new View.OnClickListener() {
+        addPerm(inf, "إذن الموقع", "موقع كل حدث وآخر موقع معروف", locOk(), new View.OnClickListener() {
             public void onClick(View v) { requestPerms(); }
         });
-        addPerm(inf, "حالة الشريحة", "تنبيه لو الشريحة اتغيرت أو اتشالت", phoneOk(), new View.OnClickListener() {
+        addPerm(inf, "حالة الشريحة", "تنبيه عند تغيير الشريحة أو إزالتها", phoneOk(), new View.OnClickListener() {
             public void onClick(View v) { requestPerms(); }
         });
-        addPerm(inf, "الإشعارات", "تنبيه فوري بكل حدث", notifOk(), new View.OnClickListener() {
+        addPerm(inf, "الرسائل النصية", "إرسال رسالة SMS عند انقطاع الإنترنت", has(Manifest.permission.SEND_SMS), new View.OnClickListener() {
             public void onClick(View v) { requestPerms(); }
         });
-        addPerm(inf, "مدير الجهاز", "يمنع إلغاء التثبيت من غير كلمة السر", adminActive(), new View.OnClickListener() {
+        addPerm(inf, "الإشعارات", "تنبيه فوري لكل حدث", notifOk(), new View.OnClickListener() {
+            public void onClick(View v) { requestPerms(); }
+        });
+        addPerm(inf, "مدير الجهاز", "يمنع إلغاء التثبيت دون كلمة المرور", adminActive(), new View.OnClickListener() {
             public void onClick(View v) { askAdmin(); }
         });
-        addPerm(inf, "استثناء البطارية", "عشان النظام ميقفلوش في الخلفية", batteryOk(), new View.OnClickListener() {
+        addPerm(inf, "استثناء البطارية", "لمنع النظام من إيقافه في الخلفية", batteryOk(), new View.OnClickListener() {
             public void onClick(View v) { askBattery(); }
         });
         if (prefs.appLock()) {
-            addPerm(inf, "خدمة قفل التطبيقات", "عشان يعرف التطبيق اللي بيفتح", accessibilityOk(), new View.OnClickListener() {
+            addPerm(inf, "خدمة قفل التطبيقات", "لمعرفة التطبيق المفتوح", accessibilityOk(), new View.OnClickListener() {
                 public void onClick(View v) { openAccessibilitySettings(); }
             });
         }
@@ -404,11 +433,11 @@ public class MainActivity extends Activity {
         d.setText(desc);
         if (ok) {
             icon.setText("✓");
-            icon.setTextColor(Color.parseColor("#3FB950"));
+            icon.setTextColor(Color.parseColor("#4ED07A"));
             b.setVisibility(View.GONE);
         } else {
-            icon.setText("✕");
-            icon.setTextColor(Color.parseColor("#E05353"));
+            icon.setText("⚠");
+            icon.setTextColor(Color.parseColor("#E8C86A"));
             b.setVisibility(View.VISIBLE);
             b.setOnClickListener(click);
         }
@@ -480,17 +509,17 @@ public class MainActivity extends Activity {
             else place.setText(a.note != null && a.note.length() > 0 ? a.note : "مكان غير معروف");
 
             if ("sent".equals(a.status)) {
-                status.setText("اتبعتها على الإيميل");
-                status.setTextColor(Color.parseColor("#3FB950"));
+                status.setText("أُرسلت إلى البريد");
+                status.setTextColor(Color.parseColor("#4ED07A"));
             } else if ("sms".equals(a.status)) {
-                status.setText("اتبعتت SMS (مفيش إنترنت)");
-                status.setTextColor(Color.parseColor("#D29922"));
+                status.setText("أُرسلت رسالة SMS (لا يوجد إنترنت)");
+                status.setTextColor(Color.parseColor("#E8C86A"));
             } else if ("failed".equals(a.status)) {
-                status.setText("الإرسال فشل: " + (a.error == null ? "" : a.error));
-                status.setTextColor(Color.parseColor("#E05353"));
+                status.setText("فشل الإرسال: " + (a.error == null ? "" : a.error));
+                status.setTextColor(Color.parseColor("#E5484D"));
             } else {
-                status.setText("جاري الإرسال...");
-                status.setTextColor(Color.parseColor("#E01B1B"));
+                status.setText("جارٍ الإرسال...");
+                status.setTextColor(Color.parseColor("#E8C86A"));
             }
             if (a.audioPath != null && a.audioPath.length() > 0) {
                 status.setText(status.getText() + " • مع تسجيل صوتي");
@@ -556,7 +585,7 @@ public class MainActivity extends Activity {
         else startService(svc);
         if (!batteryOk()) askBattery();
         refresh();
-        Toast.makeText(this, "الحماية شغالة", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "الحماية مُفعّلة", Toast.LENGTH_SHORT).show();
     }
 
     private void runTest() {
@@ -571,7 +600,7 @@ public class MainActivity extends Activity {
         svc.putExtra(GuardService.EXTRA_TEST, true);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
         else startService(svc);
-        Toast.makeText(this, "بيصور ويبعت... استنى شوية", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "جارٍ التصوير والإرسال... انتظر قليلاً", Toast.LENGTH_LONG).show();
     }
 
     private void locateMe() {
@@ -584,7 +613,7 @@ public class MainActivity extends Activity {
         svc.setAction(GuardService.ACTION_LOCATE);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
         else startService(svc);
-        Toast.makeText(this, "بيدوّر على موقعك ويبعته... استنى شوية", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "جارٍ تحديد موقعك وإرساله... انتظر قليلاً", Toast.LENGTH_LONG).show();
     }
 
     private void exportLog() {
@@ -598,8 +627,36 @@ public class MainActivity extends Activity {
             send.putExtra(Intent.EXTRA_TEXT, arr.toString(2));
             startActivity(Intent.createChooser(send, "تصدير السجل"));
         } catch (Throwable t) {
-            Toast.makeText(this, "التصدير فشل", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "فشل التصدير", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    /** أول فتح للتطبيق: يطلب كل الصلاحيات المطلوبة مرة واحدة بترتيب واضح. */
+    private void maybeAskPermissions() {
+        try {
+            if (prefs.permAsked()) return;
+            if (corePermsOk()) return;
+            prefs.setPermAsked(true);
+            final View root = findViewById(android.R.id.content);
+            if (root == null) return;
+            root.post(new Runnable() {
+                public void run() { requestPerms(); }
+            });
+        } catch (Throwable t) { }
+    }
+
+    private boolean corePermsOk() {
+        return cameraOk() && micOk() && locOk() && phoneOk() && notifOk()
+                && has(Manifest.permission.SEND_SMS);
+    }
+
+    /** حركة دخول ناعمة — بتتوقف في بيئة الاختبار عشان الصور تطلع ثابتة. */
+    private void animateIn(View v, int delayMs) {
+        if (v == null) return;
+        if ("robolectric".equals(Build.FINGERPRINT)) return;
+        v.setAlpha(0f);
+        v.setTranslationY(20f);
+        v.animate().alpha(1f).translationY(0f).setStartDelay(delayMs).setDuration(340L).start();
     }
 
     private void requestPerms() {
@@ -609,6 +666,7 @@ public class MainActivity extends Activity {
         perms.add(Manifest.permission.ACCESS_FINE_LOCATION);
         perms.add(Manifest.permission.ACCESS_COARSE_LOCATION);
         perms.add(Manifest.permission.READ_PHONE_STATE);
+        perms.add(Manifest.permission.SEND_SMS);
         if (Build.VERSION.SDK_INT >= 33) perms.add("android.permission.POST_NOTIFICATIONS");
         requestPermissions(perms.toArray(new String[perms.size()]), REQ_PERMS);
     }
@@ -619,7 +677,7 @@ public class MainActivity extends Activity {
             Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
             i.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cn);
             i.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                    "كاشف اللصوص محتاج مدير الجهاز عشان يعرف المحاولات الغلط ويمنع إلغاء التثبيت من غير كلمة السر.");
+                    "يحتاج التطبيق صلاحية مدير الجهاز لرصد المحاولات الخاطئة ومنع إلغاء التثبيت دون كلمة المرور.");
             startActivity(i);
         } catch (Throwable t) { }
     }
@@ -646,9 +704,9 @@ public class MainActivity extends Activity {
                     && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             if (granted && pendingSetter != null) {
                 pendingSetter.set(true);
-                Toast.makeText(this, "اتفعّلت الميزة", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "تم تفعيل الميزة", Toast.LENGTH_SHORT).show();
             } else if (!granted) {
-                Toast.makeText(this, "من غير الإذن الميزة مش هتشتغل", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "لن تعمل الميزة دون منح الإذن", Toast.LENGTH_LONG).show();
             }
             pendingSetter = null;
         }

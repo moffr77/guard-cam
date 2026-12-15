@@ -1,14 +1,18 @@
 package com.moffr77.guardcam;
 
 import android.app.Activity;
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.view.View;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
+import org.robolectric.Shadows;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -24,6 +28,44 @@ import static org.junit.Assert.assertTrue;
 @Config(sdk = 33, qualifiers = "ar-rEG-w360dp-h2600dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class ScreenshotTest {
+
+
+    private File seedPhoto(String name, int color) throws Exception {
+        File dir = Store.attemptsDir(RuntimeEnvironment.getApplication());
+        dir.mkdirs();
+        File f = new File(dir, name);
+        Bitmap b = Bitmap.createBitmap(720, 960, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        c.drawColor(0xFF0E0E14);
+        Paint p = new Paint();
+        p.setColor(color);
+        c.drawCircle(360, 430, 190, p);
+        p.setColor(0xFF111117);
+        c.drawCircle(360, 380, 90, p);
+        p.setColor(0xFF0E0E14);
+        c.drawRect(250, 470, 470, 720, p);
+        FileOutputStream fos = new FileOutputStream(f);
+        b.compress(Bitmap.CompressFormat.JPEG, 90, fos);
+        fos.close();
+        return f;
+    }
+
+    private Attempt seedAttempt(File photo) {
+        Attempt a = new Attempt();
+        a.id = "a-seed-1";
+        a.ts = System.currentTimeMillis() - 25L * 60L * 1000L;
+        a.type = "unlock";
+        a.note = "محاولة فتح خاطئة";
+        a.hasLoc = true;
+        a.lat = 30.0444;
+        a.lon = 31.2357;
+        a.address = "القاهرة — وسط البلد";
+        a.locSource = "شبكة";
+        a.photoPath = photo == null ? "" : photo.getAbsolutePath();
+        a.status = "sent";
+        AttemptStore.add(RuntimeEnvironment.getApplication(), a);
+        return a;
+    }
 
     private void shoot(Activity a, String name) throws Exception {
         View root = a.getWindow().getDecorView();
@@ -54,6 +96,33 @@ public class ScreenshotTest {
         Prefs p = new Prefs(RuntimeEnvironment.getApplication());
         p.setEnabled(true);
         p.setEmail("moffr77@gmail.com");
+        p.setTokenVerified(true);
+        p.setLastLocation(30.0444, 31.2357, "القاهرة — وسط البلد");
+        org.json.JSONArray arr = new org.json.JSONArray();
+        String[] names = {"الكاميرا (صلاحية)", "الميكروفون (صلاحية)", "الموقع (صلاحية)", "خدمة الحماية",
+                "الإنترنت", "خادم الإرسال", "تجربة الكاميرا", "تجربة الميكروفون", "تجربة الموقع",
+                "توكن الجهاز", "حالة الشريحة", "الإشعارات", "مدير الجهاز", "استثناء البطارية"};
+        for (int i = 0; i < names.length; i++) {
+            org.json.JSONObject o = new org.json.JSONObject();
+            try { o.put("n", names[i]); o.put("ok", true); o.put("d", "سليم"); } catch (Throwable t2) { }
+            arr.put(o);
+        }
+        p.setAutoCheck(arr.toString(), System.currentTimeMillis());
+        // نمنح الصلاحيات ونفعّل مدير الجهاز عشان الصورة تبان في الحالة الكاملة
+        Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(
+                android.Manifest.permission.CAMERA,
+                android.Manifest.permission.RECORD_AUDIO,
+                android.Manifest.permission.ACCESS_FINE_LOCATION,
+                android.Manifest.permission.ACCESS_COARSE_LOCATION,
+                android.Manifest.permission.READ_PHONE_STATE,
+                android.Manifest.permission.SEND_SMS);
+        try {
+            DevicePolicyManager dpm = (DevicePolicyManager) RuntimeEnvironment.getApplication()
+                    .getSystemService(android.content.Context.DEVICE_POLICY_SERVICE);
+            Shadows.shadowOf(dpm).setActiveAdmin(
+                    new ComponentName(RuntimeEnvironment.getApplication(), AdminReceiver.class));
+        } catch (Throwable t) { System.out.println("admin shadow: " + t); }
+        seedAttempt(seedPhoto("seed-main.jpg", 0xFFD8B863));
         Activity a = Robolectric.buildActivity(MainActivity.class).setup().get();
         shoot(a, "main");
     }
@@ -76,5 +145,35 @@ public class ScreenshotTest {
         i.putExtra("pkg", "com.moffr77.guardcam");
         Activity a = Robolectric.buildActivity(LockActivity.class, i).setup().get();
         shoot(a, "lock");
+    }
+
+    @Test
+    public void renderSetupScreen() throws Exception {
+        Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        p.setEmail("");
+        Activity a = Robolectric.buildActivity(SetupActivity.class).setup().get();
+        shoot(a, "setup");
+    }
+
+    @Test
+    public void renderDetailScreen() throws Exception {
+        Attempt a0 = seedAttempt(seedPhoto("seed-detail.jpg", 0xFFD8B863));
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), DetailActivity.class);
+        i.putExtra("id", a0.id);
+        Activity a = Robolectric.buildActivity(DetailActivity.class, i).setup().get();
+        shoot(a, "detail");
+    }
+
+    @Test
+    public void renderGalleryScreen() throws Exception {
+        seedAttempt(seedPhoto("seed-gallery.jpg", 0xFFD8B863));
+        Activity a = Robolectric.buildActivity(GalleryActivity.class).setup().get();
+        shoot(a, "gallery");
+    }
+
+    @Test
+    public void renderAppLockScreen() throws Exception {
+        Activity a = Robolectric.buildActivity(AppLockPickerActivity.class).setup().get();
+        shoot(a, "applock");
     }
 }

@@ -41,7 +41,7 @@ public final class CameraCapture {
                 break;
             }
         }
-        if (camId == null) throw new Exception("مفيش كاميرا أمامية");
+        if (camId == null) throw new Exception("لا توجد كاميرا أمامية");
         CameraCharacteristics ch = cm.getCameraCharacteristics(camId);
         StreamConfigurationMap map = ch.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
         Size best = null;
@@ -99,7 +99,7 @@ public final class CameraCapture {
         try {
             cm.openCamera(camId, deviceCb, handler);
             if (!openLatch.await(timeoutMs, TimeUnit.MILLISECONDS) || deviceRef[0] == null) {
-                throw new Exception("مقدرتش أفتح الكاميرا");
+                throw new Exception("تعذّر فتح الكاميرا");
             }
             final CameraDevice device = deviceRef[0];
 
@@ -111,7 +111,7 @@ public final class CameraCapture {
                 public void onConfigureFailed(CameraCaptureSession s) { sessionLatch.countDown(); }
             }, handler);
             if (!sessionLatch.await(timeoutMs, TimeUnit.MILLISECONDS) || sessionRef[0] == null) {
-                throw new Exception("مقدرتش أجهّز الكاميرا");
+                throw new Exception("تعذّر تجهيز الكاميرا");
             }
             final CameraCaptureSession session = sessionRef[0];
 
@@ -125,7 +125,7 @@ public final class CameraCapture {
             session.capture(still.build(), null, handler);
 
             imageLatch.await(timeoutMs, TimeUnit.MILLISECONDS);
-            if (out[0] == null || out[0].length == 0) throw new Exception("الصورة مجتش من الكاميرا");
+            if (out[0] == null || out[0].length == 0) throw new Exception("لم تصل الصورة من الكاميرا");
             return out[0];
         } finally {
             try { if (sessionRef[0] != null) sessionRef[0].close(); } catch (Throwable t) { }

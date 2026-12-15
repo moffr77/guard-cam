@@ -142,4 +142,31 @@ await test("video upload requires a sane id and caps size", async () => {
   assert.equal(r.status, 413);
 });
 
+
+await test("same event with new media is NOT deduped (video arrives later)", async () => {
+  sent.length = 0;
+  const photoOnly = { to: "user@example.com", id: "ev-media-1", photo: "A".repeat(300) };
+  const withVideo = { to: "user@example.com", id: "ev-media-1", photo: "A".repeat(300), video: "B".repeat(300) };
+  const r1 = await worker.fetch(req("/", { token: TOKEN, body: photoOnly }), env);
+  assert.equal(r1.status, 200);
+  const r2 = await worker.fetch(req("/", { token: TOKEN, body: withVideo }), env);
+  assert.equal(r2.status, 200);
+  assert.notEqual((await r2.json()).duplicate, true);
+  assert.equal(sent.length, 2);
+});
+
+await test("diag upload stores the result and needs a token", async () => {
+  const noTok = await worker.fetch(req("/diag", { body: { items: [] } }), env);
+  assert.equal(noTok.status, 400);
+  const r = await worker.fetch(req("/diag", {
+    token: TOKEN,
+    body: { app: "2.5.4", items: [{ n: "الكاميرا", ok: true, d: "صورة 120 كيلو" }, { n: "البطارية", ok: false, d: "مش مفعّل" }] },
+  }), env);
+  assert.equal(r.status, 200);
+  const stored = JSON.parse(store.get("diag:" + TOKEN));
+  assert.equal(stored.items.length, 2);
+  assert.equal(stored.items[1].ok, false);
+  assert.equal(stored.items[1].n, "البطارية");
+});
+
 console.log("\n" + pass + " اختبار عدّى");

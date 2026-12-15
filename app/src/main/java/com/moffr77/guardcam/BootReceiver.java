@@ -27,7 +27,7 @@ public class BootReceiver extends BroadcastReceiver {
 
             Prefs p = new Prefs(context);
             boolean directBoot = Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action);
-            Store.logBoot(context, action + (p.enabled() ? "" : " (الحماية مقفولة)"));
+            Store.logBoot(context, action + (p.enabled() ? "" : " (الحماية غير مُفعّلة)"));
 
             if (!Rules.bootStart(p)) return;
 

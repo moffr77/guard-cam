@@ -3,31 +3,38 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layoutDirection="rtl"
-    android:background="@color/bg"
-    android:fillViewport="true">
+    android:background="@drawable/bg_screen"
+    android:fillViewport="true"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="20dp"
+        android:paddingTop="26dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="28dp">
 
         <ImageView
-            android:layout_width="96dp"
-            android:layout_height="96dp"
+            android:layout_width="82dp"
+            android:layout_height="82dp"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
+            android:background="@drawable/chip_icon"
             android:contentDescription="شعار التطبيق"
+            android:padding="14dp"
+            android:scaleType="centerInside"
             android:src="@mipmap/ic_launcher" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:gravity="center"
+            android:letterSpacing="0.04"
             android:text="كاشف اللصوص"
             android:textColor="@color/accent"
-            android:textSize="26sp"
+            android:textSize="24sp"
             android:textStyle="bold" />
 
         <TextView
@@ -35,98 +42,115 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:gravity="center"
-            android:text="إعداد أول مرة — دقيقتين وبس"
+            android:text="إعداد أول مرة — دقيقتان فقط"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/divider" />
+
+        <!-- الإيميل -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="18dp"
             android:background="@drawable/card"
             android:orientation="vertical"
             android:padding="16dp">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="إيميلك"
+                android:gravity="right"
+                android:text="بريدك الإلكتروني"
                 android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textSize="15sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="الصور والتسجيلات هتوصلك على الإيميل ده. مفيش حد تاني بيشوفها."
+                android:layout_marginTop="3dp"
+                android:gravity="right"
+                android:lineSpacingExtra="2dp"
+                android:text="تصل الصور والتسجيلات إلى هذا البريد. لا يطّلع عليها أحد غيرك."
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
             <EditText
                 android:id="@+id/edEmail"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="10dp"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/field"
+                android:gravity="right"
                 android:hint="name@gmail.com"
                 android:inputType="textEmailAddress"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:textColor="@color/text_primary"
-                android:textColorHint="#6F6A63"
-                android:textDirection="ltr" />
+                android:textColorHint="@color/text_muted"
+                android:textSize="15sp" />
         </LinearLayout>
 
+        <!-- كلمة المرور -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/card"
             android:orientation="vertical"
             android:padding="16dp">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="كلمة سر التطبيق"
+                android:gravity="right"
+                android:text="كلمة مرور التطبيق"
                 android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textSize="15sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="بتستخدمها لقفل التطبيقات ولإلغاء الحماية. متنساهاش."
+                android:layout_marginTop="3dp"
+                android:gravity="right"
+                android:lineSpacingExtra="2dp"
+                android:text="تُستخدم لقفل التطبيقات ولإلغاء الحماية. لا تنسها."
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
             <EditText
                 android:id="@+id/edPass"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="10dp"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/field"
-                android:hint="٤ أرقام أو أكتر"
+                android:gravity="right"
+                android:hint="٤ أرقام أو أكثر"
                 android:inputType="textPassword"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:textColor="@color/text_primary"
-                android:textColorHint="#6F6A63" />
+                android:textColorHint="@color/text_muted"
+                android:textSize="15sp" />
 
             <EditText
                 android:id="@+id/edPass2"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="10dp"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
                 android:background="@drawable/field"
-                android:hint="تأكيد كلمة السر"
+                android:gravity="right"
+                android:hint="تأكيد كلمة المرور"
                 android:inputType="textPassword"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:textColor="@color/text_primary"
-                android:textColorHint="#6F6A63" />
+                android:textColorHint="@color/text_muted"
+                android:textSize="15sp" />
         </LinearLayout>
 
         <TextView
@@ -134,27 +158,27 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
+            android:gravity="right"
+            android:lineSpacingExtra="2dp"
             android:textColor="@color/red"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/btnSaveSetup"
+            style="@style/GoldButton"
             android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/btn_primary"
-            android:text="حفظ ومتابعة"
-            android:textColor="@color/on_accent"
-            android:textSize="17sp"
-            android:textStyle="bold" />
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:text="حفظ ومتابعة" />
 
+        <!-- تأكيد البريد -->
         <LinearLayout
             android:id="@+id/boxVerify"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:background="@drawable/card"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/card_alert"
             android:orientation="vertical"
             android:padding="16dp"
             android:visibility="gone">
@@ -162,9 +186,10 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="تأكيد الإيميل (كود ٦ أرقام)"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
+                android:gravity="right"
+                android:text="تأكيد البريد (رمز من ٦ أرقام)"
+                android:textColor="@color/accent_light"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -172,35 +197,34 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="بنبعتلك كود على إيميلك عشان نتأكد إنه بتاعك — الأحداث هتوصلك عليه بس."
+                android:gravity="right"
+                android:lineSpacingExtra="2dp"
+                android:text="نرسل رمزاً إلى بريدك للتأكد من ملكيته — ستصل الأحداث إليه فقط."
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
             <EditText
                 android:id="@+id/edVerifyCode"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="52dp"
                 android:layout_marginTop="10dp"
                 android:background="@drawable/field"
+                android:gravity="center"
                 android:hint="123456"
                 android:inputType="number"
+                android:letterSpacing="0.2"
                 android:maxLength="6"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
                 android:textColor="@color/text_primary"
-                android:textColorHint="#6F6A63"
-                android:textDirection="ltr" />
+                android:textColorHint="@color/text_muted"
+                android:textSize="18sp" />
 
             <Button
                 android:id="@+id/btnVerify"
+                style="@style/GoldButton"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/btn_primary"
-                android:text="تأكيد الكود"
-                android:textColor="@color/on_accent"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:text="تأكيد الرمز" />
 
             <Button
                 android:id="@+id/btnResend"
@@ -208,7 +232,8 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/btn_dark"
-                android:text="ابعت الكود تاني"
+                android:stateListAnimator="@null"
+                android:text="إعادة إرسال الرمز"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
         </LinearLayout>

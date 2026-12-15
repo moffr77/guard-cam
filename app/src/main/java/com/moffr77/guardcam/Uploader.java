@@ -24,14 +24,14 @@ public final class Uploader {
     /** نفس الإرسال بمهل مخصصة (بنستخدمها وقت إطفاء التليفون: ثواني بس). */
     public static String send(Context ctx, Attempt a, int connectMs, int readMs) {
         String endpoint = new Prefs(ctx).endpoint();
-        if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "مفيش عنوان سيرفر مضبوط";
-        if (!endpoint.toLowerCase(java.util.Locale.US).startsWith("https://")) return "عنوان السيرفر لازم يكون https";
+        if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "لا يوجد عنوان خادم مضبوط";
+        if (!endpoint.toLowerCase(java.util.Locale.US).startsWith("https://")) return "يجب أن يكون عنوان الخادم https";
         HttpURLConnection conn = null;
         try {
             JSONObject body = new JSONObject();
             Prefs prefs = new Prefs(ctx);
             String to = prefs.email();
-            if (to == null || to.trim().length() == 0) return "مفيش إيميل مسجّل في التطبيق";
+            if (to == null || to.trim().length() == 0) return "لا يوجد بريد مسجّل في التطبيق";
             body.put("app", "guardcam");
             body.put("version", Config.VERSION);
             body.put("to", to.trim());
@@ -88,6 +88,10 @@ public final class Uploader {
             InputStream is = code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream();
             String text = readAll(is);
             if (code >= 200 && code < 300) return null;
+            if (code == 403 && text.contains("bound to a different email")) {
+                try { new Prefs(ctx).setTokenVerified(false); } catch (Throwable t) { }
+                return human("bound to a different email");
+            }
             return "HTTP " + code + ": " + trim(text);
         } catch (Throwable t) {
             return String.valueOf(t.getMessage() == null ? t.toString() : t.getMessage());
@@ -101,9 +105,39 @@ public final class Uploader {
         return postJson(ctx, "/register", "{\"email\":\"" + clean(email) + "\"}");
     }
 
-    /** تأكيد الكود: التوكن بيتقفل على الإيميل. null معناها تمام. */
-    public static String verify(Context ctx, String code) {
-        return postJson(ctx, "/verify", "{\"code\":\"" + clean(code) + "\"}");
+    /**
+     * تأكيد الكود: التوكن بيتقفل على الإيميل اللي السيرفر رجّعه.
+     * بيرجّع [الخطأ, الإيميل] — الخطأ null معناها تمام.
+     */
+    public static String[] verify(Context ctx, String code) {
+        String[] body = new String[1];
+        String err = postJson(ctx, "/verify", "{\"code\":\"" + clean(code) + "\"}", body);
+        if (err != null) return new String[] { human(err), "" };
+        String email = "";
+        try {
+            JSONObject o = new JSONObject(body[0] == null ? "{}" : body[0]);
+            email = o.optString("email", "");
+        } catch (Throwable t) { }
+        if (email.length() == 0) return new String[] { "لم يُعِد الخادم البريد الإلكتروني", "" };
+        // مصدر واحد للحقيقة: الإرسال يروح على نفس الإيميل اللي التوكن اتقفل عليه
+        Prefs p = new Prefs(ctx);
+        p.setEmail(email);
+        p.setTokenEmail(email);
+        p.setTokenVerified(true);
+        return new String[] { null, email };
+    }
+
+    /** بيحوّل أخطاء السيرفر لنص عربي مفهوم للمستخدم. */
+    public static String human(String serverError) {
+        if (serverError == null) return "";
+        String e = serverError;
+        if (e.contains("bound to a different email")) return "تغيّر البريد — أعد تأكيد الرمز من الإعدادات";
+        if (e.contains("no pending code")) return "لا يوجد رمز صالح — اضغط «إعادة إرسال الرمز»";
+        if (e.contains("wrong code")) return "الرمز غير صحيح — حاول مرة أخرى";
+        if (e.contains("invalid code format")) return "يجب أن يتكون الرمز من ٦ أرقام";
+        if (e.contains("too many")) return "محاولات كثيرة — انتظر قليلاً ثم حاول مرة أخرى";
+        if (e.contains("invalid email") || e.contains("invalid recipient")) return "البريد الإلكتروني غير صحيح";
+        return e;
     }
 
     private static String clean(String s) {
@@ -118,9 +152,13 @@ public final class Uploader {
     }
 
     private static String postJson(Context ctx, String path, String jsonBody) {
+        return postJson(ctx, path, jsonBody, null);
+    }
+
+    private static String postJson(Context ctx, String path, String jsonBody, String[] outBody) {
         String endpoint = new Prefs(ctx).endpoint();
-        if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "مفيش عنوان سيرفر مضبوط";
-        if (!endpoint.toLowerCase(java.util.Locale.US).startsWith("https://")) return "عنوان السيرفر لازم يكون https";
+        if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "لا يوجد عنوان خادم مضبوط";
+        if (!endpoint.toLowerCase(java.util.Locale.US).startsWith("https://")) return "يجب أن يكون عنوان الخادم https";
         HttpURLConnection conn = null;
         try {
             String base = endpoint.endsWith("/") ? endpoint.substring(0, endpoint.length() - 1) : endpoint;
@@ -139,7 +177,10 @@ public final class Uploader {
             os.close();
             int code = conn.getResponseCode();
             String text = readAll(code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream());
-            if (code >= 200 && code < 300) return null;
+            if (code >= 200 && code < 300) {
+                if (outBody != null) outBody[0] = text;
+                return null;
+            }
             return "HTTP " + code + ": " + trim(text);
         } catch (Throwable t) {
             return String.valueOf(t.getMessage() == null ? t.toString() : t.getMessage());
@@ -148,11 +189,29 @@ public final class Uploader {
         }
     }
 
+    /** بيبعت نتيجة الفحص التلقائي للسيرفر (عشان نقدر نراجعها من غير سكرين شوت). */
+    public static void postDiag(Context ctx, java.util.List<AutoCheck.Item> items) {
+        try {
+            org.json.JSONArray arr = new org.json.JSONArray();
+            for (int i = 0; i < items.size(); i++) {
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("n", items.get(i).name);
+                o.put("ok", items.get(i).ok);
+                o.put("d", items.get(i).detail);
+                arr.put(o);
+            }
+            org.json.JSONObject body = new org.json.JSONObject();
+            body.put("app", Config.VERSION);
+            body.put("items", arr);
+            postJson(ctx, "/diag", body.toString());
+        } catch (Throwable t) { }
+    }
+
     /** بيتأكد إن سيرفر الإرسال بيرد. null معناها تمام. */
     public static String ping(Context ctx) {
         String endpoint = new Prefs(ctx).endpoint();
-        if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "مفيش عنوان سيرفر مضبوط";
-        if (!endpoint.toLowerCase(java.util.Locale.US).startsWith("https://")) return "عنوان السيرفر لازم يكون https";
+        if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "لا يوجد عنوان خادم مضبوط";
+        if (!endpoint.toLowerCase(java.util.Locale.US).startsWith("https://")) return "يجب أن يكون عنوان الخادم https";
         HttpURLConnection conn = null;
         try {
             URL url = new URL(endpoint);

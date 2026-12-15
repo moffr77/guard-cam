@@ -155,10 +155,10 @@ public class DiagnosticActivity extends Activity {
             else bad++;
         }
         if (bad == 0) {
-            summary.setText("كل حاجة تمام (" + ok + " فحص)");
+            summary.setText("كل الفحوصات سليمة (" + ok + " فحص)");
             summary.setTextColor(0xFF3FB950);
         } else {
-            summary.setText("فيه " + bad + " حاجة محتاجة تظبيط من " + (ok + bad) + " فحص");
+            summary.setText("فيه " + bad + " بند بحاجة إلى ضبط من " + (ok + bad) + " فحص");
             summary.setTextColor(0xFFE05353);
         }
     }
@@ -171,51 +171,55 @@ public class DiagnosticActivity extends Activity {
         // نتايج الفحص التلقائي اللي اشتغل أول ما التطبيق فتح
         List<AutoCheck.Item> auto = AutoCheck.last(this);
         if (!auto.isEmpty()) {
-            addRow("⏱ الفحص التلقائي", "اتعمل لوحده أول ما التطبيق فتح — النتايج تحت", null, null, null);
+            addRow("◷ الفحص التلقائي", "نُفِّذ تلقائياً عند فتح التطبيق — النتائج أدناه", null, null, null);
             for (int i = 0; i < auto.size(); i++) {
                 AutoCheck.Item it = auto.get(i);
                 addRow(it.name, it.detail, Boolean.valueOf(it.ok), null, null);
             }
         }
+        String mediaErr = prefs.mediaError();
+        if (mediaErr != null && mediaErr.length() > 0) {
+            addRow("♪ آخر خطأ تسجيل", mediaErr, Boolean.FALSE, null, null);
+        }
         addRow("▣ توكن الجهاز",
                 prefs.tokenVerified()
-                        ? ("متأكد على " + prefs.tokenEmail() + " — الأحداث بتتبعت عليه بس")
-                        : "لسه ما اتأكدش — من الإعدادات ← الإعداد الأولي، اكتب كود التأكيد",
+                        ? ("مؤكَّد على " + prefs.tokenEmail() + " — تُرسَل الأحداث إليه فقط")
+                        : "لم يُؤكَّد بعد — من الإعدادات ← الإعداد الأولي، أدخل رمز التأكيد",
                 prefs.tokenVerified() ? Boolean.TRUE : null, null, null);
 
-        addRow("📷 صلاحية الكاميرا", "بتصوّر اللي بيفتح التليفون من الكاميرا الأمامية", has(Manifest.permission.CAMERA), null, null);
-        addRow("♪ صلاحية المايك", "بتسجّل الصوت وقت المحاولات", has(Manifest.permission.RECORD_AUDIO), null, null);
-        addRow("⌖ صلاحية الموقع", "بترفع مكان التليفون وقت الحدث",
+        addRow("◎ صلاحية الكاميرا", "تلتقط صورة لمن يفتح الجهاز بالكاميرا الأمامية", has(Manifest.permission.CAMERA), null, null);
+        addRow("♪ صلاحية المايك", "تسجّل الصوت أثناء المحاولات", has(Manifest.permission.RECORD_AUDIO), null, null);
+        addRow("⌖ صلاحية الموقع", "ترفع موقع الجهاز عند وقوع الحدث",
                 has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION), null, null);
-        addRow("✉ صلاحية الإشعارات", "الإشعار اللي بيوصلك وقت الحدث",
+        addRow("✉ صلاحية الإشعارات", "الإشعار الذي يصلك عند وقوع الحدث",
                 Build.VERSION.SDK_INT < 33 ? Boolean.TRUE : has("android.permission.POST_NOTIFICATIONS"), null, null);
-        addRow("▣ صلاحية الشريحة", "عشان نعرف لو الشريحة اتغيرت", has(Manifest.permission.READ_PHONE_STATE), null, null);
-        addRow("🛡 صلاحية مدير الجهاز", "بها بنعرف المحاولات الغلط ونمنع إلغاء التثبيت", adminActive(), null, null);
-        addRow("▶ الخدمة شغالة", "خدمة الحماية في الخلفية", serviceRunning(), null, null);
-        addRow("⏱ استثناء البطارية", "عشان النظام ما يقفلش الخدمة", batteryOk(), null, null);
-        addRow("✉ SMS لو مفيش إنترنت",
+        addRow("▣ صلاحية الشريحة", "لمعرفة تغيّر الشريحة", has(Manifest.permission.READ_PHONE_STATE), null, null);
+        addRow("◈ صلاحية مدير الجهاز", "لمعرفة المحاولات الخاطئة ومنع إلغاء التثبيت", adminActive(), null, null);
+        addRow("▶ الخدمة تعمل", "خدمة الحماية في الخلفية", serviceRunning(), null, null);
+        addRow("◷ استثناء البطارية", "لمنع النظام من إيقاف الخدمة", batteryOk(), null, null);
+        addRow("✉ رسالة SMS عند انقطاع الإنترنت",
                 prefs.smsFallback()
-                        ? (SmsFallback.canSend(this) ? "مفعّل ورقم الأمان متسجل" : "مفعّل بس الرقم أو الصلاحية ناقصة")
-                        : "مقفول (اختياري) — تفعّله من الإعدادات",
+                        ? (SmsFallback.canSend(this) ? "مفعّل ورقم الأمان مسجّل" : "مفعّل لكن الرقم أو الصلاحية ناقصة")
+                        : "مقفل (اختياري) — يُفعَّل من الإعدادات",
                 prefs.smsFallback() ? Boolean.valueOf(SmsFallback.canSend(this)) : null, null, null);
 
-        addRow("📷 تجربة الكاميرا", "بيصوّر صورة فعلية دلوقتي", null, "جرّب الكاميرا", new View.OnClickListener() {
+        addRow("◎ تجربة الكاميرا", "تلتقط صورة فعلية الآن", null, "تجربة الكاميرا", new View.OnClickListener() {
             public void onClick(View v) { testCamera(); }
         });
-        addRow("♪ تجربة المايك", "بيسجّل ٣ ثواني ويشغّلهم لك", null, "جرّب المايك", new View.OnClickListener() {
+        addRow("♪ تجربة المايك", "تسجّل ٣ ثوانٍ ثم تُشغّلها لك", null, "تجربة الميكروفون", new View.OnClickListener() {
             public void onClick(View v) { testMic(); }
         });
-        addRow("⌖ تجربة الموقع", "بيجيب قراءة حقيقية ويقول مصدرها", null, "جرّب الموقع", new View.OnClickListener() {
+        addRow("⌖ تجربة الموقع", "تجلب قراءة حقيقية وتذكر مصدرها", null, "تجربة الموقع", new View.OnClickListener() {
             public void onClick(View v) { testLocation(); }
         });
-        addRow("✉ تجربة السيرفر", "بيتأكد إن سيرفر الإرسال بيرد", null, "اختبر السيرفر", new View.OnClickListener() {
+        addRow("✉ تجربة السيرفر", "تتحقق من استجابة خادم الإرسال", null, "اختبار الخادم", new View.OnClickListener() {
             public void onClick(View v) { testServer(); }
         });
-        addRow("➤ تجربة الإرسال الكامل", "هيبعتلك إيميل تجريبي عليه صورة لو اتصورت", null, "ابعت تجربة", new View.OnClickListener() {
+        addRow("➤ تجربة الإرسال الكامل", "يرسل بريداً تجريبياً مع صورة إن التُقطت", null, "إرسال تجربة", new View.OnClickListener() {
             public void onClick(View v) { testSend(); }
         });
-        addRow("▣ بيانات الشريحة", "المشغّل والرقم اللي التطبيق شايفه", null, null, null);
-        addRow("🗂 التخزين", "عدد الأحداث وحجم الملفات على التليفون", null, null, null);
+        addRow("▣ بيانات الشريحة", "المشغّل والرقم الذي يقرأه التطبيق", null, null, null);
+        addRow("▤ التخزين", "عدد الأحداث وحجم الملفات على الجهاز", null, null, null);
         addRow("⇄ الشبكة", "نوع الاتصال الحالي", null, null, null);
 
         refreshStates();
@@ -242,7 +246,7 @@ public class DiagnosticActivity extends Activity {
             store.detail.setText(storageInfo());
             Row net = rows.get(i++);
             boolean online = Net.online(this);
-            net.detail.setText(online ? ("متصل • " + Net.describe(this)) : "مفيش إنترنت دلوقتي");
+            net.detail.setText(online ? ("متصل • " + Net.describe(this)) : "لا يوجد إنترنت الآن");
             paint(net, online);
         } catch (Throwable t) { }
     }
@@ -295,9 +299,9 @@ public class DiagnosticActivity extends Activity {
                 }
             }
             TelephonyManager tm = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
-            return tm == null ? "مش قادر أقرأ الشريحة" : String.valueOf(tm.getNetworkOperatorName());
+            return tm == null ? "تعذّرت قراءة الشريحة" : String.valueOf(tm.getNetworkOperatorName());
         } catch (Throwable t) {
-            return "مش قادر أقرأ الشريحة";
+            return "تعذّرت قراءة الشريحة";
         }
     }
 
@@ -310,7 +314,7 @@ public class DiagnosticActivity extends Activity {
             if (files != null) for (int i = 0; i < files.length; i++) bytes += files[i].length();
             return list.size() + " حدث محفوظ • " + String.format(Locale.US, "%.1f", bytes / 1048576.0) + " ميجا";
         } catch (Throwable t) {
-            return "مش قادر أقرأ التخزين";
+            return "تعذّرت قراءة التخزين";
         }
     }
 
@@ -318,7 +322,7 @@ public class DiagnosticActivity extends Activity {
 
     private void testCamera() {
         final Row row = rows.get(9);
-        row.detail.setText("بصوّر...");
+        row.detail.setText("جارٍ التصوير...");
         new Thread(new Runnable() {
             public void run() {
                 try {
@@ -326,7 +330,7 @@ public class DiagnosticActivity extends Activity {
                     runOnUiThread(new Runnable() {
                         public void run() {
                             if (jpeg == null || jpeg.length < 1000) {
-                                row.detail.setText("الكاميرا رجعت صورة فاضية — يمكن الكاميرا مشغولة");
+                                row.detail.setText("الكاميرا أعادت صورة فارغة — ربما الكاميرا مشغولة");
                                 paint(row, Boolean.FALSE);
                                 return;
                             }
@@ -339,7 +343,7 @@ public class DiagnosticActivity extends Activity {
                                 Bitmap bmp = MainActivity.decode(f.getAbsolutePath(), 600);
                                 showPhoto(bmp);
                             } catch (Throwable t) { }
-                            row.detail.setText("شغالة — الصورة " + (jpeg.length / 1024) + " كيلو (اتعرضت تحت)");
+                            row.detail.setText("تعمل — الصورة " + (jpeg.length / 1024) + " كيلوبايت (معروضة أدناه)");
                             paint(row, Boolean.TRUE);
                         }
                     });
@@ -367,7 +371,7 @@ public class DiagnosticActivity extends Activity {
 
     private void testMic() {
         final Row row = rows.get(10);
-        row.detail.setText("بسجّل ٣ ثواني...");
+        row.detail.setText("جارٍ التسجيل ٣ ثوانٍ...");
         new Thread(new Runnable() {
             public void run() {
                 try {
@@ -379,11 +383,11 @@ public class DiagnosticActivity extends Activity {
                     runOnUiThread(new Runnable() {
                         public void run() {
                             if (size < 2000) {
-                                row.detail.setText("التسجيل طلع فاضي — المايك مش شغال أو مستخدم في تطبيق تاني");
+                                row.detail.setText("التسجيل فارغ — الميكروفون لا يعمل أو مستخدم في تطبيق آخر");
                                 paint(row, Boolean.FALSE);
                                 return;
                             }
-                            row.detail.setText("شغالة — سجّلت " + (size / 1024) + " كيلو، بسمّعك دلوقتي");
+                            row.detail.setText("تعمل — سجّلت " + (size / 1024) + " كيلوبايت، يتم تشغيله الآن");
                             paint(row, Boolean.TRUE);
                         }
                     });
@@ -412,19 +416,19 @@ public class DiagnosticActivity extends Activity {
 
     private void testLocation() {
         final Row row = rows.get(11);
-        row.detail.setText("بدوّر على إشارة...");
+        row.detail.setText("جارٍ البحث عن إشارة...");
         new Thread(new Runnable() {
             public void run() {
                 final LocationCapture.Loc loc = LocationCapture.get(DiagnosticActivity.this, 15000);
                 runOnUiThread(new Runnable() {
                     public void run() {
                         if (loc == null || !loc.hasFix) {
-                            row.detail.setText("مفيش قراءة — اتأكد إن الموقع مفعّل في التليفون");
+                            row.detail.setText("لا توجد قراءة — تأكد من تفعيل الموقع في الجهاز");
                             paint(row, Boolean.FALSE);
                             return;
                         }
                         String acc = loc.accuracyM > 0 ? (" • دقة " + Math.round(loc.accuracyM) + " متر") : "";
-                        String age = loc.ageMs > 60000L ? (" • قديم " + (loc.ageMs / 60000L) + " دقيقة") : "";
+                        String age = loc.ageMs > 60000L ? (" • منذ " + (loc.ageMs / 60000L) + " دقيقة") : "";
                         row.detail.setText(String.format(Locale.US, "%.5f, %.5f", loc.lat, loc.lon)
                                 + " • المصدر: " + loc.sourceText() + acc + age
                                 + (loc.address != null && loc.address.length() > 0 ? "\n" + loc.address : ""));
@@ -437,14 +441,14 @@ public class DiagnosticActivity extends Activity {
 
     private void testServer() {
         final Row row = rows.get(12);
-        row.detail.setText("بتصل بالسيرفر...");
+        row.detail.setText("جارٍ الاتصال بالخادم...");
         new Thread(new Runnable() {
             public void run() {
                 final String res = Uploader.ping(DiagnosticActivity.this);
                 runOnUiThread(new Runnable() {
                     public void run() {
                         boolean ok = res == null;
-                        row.detail.setText(ok ? "السيرفر رد تمام — الإرسال شغال" : ("مشكلة: " + res));
+                        row.detail.setText(ok ? "الخادم استجاب بنجاح — الإرسال يعمل" : ("مشكلة: " + res));
                         paint(row, Boolean.valueOf(ok));
                     }
                 });
@@ -454,7 +458,7 @@ public class DiagnosticActivity extends Activity {
 
     private void testSend() {
         final Row row = rows.get(13);
-        row.detail.setText("ببعت حدث تجريبي...");
+        row.detail.setText("جارٍ إرسال حدث تجريبي...");
         new Thread(new Runnable() {
             public void run() {
                 Attempt a = new Attempt();
@@ -478,7 +482,7 @@ public class DiagnosticActivity extends Activity {
                     public void run() {
                         boolean ok = err == null;
                         row.detail.setText(ok
-                                ? "اتبعت — بص على إيميلك، المفروض تلاقي رسالة «موقع مطلوب» فيها «فحص شامل من التطبيق»"
+                                ? "أُرسل — تفقّد بريدك، يُفترض أن تجد رسالة «موقع مطلوب» تحتوي «فحص شامل من التطبيق»"
                                 : ("فشل: " + err));
                         paint(row, Boolean.valueOf(ok));
                     }

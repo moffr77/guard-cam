@@ -29,6 +29,9 @@ export default {
     if (request.method === "POST" && path === "/verify") {
       return verifyDevice(request, env);
     }
+    if (request.method === "POST" && path === "/diag") {
+      return storeDiag(request, env);
+    }
     if (request.method === "GET") return json({ ok: true, service: "kashef-ellosoos-mail", v: "token-3", path: path }, 200);
     if (request.method !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
 
@@ -76,13 +79,6 @@ export default {
       return json({ ok: false, error: "daily mail cap reached" }, 429);
     }
 
-    // منع تكرار نفس الحدث (نفس الـid) لو التطبيق حاول يبعته مرتين
-    const evId = typeof data.id === "string" ? data.id.slice(0, 64) : "";
-    if (evId && env.VIDEOS) {
-      try {
-        if (await env.VIDEOS.get(`seen:${evId}`)) return json({ ok: true, duplicate: true }, 200);
-      } catch (e) { }
-    }
 
     const kind = typeof data.kind === "string" ? data.kind.slice(0, 40) : "unlock";
     if (typeof data.note === "string" && data.note.length > 600) data.note = data.note.slice(0, 600);
@@ -101,10 +97,20 @@ export default {
     const subject = subjectFor(kind, data.time);
     const html = htmlFor(kind, data, attachments.length, videoUrl);
 
+    // منع تكرار نفس الحدث (نفس الـid + نفس الوسائط) لو التطبيق حاول يبعته مرتين.
+    // بنفرّق بين «حدث بصور» و«نفس الحدث بالفيديو» عشان الفيديو اللي بيخلص بعدين يوصل.
+    const evId = typeof data.id === "string" ? data.id.slice(0, 64) : "";
+    const evKey = evId ? evId + (attachments.length ? ":m" + attachments.length : ":n") : "";
+    if (evKey && env.VIDEOS) {
+      try {
+        if (await env.VIDEOS.get(`seen:${evKey}`)) return json({ ok: true, duplicate: true }, 200);
+      } catch (e) { }
+    }
+
     const sent = await sendMail(env, to, subject, html, `${subject}\n${data.address || ""}`, attachments);
     if (!sent.ok) return json({ ok: false, error: sent.error }, 502);
-    if (evId && env.VIDEOS) {
-      try { await env.VIDEOS.put(`seen:${evId}`, "1", { expirationTtl: 3600 }); } catch (e) { }
+    if (evKey && env.VIDEOS) {
+      try { await env.VIDEOS.put(`seen:${evKey}`, "1", { expirationTtl: 3600 }); } catch (e) { }
     }
     return json({ ok: true, via: sent.via, id: sent.id || null }, 200);
   },
@@ -194,6 +200,27 @@ async function verifyDevice(request, env) {
     return json({ ok: false, error: "storage error" }, 502);
   }
   return json({ ok: true, email: p.email }, 200);
+}
+
+/** بيخزّن نتيجة الفحص التلقائي بتاع الجهاز عشان نقدر نراجعها. */
+async function storeDiag(request, env) {
+  const token = deviceToken(request);
+  if (!token) return json({ ok: false, error: "missing device token" }, 400);
+  if (!(await allowKV(env, "diag", token, 6))) return json({ ok: false, error: "too many diag uploads" }, 429);
+  let data;
+  try { data = await request.json(); } catch (e) { return json({ ok: false, error: "bad json" }, 400); }
+  const items = Array.isArray(data.items) ? data.items.slice(0, 40).map((it) => ({
+    n: String((it && it.n) || "").slice(0, 60),
+    ok: !!(it && it.ok),
+    d: String((it && it.d) || "").slice(0, 160),
+  })) : [];
+  const rec = JSON.stringify({ at: Date.now(), app: String(data.app || "").slice(0, 20), items });
+  try {
+    await env.VIDEOS.put("diag:" + token, rec, { expirationTtl: 60 * 60 * 24 * 30 });
+  } catch (e) {
+    return json({ ok: false, error: "storage error" }, 502);
+  }
+  return json({ ok: true }, 200);
 }
 
 async function remember(env, key) {

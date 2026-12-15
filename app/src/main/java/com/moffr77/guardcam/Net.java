@@ -38,16 +38,16 @@ public final class Net {
             if (cm == null) return "";
             if (android.os.Build.VERSION.SDK_INT >= 23) {
                 Network n = cm.getActiveNetwork();
-                if (n == null) return "مفيش شبكة";
+                if (n == null) return "لا توجد شبكة";
                 NetworkCapabilities caps = cm.getNetworkCapabilities(n);
                 if (caps == null) return "شبكة غير معروفة";
                 if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return "Wi-Fi";
-                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return "بيانات الموبايل";
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return "بيانات الجوال";
                 if (caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) return "إيثرنت";
                 return "شبكة";
             }
             NetworkInfo info = cm.getActiveNetworkInfo();
-            return info == null ? "مفيش شبكة" : String.valueOf(info.getTypeName());
+            return info == null ? "لا توجد شبكة" : String.valueOf(info.getTypeName());
         } catch (Throwable t) {
             return "";
         }

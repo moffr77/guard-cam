@@ -14,6 +14,9 @@ public class Prefs {
         sp = Store.prefs(c);
     }
 
+    public boolean permAsked() { return sp.getBoolean("permAsked", false); }
+    public void setPermAsked(boolean v) { sp.edit().putBoolean("permAsked", v).apply(); }
+
     public boolean enabled() { return sp.getBoolean("enabled", false); }
     public void setEnabled(boolean v) { sp.edit().putBoolean("enabled", v).apply(); }
 
@@ -38,6 +41,10 @@ public class Prefs {
     public String tokenEmail() { return sp.getString("tokenEmail", ""); }
     public void setTokenEmail(String v) { sp.edit().putString("tokenEmail", v == null ? "" : v).apply(); }
 
+    /** آخر خطأ حصل في تشغيل الكاميرا/المايك/الفيديو — بيظهر في فحص شامل. */
+    public String mediaError() { return sp.getString("mediaError", ""); }
+    public void setMediaError(String v) { sp.edit().putString("mediaError", v == null ? "" : v).apply(); }
+
     public String autoCheckJson() { return sp.getString("autoCheckJson", ""); }
     public long autoCheckAt() { return sp.getLong("autoCheckAt", 0L); }
     public void setAutoCheck(String json, long at) {
@@ -59,7 +66,7 @@ public class Prefs {
     public void setVideoSeconds(int v) { sp.edit().putInt("videoSeconds", v).apply(); }
 
     /** إرسال SMS لرقم الأمان لو مفيش إنترنت وقت الحدث (اختياري، بيتحسب على باقة المستخدم). */
-    public boolean smsFallback() { return sp.getBoolean("smsFallback", false); }
+    public boolean smsFallback() { return sp.getBoolean("smsFallback", true); }
     public void setSmsFallback(boolean v) { sp.edit().putBoolean("smsFallback", v).apply(); }
 
     public String smsNumber() { return sp.getString("smsNumber", ""); }

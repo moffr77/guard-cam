@@ -29,10 +29,10 @@ public class FeatureToggleTest {
     }
 
     @Test
-    public void sevenFeatureCardsEachWithASwitch() {
+    public void everyFeatureCardHasASwitch() {
         Activity a = Robolectric.buildActivity(MainActivity.class).setup().get();
         ViewGroup grid = grid(a);
-        assertEquals("عدد كروت الميزات", 7, grid.getChildCount());
+        assertEquals("عدد كروت الميزات", 8, grid.getChildCount());
         for (int i = 0; i < grid.getChildCount(); i++) {
             View card = grid.getChildAt(i);
             Switch sw = (Switch) card.findViewById(R.id.featSwitch);

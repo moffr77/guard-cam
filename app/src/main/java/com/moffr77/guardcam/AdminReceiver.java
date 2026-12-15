@@ -53,7 +53,7 @@ public class AdminReceiver extends DeviceAdminReceiver {
                 Intent rep = new Intent(context, GuardService.class);
                 rep.setAction(GuardService.ACTION_CAPTURE);
                 rep.putExtra("kind", "repeat");
-                rep.putExtra("note", "محاولة فتح متكررة: " + repeats + " محاولة في 10 دقايق");
+                rep.putExtra("note", "محاولة فتح متكررة: " + repeats + " محاولة في ١٠ دقائق");
                 context.startService(rep);
                 return;
             }
@@ -89,7 +89,7 @@ public class AdminReceiver extends DeviceAdminReceiver {
 
     @Override
     public CharSequence onDisableRequested(Context context, Intent intent) {
-        return "لو ألغيت صلاحية مدير الجهاز، كاشف اللصوص مش هيقدر يراقب المحاولات الغلط، والتطبيق ممكن يتشال من غير كلمة السر. متأكد؟";
+        return "إذا ألغيت صلاحية مدير الجهاز فلن يتمكن كاشف اللصوص من رصد المحاولات الخاطئة، ويمكن إزالة التطبيق دون كلمة المرور. هل أنت متأكد؟";
     }
 
     @Override

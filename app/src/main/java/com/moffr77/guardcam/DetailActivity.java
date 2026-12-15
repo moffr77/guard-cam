@@ -60,7 +60,7 @@ public class DetailActivity extends Activity {
             String note = attempt.note == null || attempt.note.length() == 0 ? "" : attempt.note + "\n";
             place.setText(note + attempt.address);
         } else if (attempt.note == null || attempt.note.length() == 0) {
-            place.setText(attempt.hasLoc ? "عنوان تقديري غير متاح" : "مكان غير معروف");
+            place.setText(attempt.hasLoc ? "العنوان التقديري غير متاح" : "مكان غير معروف");
         }
 
         if (attempt.hasLoc) {
@@ -74,10 +74,10 @@ public class DetailActivity extends Activity {
             coords.setText("الإحداثيات: غير متاحة");
         }
 
-        if ("sms".equals(attempt.status)) state.setText("الحالة: اتبعتت SMS لرقم الأمان (مفيش إنترنت) — " + attempt.error);
-        else if ("sent".equals(attempt.status)) state.setText("الحالة: اتبعتت على الإيميل");
-        else if ("failed".equals(attempt.status)) state.setText("الحالة: الإرسال فشل - " + attempt.error);
-        else state.setText("الحالة: جاري الإرسال");
+        if ("sms".equals(attempt.status)) state.setText("الحالة: أُرسلت رسالة SMS لرقم الأمان (لا يوجد إنترنت) — " + attempt.error);
+        else if ("sent".equals(attempt.status)) state.setText("الحالة: أُرسلت إلى البريد الإلكتروني");
+        else if ("failed".equals(attempt.status)) state.setText("الحالة: فشل الإرسال - " + attempt.error);
+        else state.setText("الحالة: جارٍ الإرسال");
 
         Bitmap bmp = MainActivity.decode(attempt.photoPath, 1600);
         if (bmp != null) photo.setImageBitmap(bmp);
@@ -93,7 +93,7 @@ public class DetailActivity extends Activity {
             btnSave.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     boolean ok = MediaSaver.save(DetailActivity.this, photoFile);
-                    Toast.makeText(DetailActivity.this, ok ? "اتحفظت في المعرض" : "الحفظ فشل", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(DetailActivity.this, ok ? "تم الحفظ في المعرض" : "فشل الحفظ", Toast.LENGTH_SHORT).show();
                 }
             });
             btnShare.setOnClickListener(new View.OnClickListener() {
@@ -117,14 +117,14 @@ public class DetailActivity extends Activity {
             btnLoadMap.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     btnLoadMap.setEnabled(false);
-                    btnLoadMap.setText("بيحمّل الخريطة...");
+                    btnLoadMap.setText("جارٍ تحميل الخريطة...");
                     new Thread(new Runnable() {
                         public void run() {
                             final Bitmap m = loadStaticMap(attempt.lat, attempt.lon);
                             runOnUiThread(new Runnable() {
                                 public void run() {
                                     if (m == null) {
-                                        btnLoadMap.setText("الخريطة مش راضية تحمّل — جرّب تاني");
+                                        btnLoadMap.setText("تعذّر تحميل الخريطة — حاول مرة أخرى");
                                         btnLoadMap.setEnabled(true);
                                         return;
                                     }
@@ -188,7 +188,7 @@ public class DetailActivity extends Activity {
 
         btnResend.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                Toast.makeText(DetailActivity.this, "بيبعتها تاني...", Toast.LENGTH_SHORT).show();
+                Toast.makeText(DetailActivity.this, "جارٍ إعادة الإرسال...", Toast.LENGTH_SHORT).show();
                 new Thread(new Runnable() {
                     public void run() {
                         String err = Uploader.send(DetailActivity.this, attempt);
@@ -211,8 +211,8 @@ public class DetailActivity extends Activity {
         btnDelete.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 new AlertDialog.Builder(DetailActivity.this)
-                        .setMessage("تحذف المحاولة دي؟")
-                        .setPositiveButton("احذف", new DialogInterface.OnClickListener() {
+                        .setMessage("هل تريد حذف هذه المحاولة؟")
+                        .setPositiveButton("حذف", new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface d, int w) {
                                 AttemptStore.remove(DetailActivity.this, attempt);
                                 finish();

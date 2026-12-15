@@ -27,7 +27,7 @@ public class LockActivity extends Activity {
         try {
             name = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)).toString();
         } catch (Throwable t) { }
-        title.setText(gate ? "كاشف اللصوص مقفول" : (name + " مقفول"));
+        title.setText(gate ? "كاشف اللصوص مقفل" : (name + " مقفل"));
 
         findViewById(R.id.btnUnlock).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -40,7 +40,7 @@ public class LockActivity extends Activity {
                     }
                     finish();
                 } else {
-                    Toast.makeText(LockActivity.this, "كلمة السر غلط", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(LockActivity.this, "كلمة المرور غير صحيحة", Toast.LENGTH_SHORT).show();
                     pass.setText("");
                 }
             }

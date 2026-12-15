@@ -43,7 +43,7 @@ public class VideoSession {
             Integer facing = ch.get(CameraCharacteristics.LENS_FACING);
             if (facing != null && facing.intValue() == CameraCharacteristics.LENS_FACING_FRONT) { camId = ids[i]; break; }
         }
-        if (camId == null) throw new Exception("مفيش كاميرا أمامية");
+        if (camId == null) throw new Exception("لا توجد كاميرا أمامية");
 
         file = out;
         thread = new HandlerThread("kashef-video");
@@ -81,7 +81,7 @@ public class VideoSession {
         };
 
         cm.openCamera(camId, cb, handler);
-        if (!openLatch.await(8000, TimeUnit.MILLISECONDS) || deviceRef[0] == null) throw new Exception("مقدرتش أفتح الكاميرا");
+        if (!openLatch.await(8000, TimeUnit.MILLISECONDS) || deviceRef[0] == null) throw new Exception("تعذّر فتح الكاميرا");
         device = deviceRef[0];
 
         List<Surface> targets = new ArrayList<Surface>();

@@ -64,8 +64,10 @@ public class GalleryActivity extends Activity {
 
         if (cells.isEmpty()) {
             empty.setVisibility(View.VISIBLE);
+            empty.setVisibility(View.GONE);
             return;
         }
+        empty.setVisibility(View.GONE);
 
         SimpleDateFormat fmt = new SimpleDateFormat("dd/MM HH:mm", Locale.US);
         LinearLayout row = null;

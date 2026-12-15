@@ -38,14 +38,14 @@ public class SetupActivity extends Activity {
         final String knownMail = existing == null ? "" : existing.trim();
         if (knownMail.length() > 0 && !prefs.tokenVerified()) {
             boxVerify.setVisibility(View.VISIBLE);
-            txtVerifyHint.setText("لو عندك كود على " + knownMail + " اكتبه تحت، أو دوس «ابعت الكود تاني».");
+            txtVerifyHint.setText("إذا وصلك رمز على " + knownMail + " أدخله أدناه، أو اضغط «إعادة إرسال الرمز».");
         }
 
         btnVerify.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 String mail = edEmail.getText().toString().trim();
                 if (!Util.validEmail(mail)) {
-                    Toast.makeText(SetupActivity.this, "اكتب الإيميل الأول فوق", Toast.LENGTH_LONG).show();
+                    Toast.makeText(SetupActivity.this, "أدخل البريد الإلكتروني أولاً", Toast.LENGTH_LONG).show();
                     return;
                 }
                 confirmCode(mail, edCode, txtVerifyHint);
@@ -56,7 +56,7 @@ public class SetupActivity extends Activity {
             public void onClick(View v) {
                 String mail = edEmail.getText().toString().trim();
                 if (!Util.validEmail(mail)) {
-                    Toast.makeText(SetupActivity.this, "اكتب الإيميل الأول فوق", Toast.LENGTH_LONG).show();
+                    Toast.makeText(SetupActivity.this, "أدخل البريد الإلكتروني أولاً", Toast.LENGTH_LONG).show();
                     return;
                 }
                 sendCode(mail, txtVerifyHint);
@@ -69,13 +69,19 @@ public class SetupActivity extends Activity {
                 String p1 = edPass.getText().toString();
                 String p2 = edPass2.getText().toString();
                 if (!Util.validEmail(mail)) {
-                    show(error, "اكتب إيميل صحيح زي name@gmail.com");
+                    show(error, "أدخل بريداً صحيحاً مثل name@gmail.com");
                     return;
                 }
                 boolean hasPass = prefs.pass() != null && prefs.pass().indexOf(':') > 0;
                 if (!hasPass || p1.length() > 0 || p2.length() > 0) {
-                    if (p1.length() < 4) { show(error, "كلمة السر ٤ حروف/أرقام على الأقل"); return; }
-                    if (!p1.equals(p2)) { show(error, "كلمة السر والتأكيد مش زي بعض"); return; }
+                    if (p1.length() < 4) { show(error, "كلمة المرور ٤ أحرف أو أرقام على الأقل"); return; }
+                    if (!p1.equals(p2)) { show(error, "كلمة المرور والتأكيد غير متطابقين"); return; }
+                }
+                String prev = prefs.email();
+                if (prev == null || !prev.equalsIgnoreCase(mail)) {
+                    // الإيميل اتغيّر: التأكيد القديم ما بقاش صالح، فلازم كود جديد
+                    prefs.setTokenVerified(false);
+                    prefs.setTokenEmail("");
                 }
                 prefs.setEmail(mail);
                 if (p1.length() > 0) {
@@ -89,7 +95,7 @@ public class SetupActivity extends Activity {
                     return;
                 }
                 boxVerify.setVisibility(View.VISIBLE);
-                txtVerifyHint.setText("بنبعت كود على " + mail + " ...");
+                txtVerifyHint.setText("جارٍ إرسال رمز إلى " + mail + " ...");
                 sendCode(mail, txtVerifyHint);
             }
         });
@@ -102,9 +108,9 @@ public class SetupActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     public void run() {
                         if (err == null) {
-                            hint.setText("بعتنالك كود ٦ أرقام على " + mail + " — اكتبه تحت. لو مش لاقيه، دوس «ابعت الكود تاني».");
+                            hint.setText("أُرسل إليك رمز من ٦ أرقام على " + mail + " — أدخله أدناه. إن لم تجده، اضغط «إعادة إرسال الرمز».");
                         } else {
-                            hint.setText("مقدرتش أبعت الكود: " + err + "\nلو النت شغال جرّب «ابعت الكود تاني».");
+                            hint.setText("تعذّر إرسال الرمز: " + err + "\nإذا كان الاتصال يعمل فجرّب «إعادة إرسال الرمز».");
                         }
                     }
                 });
@@ -115,23 +121,33 @@ public class SetupActivity extends Activity {
     private void confirmCode(final String mail, final EditText edCode, final TextView hint) {
         String code = edCode.getText().toString().trim();
         if (code.length() != 6) {
-            hint.setText("اكتب الكود ٦ أرقام");
+            hint.setText("أدخل الرمز المكوّن من ٦ أرقام");
             return;
         }
-        hint.setText("بتأكد الكود...");
+        hint.setText("جارٍ التحقق من الرمز...");
         new Thread(new Runnable() {
             public void run() {
-                final String err = Uploader.verify(SetupActivity.this, code);
+                final String[] res = Uploader.verify(SetupActivity.this, code);
+                final String err = res[0];
+                final String boundEmail = res[1];
                 runOnUiThread(new Runnable() {
                     public void run() {
                         if (err == null) {
-                            prefs.setTokenVerified(true);
-                            prefs.setTokenEmail(mail);
-                            Toast.makeText(SetupActivity.this, "الإيميل اتأكد — الأحداث هتوصلك عليه", Toast.LENGTH_LONG).show();
+                            // كل حاجة مفعّلة من أول تشغيل: نشغّل الحماية على طول
+                            prefs.setEnabled(true);
+                            try {
+                                Intent svc = new Intent(SetupActivity.this, GuardService.class);
+                                svc.setAction(GuardService.ACTION_START);
+                                if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
+                                else startService(svc);
+                            } catch (Throwable t) { }
+                            // Uploader.verify ظبّط الإيميل والتوكن على نفس القيمة
+                            Toast.makeText(SetupActivity.this,
+                                    "تم تأكيد البريد — ستصل الأحداث إلى " + boundEmail, Toast.LENGTH_LONG).show();
                             startActivity(new Intent(SetupActivity.this, MainActivity.class));
                             finish();
                         } else {
-                            hint.setText("الكود مش صح أو انتهت صلاحيته: " + err);
+                            hint.setText("الرمز غير صحيح أو انتهت صلاحيته: " + err);
                         }
                     }
                 });

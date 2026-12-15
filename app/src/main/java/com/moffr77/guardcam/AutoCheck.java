@@ -42,11 +42,11 @@ public final class AutoCheck {
         Prefs p = new Prefs(ctx);
 
         add(out, "الكاميرا (صلاحية)", has(ctx, android.Manifest.permission.CAMERA), has(ctx, android.Manifest.permission.CAMERA) ? "ممنوحة" : "مرفوضة");
-        add(out, "المايك (صلاحية)", has(ctx, android.Manifest.permission.RECORD_AUDIO), has(ctx, android.Manifest.permission.RECORD_AUDIO) ? "ممنوحة" : "مرفوضة");
+        add(out, "الميكروفون (صلاحية)", has(ctx, android.Manifest.permission.RECORD_AUDIO), has(ctx, android.Manifest.permission.RECORD_AUDIO) ? "ممنوحة" : "مرفوضة");
         boolean loc = has(ctx, android.Manifest.permission.ACCESS_FINE_LOCATION) || has(ctx, android.Manifest.permission.ACCESS_COARSE_LOCATION);
         add(out, "الموقع (صلاحية)", loc, loc ? "ممنوحة" : "مرفوضة");
         boolean notif = Build.VERSION.SDK_INT < 33 || has(ctx, "android.permission.POST_NOTIFICATIONS");
-        add(out, "الإشعارات", notif, notif ? "شغالة" : "مرفوضة");
+        add(out, "الإشعارات", notif, notif ? "تعمل" : "مرفوضة");
         boolean phone = has(ctx, android.Manifest.permission.READ_PHONE_STATE);
         add(out, "حالة الشريحة", phone, phone ? "ممنوحة" : "مرفوضة");
 
@@ -55,7 +55,7 @@ public final class AutoCheck {
             DevicePolicyManager dpm = (DevicePolicyManager) ctx.getSystemService(Context.DEVICE_POLICY_SERVICE);
             admin = dpm != null && dpm.isAdminActive(new ComponentName(ctx, AdminReceiver.class));
         } catch (Throwable t) { }
-        add(out, "مدير الجهاز", admin, admin ? "مفعّل" : "مش مفعّل");
+        add(out, "مدير الجهاز", admin, admin ? "مفعّل" : "غير مفعّل");
 
         boolean svc = false;
         try {
@@ -65,32 +65,32 @@ public final class AutoCheck {
                 if (act != null) for (int i = 0; i < act.length; i++) if (act[i] != null && act[i].getId() == 1001) svc = true;
             }
         } catch (Throwable t) { }
-        add(out, "خدمة الحماية", svc, svc ? "شغالة في الخلفية" : "مقفولة");
+        add(out, "خدمة الحماية", svc, svc ? "تعمل في الخلفية" : "مقفلة");
 
         boolean batt = false;
         try {
             PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
             batt = pm != null && pm.isIgnoringBatteryOptimizations(ctx.getPackageName());
         } catch (Throwable t) { }
-        add(out, "استثناء البطارية", batt, batt ? "مفعّل" : "مش مفعّل");
+        add(out, "استثناء البطارية", batt, batt ? "مفعّل" : "غير مفعّل");
 
         boolean online = Net.online(ctx);
-        add(out, "الإنترنت", online, online ? Net.describe(ctx) : "مفيش اتصال");
+        add(out, "الإنترنت", online, online ? Net.describe(ctx) : "لا يوجد اتصال");
 
         String perr = Uploader.ping(ctx);
-        add(out, "سيرفر الإرسال", perr == null, perr == null ? "بيرد تمام" : perr);
+        add(out, "خادم الإرسال", perr == null, perr == null ? "يستجيب بنجاح" : perr);
 
         // ---- تجارب فعلية (لو الصلاحيات موجودة) ----
         if (has(ctx, android.Manifest.permission.CAMERA)) {
             try {
                 byte[] jpeg = CameraCapture.captureFront(ctx, 8000);
                 boolean ok = jpeg != null && jpeg.length > 1000;
-                add(out, "تجربة الكاميرا", ok, ok ? ("صورة " + (jpeg.length / 1024) + " كيلو") : "رجعت فاضية");
+                add(out, "تجربة الكاميرا", ok, ok ? ("صورة " + (jpeg.length / 1024) + " كيلوبايت") : "أعادت نتيجة فارغة");
             } catch (Throwable t) {
                 add(out, "تجربة الكاميرا", false, shortMsg(t));
             }
         } else {
-            add(out, "تجربة الكاميرا", false, "محتاج إذن الكاميرا");
+            add(out, "تجربة الكاميرا", false, "يلزم إذن الكاميرا");
         }
 
         if (has(ctx, android.Manifest.permission.RECORD_AUDIO)) {
@@ -101,14 +101,14 @@ public final class AutoCheck {
                 File done = rec.stop();
                 long size = done == null ? 0 : done.length();
                 boolean ok = size > 1500;
-                add(out, "تجربة المايك", ok, ok ? ("تسجيل " + (size / 1024) + " كيلو") : "التسجيل طلع فاضي");
+                add(out, "تجربة الميكروفون", ok, ok ? ("تسجيل " + (size / 1024) + " كيلوبايت") : "التسجيل فارغ");
                 try { if (done != null) done.delete(); } catch (Throwable t) { }
             } catch (Throwable t) {
                 try { rec.stop(); } catch (Throwable t2) { }
-                add(out, "تجربة المايك", false, shortMsg(t));
+                add(out, "تجربة الميكروفون", false, shortMsg(t));
             }
         } else {
-            add(out, "تجربة المايك", false, "محتاج إذن المايك");
+            add(out, "تجربة الميكروفون", false, "يلزم إذن الميكروفون");
         }
 
         if (loc) {
@@ -116,15 +116,16 @@ public final class AutoCheck {
             boolean ok = l != null && l.hasFix;
             add(out, "تجربة الموقع", ok, ok
                     ? (l.sourceText() + " • " + String.format(java.util.Locale.US, "%.5f, %.5f", l.lat, l.lon))
-                    : "مفيش قراءة");
+                    : "لا توجد قراءة");
         } else {
-            add(out, "تجربة الموقع", false, "محتاج إذن الموقع");
+            add(out, "تجربة الموقع", false, "يلزم إذن الموقع");
         }
 
-        add(out, "توكن الجهاز", p.tokenVerified(), p.tokenVerified()
-                ? ("متأكد على " + p.tokenEmail()) : "لسه ما اتأكدش");
+        add(out, "رمز الجهاز", p.tokenVerified(), p.tokenVerified()
+                ? ("مؤكَّد على " + p.tokenEmail()) : "لم يُؤكَّد بعد");
 
         save(ctx, out);
+        try { Uploader.postDiag(ctx, out); } catch (Throwable t) { }
         return out;
     }
 
@@ -189,6 +190,6 @@ public final class AutoCheck {
         if (at > 0) {
             when = " — " + new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US).format(new java.util.Date(at));
         }
-        return (bad == 0 ? "كل الفحوصات تمام" : (bad + " محتاجين تظبيط")) + " (" + ok + "/" + items.size() + ")" + when;
+        return (bad == 0 ? "كل الفحوصات سليمة" : (bad + " بنود بحاجة إلى ضبط")) + " (" + ok + "/" + items.size() + ")" + when;
     }
 }

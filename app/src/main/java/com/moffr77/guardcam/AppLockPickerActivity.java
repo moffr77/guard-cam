@@ -48,7 +48,7 @@ public class AppLockPickerActivity extends Activity {
 
         TextView access = (TextView) findViewById(R.id.txtAccess);
         if (!accessibilityOk()) {
-            access.setText("خدمة قفل التطبيقات مش مفعّلة. اضغط هنا وفعّل «كاشف اللصوص» في إعدادات إمكانية الوصول.");
+            access.setText("خدمة قفل التطبيقات غير مفعّلة. اضغط هنا وفعّل «كاشف اللصوص» من إعدادات إمكانية الوصول.");
             access.setTextColor(Color.parseColor("#E01B1B"));
             access.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
@@ -78,7 +78,7 @@ public class AppLockPickerActivity extends Activity {
                 }
                 prefs.setLockedApps(sb.toString());
                 prefs.setAppLock(sb.length() > 0);
-                Toast.makeText(AppLockPickerActivity.this, "اتحفظ: " + countChecked() + " تطبيق", Toast.LENGTH_SHORT).show();
+                Toast.makeText(AppLockPickerActivity.this, "تم الحفظ: " + countChecked() + " تطبيق", Toast.LENGTH_SHORT).show();
                 finish();
             }
         });

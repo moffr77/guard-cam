@@ -120,6 +120,15 @@ public class GuardService extends Service implements SensorEventListener {
         }
     };
 
+    /** المستخدم فتح الشاشة: نوقف التسجيل على طول عشان الفيديو يتبعت بسرعة. */
+    private final BroadcastReceiver presentReceiver = new BroadcastReceiver() {
+        public void onReceive(Context context, Intent intent) {
+            try {
+                if (videoSession != null || (recorder != null && recorder.isRecording())) stopAudioAndAttach();
+            } catch (Throwable t) { }
+        }
+    };
+
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
         public void onReceive(Context context, Intent intent) {
             if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) armMotion(true);
@@ -150,6 +159,7 @@ public class GuardService extends Service implements SensorEventListener {
         try { if (receiversOn) unregisterReceiver(powerReceiver); } catch (Throwable t) { }
         try { if (receiversOn) unregisterReceiver(screenReceiver); } catch (Throwable t) { }
         try { if (receiversOn) unregisterReceiver(shutdownReceiver); } catch (Throwable t) { }
+        try { if (receiversOn) unregisterReceiver(presentReceiver); } catch (Throwable t) { }
         try { unregisterNetworkWatch(); } catch (Throwable t) { }
         try { mainHandler.removeCallbacksAndMessages(null); } catch (Throwable t) { }
         super.onDestroy();
@@ -171,6 +181,10 @@ public class GuardService extends Service implements SensorEventListener {
             off.addAction(Intent.ACTION_SHUTDOWN);
             off.addAction(Intent.ACTION_REBOOT);
             registerReceiver(shutdownReceiver, off);
+            IntentFilter present = new IntentFilter();
+            present.addAction(Intent.ACTION_USER_PRESENT);
+            present.addAction(Intent.ACTION_SCREEN_ON);
+            registerReceiver(presentReceiver, present);
             receiversOn = true;
         } catch (Throwable t) { }
     }
@@ -186,7 +200,11 @@ public class GuardService extends Service implements SensorEventListener {
             return START_NOT_STICKY;
         }
         if (ACTION_AUDIO_START.equals(action)) {
-            startAudio();
+            new Thread(new Runnable() {
+                public void run() {
+                    try { startAudio(); } catch (Throwable t) { }
+                }
+            }, "guardcam-audio-start").start();
             return START_STICKY;
         }
         if (ACTION_AUDIO_STOP.equals(action)) {
@@ -223,7 +241,7 @@ public class GuardService extends Service implements SensorEventListener {
         Intent open = new Intent(this, MainActivity.class);
         PendingIntent pi = PendingIntent.getActivity(this, 0, open, pendingFlags());
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
-        b.setContentTitle("كاشف اللصوص شغال")
+        b.setContentTitle("كاشف اللصوص يعمل")
             .setContentText("بيراقب المحاولات والحركة والشريحة")
             .setSmallIcon(android.R.drawable.ic_menu_camera)
             .setContentIntent(pi)
@@ -359,7 +377,10 @@ public class GuardService extends Service implements SensorEventListener {
     private synchronized void startAudio() {
         if (videoSession != null && videoSession.isRunning()) return;
         if (recorder != null && recorder.isRecording()) return;
-        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return;
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            new Prefs(this).setMediaError("يلزم إذن الميكروفون لتسجيل الصوت والفيديو");
+            return;
+        }
         Prefs prefs = new Prefs(this);
         if (!Rules.recordSession(prefs)) return; // الصوت والفيديو مقفولين من الشاشة الرئيسية
         audioSessionStart = System.currentTimeMillis();
@@ -372,19 +393,23 @@ public class GuardService extends Service implements SensorEventListener {
                 VideoSession vs = new VideoSession();
                 vs.start(this, out);
                 videoSession = vs;
+                prefs.setMediaError("");
                 mainHandler.postDelayed(audioTimeout, Math.max(15000, prefs.videoSeconds() * 1000L));
                 return;
             } catch (Throwable t) {
                 videoSession = null;
+                prefs.setMediaError("فيديو: " + shortMsg(t));
             }
         }
 
         try {
             recorder = new AudioRecorder();
             recorder.start(this);
+            prefs.setMediaError(prefs.video() ? prefs.mediaError() + " • الصوت يعمل" : "");
             mainHandler.postDelayed(audioTimeout, MAX_AUDIO_MS);
         } catch (Throwable t) {
             recorder = null;
+            prefs.setMediaError(prefs.mediaError() + " • صوت: " + shortMsg(t));
         }
     }
 
@@ -443,8 +468,13 @@ public class GuardService extends Service implements SensorEventListener {
                             target.lon = loc.lon;
                             target.address = loc.address == null ? "" : loc.address;
                         }
-                        if (isVideo) target.videoPath = mediaFile.getAbsolutePath();
-                        else target.audioPath = mediaFile.getAbsolutePath();
+                        if (isVideo) {
+                            target.videoPath = mediaFile.getAbsolutePath();
+                            if (target.photoPath == null || target.photoPath.length() == 0) {
+                                File frame = frameFromVideo(mediaFile, target.id);
+                                if (frame != null) target.photoPath = frame.getAbsolutePath();
+                            }
+                        } else target.audioPath = mediaFile.getAbsolutePath();
                         AttemptStore.add(GuardService.this, target);
                     } else {
                         if (isVideo) target.videoPath = mediaFile.getAbsolutePath();
@@ -496,7 +526,7 @@ public class GuardService extends Service implements SensorEventListener {
             motionHits = 0;
             Prefs p = new Prefs(this);
             if (!Rules.motion(p)) return;
-            capture("motion", "التليفون اتحرك وهو مقفول", true, false);
+            capture("motion", "تحرّك الجهاز أثناء القفل", true, false);
         } catch (Throwable t) { }
     }
 
@@ -701,6 +731,26 @@ public class GuardService extends Service implements SensorEventListener {
         } catch (Throwable t) { }
         netRegistered = false;
         netCallback = null;
+    }
+
+    /** فريم من الفيديو كصورة، لو التصوير فشل وقت الحدث (الكاميرا كانت مشغولة بالتسجيل). */
+    private File frameFromVideo(File video, String attemptId) {
+        android.media.MediaMetadataRetriever r = new android.media.MediaMetadataRetriever();
+        try {
+            r.setDataSource(video.getAbsolutePath());
+            android.graphics.Bitmap bmp = r.getFrameAtTime(500000L, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+            if (bmp == null) bmp = r.getFrameAtTime(0);
+            if (bmp == null) return null;
+            File out = new File(Store.attemptsDir(this), attemptId + ".jpg");
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+            bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, fos);
+            fos.close();
+            return out;
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            try { r.release(); } catch (Throwable t) { }
+        }
     }
 
     private void broadcastRefresh() {

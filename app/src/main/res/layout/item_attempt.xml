@@ -2,17 +2,18 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    android:layoutDirection="rtl"
+    android:layout_marginTop="8dp"
     android:background="@drawable/card"
+    android:clickable="true"
+    android:focusable="true"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="10dp">
+    android:padding="12dp">
 
     <ImageView
         android:id="@+id/imgThumb"
-        android:layout_width="66dp"
-        android:layout_height="66dp"
+        android:layout_width="62dp"
+        android:layout_height="62dp"
         android:background="@drawable/thumb_bg"
         android:contentDescription="صورة المحاولة"
         android:scaleType="centerCrop" />
@@ -28,23 +29,31 @@
             android:id="@+id/itemTime"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="right"
             android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/itemPlace"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
+            android:gravity="right"
+            android:lineSpacingExtra="2dp"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/itemStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="12sp" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/itemStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/pill_gold"
+        android:paddingStart="10dp"
+        android:paddingTop="5dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="5dp"
+        android:textColor="@color/accent"
+        android:textSize="10sp" />
 </LinearLayout>

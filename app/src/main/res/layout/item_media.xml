@@ -1,25 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="0dp"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
-    android:layout_weight="1"
-    android:background="@drawable/thumb_bg"
-    android:orientation="vertical">
+    android:layout_marginTop="8dp"
+    android:background="@drawable/card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="10dp">
 
     <ImageView
         android:id="@+id/mediaThumb"
-        android:layout_width="match_parent"
-        android:layout_height="112dp"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:background="@drawable/thumb_bg"
         android:contentDescription="محتوى"
         android:scaleType="centerCrop" />
 
     <TextView
         android:id="@+id/mediaLabel"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:padding="4dp"
-        android:textColor="@color/text_secondary"
-        android:textSize="11sp" />
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:gravity="right"
+        android:textColor="@color/text_primary"
+        android:textSize="13sp" />
 </LinearLayout>
