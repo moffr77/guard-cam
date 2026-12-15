@@ -702,6 +702,59 @@
                     android:trackTint="@color/switch_track" />
             </LinearLayout>
 
+            <LinearLayout
+                android:id="@+id/boxSmsBlocked"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/card"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/txtSmsBlocked"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="right"
+                    android:lineSpacingExtra="3dp"
+                    android:text="إذن الرسائل مقفول بحماية أندرويد"
+                    android:textColor="@color/accent"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="right"
+                    android:lineSpacingExtra="3dp"
+                    android:text="أندرويد ١٣+ بيمنع منح إذن الرسائل للتطبيقات المثبتة من خارج المتجر لحد ما تسمح بالإعدادات المقيّدة. الخطوات: الإعدادات ← التطبيقات ← كاشف اللصوص ← النقاط الثلاث (⋮) ← «السماح بالإعدادات المقيّدة» ← ارجع واسمح بالرسائل."
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="right"
+                    android:lineSpacingExtra="3dp"
+                    android:text="مش لازم تعمل ده عشان الحماية تشتغل: كل حدث بيوصل على بريدك الإلكتروني من السيرفر. الرسائل خيار إضافي لما النت يقطع."
+                    android:textColor="@color/text_muted"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnAppInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/btn_dark"
+                    android:stateListAnimator="@null"
+                    android:text="فتح معلومات التطبيق"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -20,6 +20,8 @@ public class Attempt {
     public long locAgeMs = 0L;
     public boolean sms = false;
     public String status = "pending"; // pending | sent | failed | sms
+    public int retries = 0;
+    public long nextAt = 0L;
     public String error = "";
 
     public JSONObject toJson() {
@@ -43,6 +45,8 @@ public class Attempt {
             o.put("locAgeMs", locAgeMs);
             o.put("sms", sms);
             o.put("status", status);
+            o.put("retries", retries);
+            o.put("nextAt", nextAt);
             o.put("error", error);
         } catch (Exception e) { }
         return o;
@@ -68,6 +72,8 @@ public class Attempt {
         a.locAgeMs = o.optLong("locAgeMs", 0L);
         a.sms = o.optBoolean("sms", false);
         a.status = o.optString("status", "pending");
+        a.retries = o.optInt("retries", 0);
+        a.nextAt = o.optLong("nextAt", 0L);
         a.error = o.optString("error", "");
         return a;
     }

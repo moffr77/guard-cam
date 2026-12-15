@@ -82,6 +82,7 @@ public final class AutoCheck {
         add(out, "الإنترنت", online, online ? Net.describe(ctx) : "لا يوجد اتصال");
 
         String perr = Uploader.ping(ctx);
+        add(out, "قناة التنبيه الأساسية", true, "البريد الإلكتروني عبر السيرفر (مش محتاجة إذن SMS)");
         add(out, "خادم الإرسال", perr == null, perr == null ? "يستجيب بنجاح" : perr);
 
         // ---- تجارب فعلية (لو الصلاحيات موجودة) ----

@@ -281,6 +281,20 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        try {
+            boolean smsOk = checkSelfPermission(android.Manifest.permission.SEND_SMS) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            findViewById(R.id.boxSmsBlocked).setVisibility(smsOk ? View.GONE : View.VISIBLE);
+            findViewById(R.id.btnAppInfo).setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    try {
+                        android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        i.setData(android.net.Uri.parse("package:" + getPackageName()));
+                        startActivity(i);
+                    } catch (Throwable t) { }
+                }
+            });
+        } catch (Throwable t) { }
+
         findViewById(R.id.btnHowTo).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 startActivity(new Intent(SettingsActivity.this, HowToActivity.class));

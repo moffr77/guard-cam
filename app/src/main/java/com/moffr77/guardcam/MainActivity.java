@@ -162,6 +162,24 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnLocate).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { locateMe(); }
         });
+        findViewById(R.id.btnFlushQueue).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                Toast.makeText(MainActivity.this, "جارٍ إرسال المعلّق...", Toast.LENGTH_SHORT).show();
+                new Thread(new Runnable() {
+                    public void run() {
+                        final String res = Queue.drain(MainActivity.this);
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                Toast.makeText(MainActivity.this,
+                                        res.length() == 0 ? "مفيش حاجة في الانتظار" : res, Toast.LENGTH_LONG).show();
+                                refresh();
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
+
         findViewById(R.id.btnClear).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 AttemptStore.clear(MainActivity.this);
@@ -273,6 +291,19 @@ public class MainActivity extends Activity {
     private boolean ready() { return cameraOk() && locOk() && adminActive() && (prefs.email() != null && prefs.email().length() > 0); }
 
     private void refresh() {
+        try {
+            int pend = Queue.pendingCount(this);
+            View flush = findViewById(R.id.btnFlushQueue);
+            if (flush != null) {
+                if (pend > 0) {
+                    ((android.widget.TextView) flush).setText("إرسال المعلّق (" + pend + ")");
+                    flush.setVisibility(View.VISIBLE);
+                } else {
+                    flush.setVisibility(View.GONE);
+                }
+            }
+        } catch (Throwable t) { }
+
         String mail = prefs.email();
         boolean noMail = mail == null || mail.length() == 0;
         boolean needVerify = !noMail && !prefs.tokenVerified();

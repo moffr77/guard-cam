@@ -239,4 +239,27 @@ public class ScreenshotTest {
         Activity a = Robolectric.buildActivity(FeaturesActivity.class).setup().get();
         shoot(a, "features");
     }
+
+    /** لقطة بشكل تليفون حقيقي (1080×1920) عشان نعرض الشكل النهائي على الجهاز. */
+    private void shootAt(Activity a, String name, int w, int h) throws Exception {
+        View root = a.getWindow().getDecorView();
+        root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, w, h);
+        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        root.draw(c);
+        File keep = new File("/tmp/shots/" + name + ".png");
+        keep.getParentFile().mkdirs();
+        FileOutputStream fos = new FileOutputStream(keep);
+        bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
+        fos.close();
+        assertTrue("الصورة لازم تكون أكبر من حجم فارغ", keep.length() > 3000);
+    }
+
+    @Test
+    public void renderHowToPhoneShape() throws Exception {
+        Activity a = Robolectric.buildActivity(HowToActivity.class).setup().get();
+        shootAt(a, "howto-phone", 1080, 1920);
+    }
 }

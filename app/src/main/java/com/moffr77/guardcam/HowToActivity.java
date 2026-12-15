@@ -24,6 +24,9 @@ import java.io.InputStream;
 public class HowToActivity extends Activity {
 
     private TextureView texture;
+    private View topBar, bottomBar;
+    private FrameLayout host;
+    private boolean fullscreen = false;
     private MediaPlayer player;
     private TextView msg;
     private Button play;
@@ -38,12 +41,17 @@ public class HowToActivity extends Activity {
 
         View back = findViewById(R.id.btnBackHowTo);
         if (back != null) back.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { finish(); }
+            public void onClick(View v) {
+                if (fullscreen) setFullscreen(false);
+                else finish();
+            }
         });
 
         msg = (TextView) findViewById(R.id.txtHowToMsg);
         play = (Button) findViewById(R.id.btnHowToPlay);
-        FrameLayout host = (FrameLayout) findViewById(R.id.videoHost);
+        topBar = findViewById(R.id.howtoTop);
+        bottomBar = findViewById(R.id.howtoBottom);
+        host = (FrameLayout) findViewById(R.id.videoHost);
 
         play.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { toggle(); }
@@ -64,6 +72,15 @@ public class HowToActivity extends Activity {
             return;
         }
 
+        // لمس الفيديو نفسه بيدخل ويخرج من ملء الشاشة
+        texture.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { setFullscreen(!fullscreen); }
+        });
+        Button full = (Button) findViewById(R.id.btnHowToFull);
+        if (full != null) full.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { setFullscreen(!fullscreen); }
+        });
+
         texture.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             public void onSurfaceTextureAvailable(SurfaceTexture st, int w, int h) {
                 surfaceReady = true;
@@ -75,6 +92,7 @@ public class HowToActivity extends Activity {
         });
 
         prepare();
+        updatePlayLabel();
     }
 
     private File videoFile() throws IOException {
@@ -154,6 +172,29 @@ public class HowToActivity extends Activity {
                 msg.setVisibility(View.GONE);
             }
             updatePlayLabel();
+        } catch (Throwable t) { }
+    }
+
+    /** ملء الشاشة: يخفي الأشرطة ويوسّع الفيديو على الشاشة كلها، ونفس المشغل بيكمل. */
+    private void setFullscreen(boolean on) {
+        fullscreen = on;
+        try {
+            if (topBar != null) topBar.setVisibility(on ? View.GONE : View.VISIBLE);
+            if (bottomBar != null) bottomBar.setVisibility(on ? View.GONE : View.VISIBLE);
+            if (on) {
+                getWindow().getDecorView().setSystemUiVisibility(
+                        View.SYSTEM_UI_FLAG_FULLSCREEN
+                                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+            } else {
+                getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            }
+            if (host != null) {
+                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) host.getLayoutParams();
+                lp.height = FrameLayout.LayoutParams.MATCH_PARENT;
+                host.setLayoutParams(lp);
+            }
         } catch (Throwable t) { }
     }
 

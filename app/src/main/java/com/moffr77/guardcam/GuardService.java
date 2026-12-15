@@ -439,19 +439,10 @@ public class GuardService extends Service implements SensorEventListener {
     private void retryPending() {
         Thread t = new Thread(new Runnable() {
             public void run() {
-                List<Attempt> list = AttemptStore.load(GuardService.this);
-                boolean changed = false;
-                for (int i = 0; i < list.size(); i++) {
-                    Attempt a = list.get(i);
-                    if ("sent".equals(a.status)) continue;
-                    String before = a.status;
-                    sendWithFallback(a);
-                    if (!before.equals(a.status)) {
-                        changed = true;
-                        AttemptStore.update(GuardService.this, a);
-                    }
-                }
-                if (changed) broadcastRefresh();
+                try {
+                    Queue.drain(GuardService.this);
+                } catch (Throwable t) { }
+                try { broadcastRefresh(); } catch (Throwable t) { }
             }
         }, "guardcam-retry");
         t.start();

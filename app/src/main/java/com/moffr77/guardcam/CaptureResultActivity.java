@@ -49,7 +49,7 @@ public class CaptureResultActivity extends Activity {
             Bitmap bb = load(a.photoBackPath, 900);
             if (bb != null) back.setImageBitmap(bb);
             boolean sent = "sent".equals(a.status);
-            state.setText(sent ? "تم حفظ الصور وإرسالها بنجاح" : ("تم حفظ الصور — " + (a.status.equals("pending") ? "جارٍ الإرسال" : "الإرسال يحتاج إعادة")));
+            state.setText(sent ? "تم حفظ الصور وإرسالها بنجاح" : ("تم حفظ الصور — " + Queue.statusText(a)));
             if (bf != null || bb != null) {
                 praise.setText("صورتك حلوة يا معلم 😎");
                 praise.setVisibility(View.VISIBLE);
