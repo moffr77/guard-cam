@@ -355,6 +355,8 @@ public class GuardService extends Service implements SensorEventListener {
             if (p.paused()) b.setContentText("الحماية موقوفة مؤقتًا — فاضل " + Util.duration(p.pauseMinutesLeft()));
             String lastAlert = lastAlertLine();
             if (lastAlert.length() > 0) {
+                // السطر المطوي بيوري آخر تنبيه من غير ما يفتح الإشعار
+                if (!p.paused()) b.setContentText(lastAlert);
                 b.setStyle(new Notification.BigTextStyle().bigText(
                         "بيصوّر لما حد يحاول يفتح الجهاز بكلمة سر غلط • " + lastAlert));
             }

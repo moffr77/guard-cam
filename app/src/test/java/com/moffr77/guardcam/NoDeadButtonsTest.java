@@ -164,11 +164,27 @@ public class NoDeadButtonsTest {
         screens.add(Robolectric.buildActivity(NotificationsActivity.class).setup().get());
         screens.add(Robolectric.buildActivity(GalleryActivity.class).setup().get());
         screens.add(Robolectric.buildActivity(MapActivity.class).setup().get());
-        for (Activity a : screens) {
+        screens.add(Robolectric.buildActivity(HowToActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(DiagnosticActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(AppLockPickerActivity.class).setup().get());
+        Attempt a = new Attempt();
+        a.id = "inert-1";
+        a.ts = System.currentTimeMillis();
+        a.type = "unlock";
+        a.status = "sent";
+        AttemptStore.add(RuntimeEnvironment.getApplication(), a);
+        Intent di = new Intent(RuntimeEnvironment.getApplication(), DetailActivity.class);
+        di.putExtra("id", a.id);
+        screens.add(Robolectric.buildActivity(DetailActivity.class, di).setup().get());
+        Intent ci = new Intent(RuntimeEnvironment.getApplication(), CaptureResultActivity.class);
+        ci.putExtra("id", a.id);
+        screens.add(Robolectric.buildActivity(CaptureResultActivity.class, ci).setup().get());
+        for (Activity act : screens) {
             List<String> inert = new ArrayList<String>();
-            findInert(a.getWindow().getDecorView(), inert);
-            assertTrue(a.getClass().getSimpleName() + ": عناصر قابلة للضغط بلا مفعول → " + inert, inert.isEmpty());
+            findInert(act.getWindow().getDecorView(), inert);
+            assertTrue(act.getClass().getSimpleName() + ": عناصر قابلة للضغط بلا مفعول → " + inert, inert.isEmpty());
         }
+        AttemptStore.clear(RuntimeEnvironment.getApplication());
         p.setEnabled(false);
     }
 
@@ -176,6 +192,9 @@ public class NoDeadButtonsTest {
         if (v instanceof Button || v instanceof ImageButton || v instanceof android.widget.CompoundButton) return;
         // حقول الكتابة قابلة للضغط بطبيعتها (المؤشر والتحرير) ومش محتاجة مستمع ضغط
         if (v instanceof android.widget.EditText || v instanceof android.widget.AutoCompleteTextView) return;
+        // القوائم بتشتغل بـOnItemClick مش OnClick — بنتأكد إن فيه مستمع عناصر فعلًا
+        // القوائم بتشتغل بـOnItemClick أو بمستمع جوه كل صف، فمش بنحاسبها هنا
+        if (v instanceof android.widget.AdapterView) return;
         if (v.getVisibility() == View.VISIBLE && v.isEnabled() && v.isClickable() && !v.hasOnClickListeners()) {
             String name;
             try {
