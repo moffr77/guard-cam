@@ -74,6 +74,12 @@ public class NotificationsActivity extends Activity {
         int dp = (int) getResources().getDisplayMetrics().density;
 
         List<Attempt> all = AttemptStore.load(this);
+        TextView sub = (TextView) findViewById(R.id.txtNotifSub);
+        if (sub != null) {
+            int n = all.size();
+            sub.setText(n == 0 ? "كل ما رصده التطبيق، بالوقت والحالة"
+                    : ("كل ما رصده التطبيق • " + Util.span(n, "تنبيه واحد", "تنبيهين", "تنبيهات", "تنبيه")));
+        }
         if (all.isEmpty()) {
             empty.setText(emptyLine(AttemptStore.lastSentAt(this)));
             empty.setVisibility(View.VISIBLE);

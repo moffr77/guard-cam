@@ -332,6 +332,11 @@ public class GuardService extends Service implements SensorEventListener {
             PendingIntent lp = PendingIntent.getBroadcast(this, 3, lock, pendingFlags());
             b.addAction(0, "اقفل الجهاز", lp);
             if (p.paused()) b.setContentText("الحماية موقوفة مؤقتًا — فاضل " + Util.duration(p.pauseMinutesLeft()));
+            String lastAlert = lastAlertLine();
+            if (lastAlert.length() > 0) {
+                b.setStyle(new Notification.BigTextStyle().bigText(
+                        "بيصوّر لما حد يحاول يفتح الجهاز بكلمة سر غلط • " + lastAlert));
+            }
         } catch (Throwable t) { }
         return b.build();
     }
@@ -343,6 +348,26 @@ public class GuardService extends Service implements SensorEventListener {
     }
 
     /** إشعار قصير: الإيقاف المؤقت خلص والحماية رجعت. */
+    /** «آخر تنبيه قبل ٣ ساعات» — بيظهر في الإشعار الدائم. */
+    private String lastAlertLine() {
+        try {
+            long at = AttemptStore.lastSentAt(this);
+            if (at <= 0L) {
+                java.util.List<Attempt> all = AttemptStore.load(this);
+                long newest = 0L;
+                for (int i = 0; i < all.size(); i++) {
+                    Attempt a = all.get(i);
+                    if (a != null && a.ts > newest) newest = a.ts;
+                }
+                at = newest;
+            }
+            if (at <= 0L) return "";
+            return "آخر تنبيه " + Util.ago(at);
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     /** لو فيه أحداث مستنية الإرسال بقالها أكتر من ساعة، بننبّه المستخدم مرة كل ٦ ساعات. */
     private void warnStuckQueue() {
         try {
@@ -361,7 +386,7 @@ public class GuardService extends Service implements SensorEventListener {
             Notification.Builder b = Build.VERSION.SDK_INT >= 26
                     ? new Notification.Builder(this, CHANNEL_ID)
                     : new Notification.Builder(this);
-            b.setContentTitle("فيه " + pending + " حدث مستني الإرسال")
+            b.setContentTitle(Util.pendingTitle(pending))
                     .setContentText("التنبيهات محفوظة على الجهاز بس مش بتتبعت — اضغط للمراجعة")
                     .setSmallIcon(android.R.drawable.ic_menu_camera)
                     .setContentIntent(pi)

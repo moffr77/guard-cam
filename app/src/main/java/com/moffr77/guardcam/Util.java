@@ -196,6 +196,15 @@ public final class Util {
         return "قبل " + span((int) (mins / (60 * 24)), "يوم", "يومين", "أيام", "يوم");
     }
 
+    /** «فيه حدث واحد مستني الإرسال» / «فيه ٣ أحداث مستنية الإرسال». */
+    public static String pendingTitle(int n) {
+        if (n <= 0) return "مفيش حاجة معلّقة";
+        if (n == 1) return "فيه حدث واحد مستني الإرسال";
+        if (n == 2) return "فيه حدثين مستنيين الإرسال";
+        if (n <= 10) return "فيه " + n + " أحداث مستنية الإرسال";
+        return "فيه " + n + " حدث مستني الإرسال";
+    }
+
     /** سطر حالة الإيقاف المؤقت بالعربي. */
     public static String pauseLine(int minutesLeft) {
         if (minutesLeft <= 0) return "الحماية شغالة";
