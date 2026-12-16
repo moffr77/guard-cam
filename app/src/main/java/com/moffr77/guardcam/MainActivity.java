@@ -645,6 +645,22 @@ public class MainActivity extends Activity {
                         refresh();
                     }
                 });
+            } else if (p.enabled() && !GuardService.RUNNING) {
+                b.setVisibility(View.VISIBLE);
+                b.setText("\u26a0 الحماية مفعّلة بس الخدمة مش شغالة. اضغط للتشغيل.");
+                b.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        try {
+                            Intent svc = new Intent(MainActivity.this, GuardService.class);
+                            svc.setAction(GuardService.ACTION_START);
+                            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
+                            else startService(svc);
+                            Toast.makeText(MainActivity.this, "بنجهّز الحماية…", Toast.LENGTH_SHORT).show();
+                        } catch (Throwable t) {
+                            Toast.makeText(MainActivity.this, "مش قادر أشغّل الخدمة دلوقتي", Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
             } else {
                 b.setVisibility(View.GONE);
                 b.setOnClickListener(null);

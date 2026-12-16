@@ -43,6 +43,8 @@ public class GuardService extends Service implements SensorEventListener {
     public static final String EXTRA_TEST = "test";
     public static final String CHANNEL_ID = "guardcam";
     public static final String ACTION_REFRESH_NOTIF = "com.moffr77.guardcam.REFRESH_NOTIF";
+    /** الخدمة شغالة دلوقتي؟ (نفس العملية) */
+    public static volatile boolean RUNNING = false;
     private static final int NOTIF_FG = 1001;
     private static final int NOTIF_ALERT = 1002;
     private static final long MAX_AUDIO_MS = 10L * 60L * 1000L;
@@ -75,6 +77,21 @@ public class GuardService extends Service implements SensorEventListener {
                 if (Net.online(GuardService.this)) retryPending();
             } catch (Throwable t) { }
             try { mainHandler.postDelayed(this, RETRY_PERIOD_MS); } catch (Throwable t) { }
+        }
+    };
+
+    /** كل دقيقة: لو حالة الإيقاف المؤقت اتغيرت (خلصت أو اتعملت)، نحدّث الإشعار الدائم. */
+    private volatile boolean lastPaused = false;
+    private final Runnable pauseTick = new Runnable() {
+        public void run() {
+            try {
+                boolean paused = new Prefs(GuardService.this).paused();
+                if (paused != lastPaused) {
+                    lastPaused = paused;
+                    startForegroundCompat();
+                }
+            } catch (Throwable t) { }
+            try { mainHandler.postDelayed(this, 60000); } catch (Throwable t) { }
         }
     };
 
@@ -163,6 +180,7 @@ public class GuardService extends Service implements SensorEventListener {
     @Override
     public void onCreate() {
         super.onCreate();
+        RUNNING = true;
         createChannel();
         Store.migrate(this);
         mainHandler = new Handler(getMainLooper());
@@ -170,10 +188,12 @@ public class GuardService extends Service implements SensorEventListener {
         registerNetworkWatch();
         mainHandler.postDelayed(locationTick, 5000);
         mainHandler.postDelayed(retryTick, RETRY_PERIOD_MS);
+        mainHandler.postDelayed(pauseTick, 60000);
     }
 
     @Override
     public void onDestroy() {
+        RUNNING = false;
         try { stopAudioAndAttach(); } catch (Throwable t) { }
         try { armMotion(false); } catch (Throwable t) { }
         try { if (receiversOn) unregisterReceiver(simReceiver); } catch (Throwable t) { }
@@ -186,8 +206,7 @@ public class GuardService extends Service implements SensorEventListener {
         super.onDestroy();
     }
 
-    private void registerWatchers() {
-        try {
+    private void registerWatchers() {        try {
             IntentFilter sim = new IntentFilter("android.intent.action.SIM_STATE_CHANGED");
             registerReceiver(simReceiver, sim);
             IntentFilter power = new IntentFilter();
