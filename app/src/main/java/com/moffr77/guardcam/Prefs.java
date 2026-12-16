@@ -51,6 +51,10 @@ public class Prefs {
         sp.edit().putString("autoCheckJson", json == null ? "" : json).putLong("autoCheckAt", at).apply();
     }
 
+    /** آخر مرة بلّغنا المستخدم إن النظام منع تشغيل الخدمة. */
+    public long lastFgWarn() { return sp.getLong("lastFgWarn", 0L); }
+    public void setLastFgWarn(long v) { sp.edit().putLong("lastFgWarn", v).apply(); }
+
     /** نافذة إشعارات المحاولات (لمنع زحمة الإشعارات). */
     public long notifWindowStart() { return sp.getLong("notifWindowStart", 0L); }
     public int notifWindowCount() { return sp.getInt("notifWindowCount", 0); }

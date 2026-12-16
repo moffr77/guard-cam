@@ -32,6 +32,8 @@ public class BootReceiver extends BroadcastReceiver {
 
             if (!Rules.bootStart(p)) return;
 
+            try { Watchdog.schedule(context); } catch (Throwable t) { }
+
             Intent svc = new Intent(context, GuardService.class);
             svc.setAction(GuardService.ACTION_START);
             try {

@@ -1,0 +1,48 @@
+package com.moffr77.guardcam;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+import android.os.SystemClock;
+
+/**
+ * حرس الحماية: كل ربع ساعة بيفحص إذا الخدمة واقعة والحماية مفعّلة،
+ * وبيحاول يشغّلها تاني. مهم على أجهزة سامسونج اللي بتقفل الخدمات في الخلفية.
+ */
+public final class Watchdog {
+    public static final long INTERVAL_MS = 15L * 60L * 1000L;
+    private static final int REQ = 77;
+
+    private Watchdog() { }
+
+    /** هل لازم نحاول نشغّل الحماية تاني؟ */
+    public static boolean shouldRestart(Prefs p, boolean running) {
+        return p.enabled() && p.consent() && !p.paused() && !running;
+    }
+
+    public static void schedule(Context c) {
+        try {
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            am.setInexactRepeating(AlarmManager.ELAPSED_REALTIME,
+                    SystemClock.elapsedRealtime() + INTERVAL_MS, INTERVAL_MS, pending(c));
+        } catch (Throwable t) { }
+    }
+
+    public static void cancel(Context c) {
+        try {
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am != null) am.cancel(pending(c));
+        } catch (Throwable t) { }
+    }
+
+    private static PendingIntent pending(Context c) {
+        Intent i = new Intent(c, WatchdogReceiver.class);
+        i.setAction(WatchdogReceiver.ACTION);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
+        return PendingIntent.getBroadcast(c, REQ, i, flags);
+    }
+}

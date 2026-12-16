@@ -207,6 +207,10 @@
             android:theme="@style/AppTheme" />
 
         <receiver
+            android:name=".WatchdogReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".LockNowReceiver"
             android:exported="false" />
 

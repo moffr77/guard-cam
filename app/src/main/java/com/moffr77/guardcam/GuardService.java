@@ -332,7 +332,32 @@ public class GuardService extends Service implements SensorEventListener {
                 return;
             } catch (Throwable t) { }
         }
-        try { startForeground(NOTIF_FG, n); } catch (Throwable t) { }
+        try { startForeground(NOTIF_FG, n); } catch (Throwable t) { notifyForegroundBlocked(); }
+    }
+
+    /** لو النظام رفض يشغّل الخدمة في الخلفية، بنقول للمستخدم صريح بدل فشل صامت. */
+    private void notifyForegroundBlocked() {
+        try {
+            Prefs p = new Prefs(this);
+            long now = System.currentTimeMillis();
+            if (now - p.lastFgWarn() < 60L * 60L * 1000L) return;
+            p.setLastFgWarn(now);
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(new NotificationChannel(CHANNEL_ID, "كاشف اللصوص", NotificationManager.IMPORTANCE_HIGH));
+            }
+            Intent open = new Intent(this, MainActivity.class);
+            PendingIntent pi = PendingIntent.getActivity(this, 11, open, pendingFlags());
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                    ? new Notification.Builder(this, CHANNEL_ID)
+                    : new Notification.Builder(this);
+            b.setContentTitle("الحماية محتاجة تفتح التطبيق")
+                .setContentText("النظام منع تشغيلها في الخلفية — افتح التطبيق ودوس «تشغيل الحماية».")
+                .setSmallIcon(android.R.drawable.ic_menu_camera)
+                .setContentIntent(pi)
+                .setAutoCancel(true);
+            nm.notify(7000, b.build());
+        } catch (Throwable t) { }
     }
 
     // ---------------- capture ----------------

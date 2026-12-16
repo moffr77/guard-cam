@@ -927,6 +927,7 @@ public class MainActivity extends Activity {
                         public void onClick(android.content.DialogInterface d, int w) {
                             prefs.setEnabled(false);
                             stopService(new Intent(MainActivity.this, GuardService.class));
+                            Watchdog.cancel(MainActivity.this);
                             notifyProtectionOff();
                             refresh();
                         }
@@ -942,6 +943,7 @@ public class MainActivity extends Activity {
         svc.setAction(GuardService.ACTION_START);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
         else startService(svc);
+        Watchdog.schedule(this);
         if (!batteryOk()) askBattery();
         refresh();
         Toast.makeText(this, "الحماية مُفعّلة", Toast.LENGTH_SHORT).show();
