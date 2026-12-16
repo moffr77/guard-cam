@@ -37,6 +37,11 @@ public class StatsActivity extends Activity {
                 ? "مفيش ساعة أغلب من غيرها لسه"
                 : "أكتر ساعة فيها محاولات: " + two(s.busiestHour) + ":00");
 
+        if (s.total == 0) {
+            TextView hour = (TextView) findViewById(R.id.txtStatHour);
+            hour.setText("لسه مفيش أحداث — أول ما حد يحاول يفتح الجهاز غلط، هتلاقي الأرقام هنا");
+        }
+
         buildBars(s);
         final Stats stats = s;
         findViewById(R.id.btnShareStats).setOnClickListener(new View.OnClickListener() {

@@ -78,5 +78,15 @@
             android:text="رجوع"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/txtFeaturesCount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="right"
+            android:text=""
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>

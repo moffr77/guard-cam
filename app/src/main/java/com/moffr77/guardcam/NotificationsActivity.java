@@ -206,10 +206,24 @@ public class NotificationsActivity extends Activity {
         }
 
         if (shown == 0) {
-            empty.setText(all.isEmpty() ? emptyLine(AttemptStore.lastSentAt(this)) : "مفيش حاجة في القسم ده");
+            empty.setText(all.isEmpty() ? emptyLine(AttemptStore.lastSentAt(this))
+                    : "مفيش حاجة في القسم ده — دوس «اعرض الكل» تشوف كل حاجة");
             empty.setVisibility(View.VISIBLE);
+            if (!all.isEmpty() && !"all".equals(filter)) {
+                empty.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        filter = "all";
+                        new Prefs(NotificationsActivity.this).setNotifFilter("all");
+                        buildFilters();
+                        rebuild();
+                    }
+                });
+            } else {
+                empty.setOnClickListener(null);
+            }
         } else {
             empty.setVisibility(View.GONE);
+            empty.setOnClickListener(null);
         }
     }
 }

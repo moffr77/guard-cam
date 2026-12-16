@@ -155,6 +155,11 @@ public class FeaturesActivity extends Activity {
         });
 
         list = features();
+        TextView countLine = (TextView) findViewById(R.id.txtFeaturesCount);
+        if (countLine != null) {
+            int n = list.length;
+            countLine.setText(Util.span(n, "مميزة واحدة", "مميزتين", "مميزات", "مميزة") + " — كل واحدة بشرحها وطريقة تفعيلها");
+        }
         LinearLayout row = null;
         for (int i = 0; i < list.length; i++) {
             if (i % 2 == 0) {
