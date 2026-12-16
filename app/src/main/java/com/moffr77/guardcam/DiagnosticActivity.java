@@ -248,7 +248,9 @@ public class DiagnosticActivity extends Activity {
             paint(rows.get(i++), Build.VERSION.SDK_INT < 33 ? Boolean.TRUE : has("android.permission.POST_NOTIFICATIONS"));
             paint(rows.get(i++), has(Manifest.permission.READ_PHONE_STATE));
             paint(rows.get(i++), adminActive());
-            paint(rows.get(i++), serviceRunning());
+            Row svcRow = rows.get(i++);
+            paint(svcRow, serviceRunning());
+            svcRow.detail.setText("خدمة الحماية في الخلفية" + watchdogLine());
             paint(rows.get(i++), batteryOk());
             paint(rows.get(i++), prefs.smsFallback() ? Boolean.valueOf(SmsFallback.canSend(this)) : null);
             i += 5; // صفوف التجربة اليدوية
@@ -274,18 +276,20 @@ public class DiagnosticActivity extends Activity {
     }
 
     private Boolean serviceRunning() {
-        try {
-            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (Build.VERSION.SDK_INT >= 23 && nm != null) {
-                android.service.notification.StatusBarNotification[] act = nm.getActiveNotifications();
-                if (act != null) {
-                    for (int i = 0; i < act.length; i++) {
-                        if (act[i] != null && act[i].getId() == 1001) return Boolean.TRUE;
-                    }
-                }
-            }
-        } catch (Throwable t) { }
-        return Boolean.FALSE;
+        return Boolean.valueOf(GuardService.isAlive(this));
+    }
+
+    /** آخر مرة الحرس أكّد إن الحماية شغالة. */
+    private String watchdogLine() {
+        long at = prefs.watchdogAt();
+        if (at <= 0L) return " • الحرس لسه ما اشتغلش";
+        long mins = Math.max(0L, (System.currentTimeMillis() - at) / 60000L);
+        String how;
+        if (mins < 1) how = "دلوقتي";
+        else if (mins < 60) how = "قبل " + mins + " دقيقة";
+        else if (mins < 60 * 24) how = "قبل " + (mins / 60) + " ساعة";
+        else how = "قبل " + (mins / (60 * 24)) + " يوم";
+        return " • آخر تأكيد من الحرس " + how;
     }
 
     private Boolean batteryOk() {

@@ -45,6 +45,21 @@ public class GuardService extends Service implements SensorEventListener {
     public static final String ACTION_REFRESH_NOTIF = "com.moffr77.guardcam.REFRESH_NOTIF";
     /** الخدمة شغالة دلوقتي؟ (نفس العملية) */
     public static volatile boolean RUNNING = false;
+
+    /** هل خدمة الحماية شغالة فعلًا؟ علامة داخلية أو إشعار الخدمة الظاهر. */
+    public static boolean isAlive(android.content.Context c) {
+        if (RUNNING) return true;
+        try {
+            android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(android.content.Context.NOTIFICATION_SERVICE);
+            if (android.os.Build.VERSION.SDK_INT >= 23 && nm != null) {
+                android.service.notification.StatusBarNotification[] act = nm.getActiveNotifications();
+                if (act != null) {
+                    for (int i = 0; i < act.length; i++) if (act[i] != null && act[i].getId() == 1001) return true;
+                }
+            }
+        } catch (Throwable t) { }
+        return false;
+    }
     private static final int NOTIF_FG = 1001;
     private static final int NOTIF_ALERT = 1002;
     private static final long MAX_AUDIO_MS = 10L * 60L * 1000L;

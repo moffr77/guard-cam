@@ -55,6 +55,9 @@ public class Prefs {
     public long enabledAt() { return sp.getLong("enabledAt", 0L); }
     public void setEnabledAt(long v) { sp.edit().putLong("enabledAt", v).apply(); }
 
+    public long watchdogAt() { return sp.getLong("watchdogAt", 0L); }
+    public void setWatchdogAt(long v) { sp.edit().putLong("watchdogAt", v).apply(); }
+
     /** آخر مرة بلّغنا المستخدم إن النظام منع تشغيل الخدمة. */
     public long lastFgWarn() { return sp.getLong("lastFgWarn", 0L); }
     public void setLastFgWarn(long v) { sp.edit().putLong("lastFgWarn", v).apply(); }

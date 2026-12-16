@@ -13,7 +13,9 @@ public class WatchdogReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         try {
             Prefs p = new Prefs(context);
-            if (!Watchdog.shouldRestart(p, GuardService.RUNNING)) return;
+            p.setWatchdogAt(System.currentTimeMillis());
+            try { Watchdog.schedule(context); } catch (Throwable t) { }
+            if (!Watchdog.shouldRestart(p, GuardService.isAlive(context))) return;
             Intent svc = new Intent(context, GuardService.class);
             svc.setAction(GuardService.ACTION_START);
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(svc);

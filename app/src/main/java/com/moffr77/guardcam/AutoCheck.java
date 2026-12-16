@@ -61,14 +61,7 @@ public final class AutoCheck {
         add(out, "رقم الأمان للرسائل", vnum.length() >= 7, vnum.length() >= 7 ? vnum : "غير محفوظ أو غير صحيح");
         add(out, "مدير الجهاز", admin, admin ? "مفعّل" : "غير مفعّل");
 
-        boolean svc = false;
-        try {
-            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (Build.VERSION.SDK_INT >= 23 && nm != null) {
-                android.service.notification.StatusBarNotification[] act = nm.getActiveNotifications();
-                if (act != null) for (int i = 0; i < act.length; i++) if (act[i] != null && act[i].getId() == 1001) svc = true;
-            }
-        } catch (Throwable t) { }
+        boolean svc = GuardService.isAlive(ctx);
         String svcDetail;
         if (svc) svcDetail = "تعمل في الخلفية";
         else if (!p.enabled()) svcDetail = "مقفلة — الحماية غير مفعّلة";
