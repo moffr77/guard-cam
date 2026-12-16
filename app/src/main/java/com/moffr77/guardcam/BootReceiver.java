@@ -39,7 +39,8 @@ public class BootReceiver extends BroadcastReceiver {
             try {
                 if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(svc);
                 else context.startService(svc);
-                if (Intent.ACTION_BOOT_COMPLETED.equals(action)) notifyBackOn(context);
+                if (Intent.ACTION_BOOT_COMPLETED.equals(action)
+                        || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) notifyBackOn(context);
             } catch (Throwable t) {
                 // بعض الأجهزة بتمنع تشغيل خدمة الكاميرا/المايك من الخلفية قبل الفتح
                 notifyOpenApp(context, directBoot);

@@ -43,6 +43,7 @@ public class DiagnosticActivity extends Activity {
     private final List<Row> rows = new ArrayList<Row>();
     private int statusStart = 0;
     private int tailStart = 0;
+    private Row queueRow;
     private File lastPhoto = null;
 
     private static class Row {
@@ -254,8 +255,7 @@ public class DiagnosticActivity extends Activity {
                 refreshStates();
             }
         });
-        tailStart = rows.size();
-        addRow("⇪ الإرسال المعلّق", "الأحداث اللي مستنية الشبكة", null, "ابعت المعلّق الآن", new View.OnClickListener() {
+        queueRow = addRow("⇪ الإرسال المعلّق", "الأحداث اللي مستنية الشبكة", null, "ابعت المعلّق الآن", new View.OnClickListener() {
             public void onClick(View v) {
                 final int before = Queue.pendingCount(DiagnosticActivity.this);
                 if (before <= 0) {
@@ -281,6 +281,17 @@ public class DiagnosticActivity extends Activity {
                         });
                     }
                 }).start();
+            }
+        });
+        addRow("⚙ إعدادات التطبيق", "الصلاحيات والإشعارات والتخزين من شاشة النظام", null, "افتح الإعدادات", new View.OnClickListener() {
+            public void onClick(View v) {
+                try {
+                    Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.parse("package:" + getPackageName()));
+                    startActivity(i);
+                } catch (Throwable t) {
+                    Toast.makeText(DiagnosticActivity.this, "مش قادر أفتح الإعدادات", Toast.LENGTH_LONG).show();
+                }
             }
         });
         tailStart = rows.size();
@@ -355,8 +366,10 @@ public class DiagnosticActivity extends Activity {
                         : ((ut.length() == 0 ? "مفيش إصدار أحدث معروف" : ("آخر إصدار معروف " + ut)) + " • " + Util.ago(ua)));
             }
             int qc = Queue.pendingCount(this);
-            Row qr = rows.get(tailStart - 1);
-            qr.detail.setText(qc <= 0 ? "مفيش حاجة معلّقة — كل حاجة اتبعتت" : (qc + " حدث مستني الإرسال — اضغط الزرار تحت"));
+            if (queueRow != null) {
+                queueRow.detail.setText(qc <= 0 ? "مفيش حاجة معلّقة — كل حاجة اتبعتت"
+                        : (qc + " حدث مستني الإرسال — اضغط الزرار تحت"));
+            }
         } catch (Throwable t) { }
     }
 
