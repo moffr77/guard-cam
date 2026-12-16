@@ -92,6 +92,28 @@ public class NotificationsActivity extends Activity {
             public void onClick(View v) { finish(); }
         });
 
+        findViewById(R.id.btnFlushNotif).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                android.widget.Toast.makeText(NotificationsActivity.this, "بنحاول نبعت المعلّق…", android.widget.Toast.LENGTH_SHORT).show();
+                final NotificationsActivity self = NotificationsActivity.this;
+                new Thread(new Runnable() {
+                    public void run() {
+                        String res = "";
+                        try { res = Queue.drain(self); } catch (Throwable t) { res = ""; }
+                        final String out = res;
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                android.widget.Toast.makeText(self,
+                                        out != null && out.length() > 0 ? out : "خلصنا المحاولة",
+                                        android.widget.Toast.LENGTH_LONG).show();
+                                rebuild();
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
+
         findViewById(R.id.btnCleanOld).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 new android.app.AlertDialog.Builder(NotificationsActivity.this)
@@ -164,6 +186,13 @@ public class NotificationsActivity extends Activity {
                     : ("كل ما رصده التطبيق • " + Util.span(n, "تنبيه واحد", "تنبيهين", "تنبيهات", "تنبيه"));
             if (n > 0 && pending > 0) line += " • " + pending + " مستني الإرسال";
             sub.setText(line);
+        }
+
+        View flush = findViewById(R.id.btnFlushNotif);
+        if (flush != null) {
+            int pend = Queue.pendingCount(this);
+            flush.setVisibility(pend > 0 ? View.VISIBLE : View.GONE);
+            if (pend > 0) ((TextView) flush).setText("\u21ea ابعت المعلّق الآن (" + pend + ")");
         }
 
         int shown = 0;

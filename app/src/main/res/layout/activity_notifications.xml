@@ -95,6 +95,18 @@
             android:visibility="gone" />
 
         <Button
+            android:id="@+id/btnFlushNotif"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_dark"
+            android:stateListAnimator="@null"
+            android:text="\u21ea ابعت المعلّق الآن"
+            android:textColor="@color/accent_light"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <Button
             android:id="@+id/btnCleanOld"
             android:layout_width="match_parent"
             android:layout_height="46dp"
