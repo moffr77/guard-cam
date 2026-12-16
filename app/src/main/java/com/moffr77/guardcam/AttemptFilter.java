@@ -29,6 +29,15 @@ public final class AttemptFilter {
         return "محاولة فتح";
     }
 
+    /** حالة الإرسال بالعربي — ممنوع أي نص إنجليزي يظهر للمستخدم. */
+    public static String statusLabel(String status) {
+        if ("sent".equals(status)) return "اتبعت";
+        if ("sms".equals(status)) return "اتبعت برسالة SMS";
+        if ("failed".equals(status)) return "في الانتظار (هيعيد المحاولة)";
+        if ("pending".equals(status)) return "لسه مااتبعتش";
+        return "غير معروفة";
+    }
+
     public static String dateText(long ts) {
         try {
             return new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date(ts));
@@ -46,7 +55,7 @@ public final class AttemptFilter {
         sb.append("الوقت: ").append(dateText(a.ts)).append('\n');
         if (a.address != null && a.address.length() > 0) sb.append("المكان: ").append(a.address).append('\n');
         if (a.hasLoc) sb.append(String.format(Locale.US, "الإحداثيات: %.6f, %.6f%n", a.lat, a.lon));
-        sb.append("الحالة: ").append(a.status).append('\n');
+        sb.append("الحالة: ").append(statusLabel(a.status)).append('\n');
         sb.append("صور: ").append(a.photoPath != null && a.photoPath.length() > 0 ? "نعم" : "لا");
         return sb.toString();
     }

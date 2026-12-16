@@ -1249,6 +1249,17 @@
                 android:textColor="@color/accent"
                 android:textSize="14sp" />
             <Button
+                android:id="@+id/btnSaveAllPhotos"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/btn_dark"
+                android:stateListAnimator="@null"
+                android:text="حفظ كل الصور في المعرض"
+                android:textColor="@color/accent"
+                android:textSize="14sp" />
+
+            <Button
                 android:id="@+id/btnExportCsv"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
