@@ -898,15 +898,22 @@ public class MainActivity extends Activity {
         if (shown.isEmpty()) {
             txtEmpty.setVisibility(View.VISIBLE);
             final boolean searching = query != null && query.trim().length() > 0;
-            txtEmpty.setText(searching ? "مفيش نتائج للبحث — اضغط هنا لمسح البحث" : "لا توجد أحداث بعد");
-            txtEmpty.setOnClickListener(searching ? new View.OnClickListener() {
+            txtEmpty.setText(searching
+                    ? "مفيش نتائج للبحث — اضغط هنا لمسح البحث"
+                    : "لا توجد أحداث بعد — اضغط هنا لتحديث القائمة");
+            txtEmpty.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
-                    query = "";
-                    android.widget.EditText ed = (android.widget.EditText) findViewById(R.id.edSearch);
-                    if (ed != null) ed.setText("");
+                    if (searching) {
+                        query = "";
+                        android.widget.EditText ed = (android.widget.EditText) findViewById(R.id.edSearch);
+                        if (ed != null) ed.setText("");
+                    } else {
+                        android.widget.Toast.makeText(MainActivity.this,
+                                "بنحدّث القائمة…", android.widget.Toast.LENGTH_SHORT).show();
+                    }
                     buildTimeline();
                 }
-            } : null);
+            });
             return;
         }
         txtEmpty.setVisibility(View.GONE);

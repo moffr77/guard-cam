@@ -143,4 +143,51 @@ public class NoDeadButtonsTest {
         p.setAppGate(false);
         AttemptStore.clear(RuntimeEnvironment.getApplication());
     }
+
+    @Test
+    public void appLockPickerHasNoDeadButtons() {
+        check("اختيار التطبيقات", Robolectric.buildActivity(AppLockPickerActivity.class).setup().get());
+    }
+
+    /** أي حاجة شكلها قابل للضغط ولها مفعول ظاهري لازم يكون لها مستمع فعلًا. */
+    @Test
+    public void noClickableViewIsInert() {
+        Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        p.setEnabled(true);
+        List<Activity> screens = new ArrayList<Activity>();
+        screens.add(Robolectric.buildActivity(MainActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(SettingsActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(AboutActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(HowToActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(FeaturesActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(StatsActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(NotificationsActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(GalleryActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(MapActivity.class).setup().get());
+        for (Activity a : screens) {
+            List<String> inert = new ArrayList<String>();
+            findInert(a.getWindow().getDecorView(), inert);
+            assertTrue(a.getClass().getSimpleName() + ": عناصر قابلة للضغط بلا مفعول → " + inert, inert.isEmpty());
+        }
+        p.setEnabled(false);
+    }
+
+    private void findInert(View v, List<String> out) {
+        if (v instanceof Button || v instanceof ImageButton || v instanceof android.widget.CompoundButton) return;
+        // حقول الكتابة قابلة للضغط بطبيعتها (المؤشر والتحرير) ومش محتاجة مستمع ضغط
+        if (v instanceof android.widget.EditText || v instanceof android.widget.AutoCompleteTextView) return;
+        if (v.getVisibility() == View.VISIBLE && v.isEnabled() && v.isClickable() && !v.hasOnClickListeners()) {
+            String name;
+            try {
+                name = v.getResources().getResourceEntryName(v.getId());
+            } catch (Throwable t) {
+                name = v.getClass().getSimpleName();
+            }
+            out.add(name + " (" + v.getClass().getSimpleName() + ")");
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) findInert(g.getChildAt(i), out);
+        }
+    }
 }

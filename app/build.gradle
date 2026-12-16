@@ -14,8 +14,8 @@ android {
         applicationId 'com.moffr77.guardcam'
         minSdk 23
         targetSdk 34
-        versionCode 88
-        versionName '2.9.69'
+        versionCode 89
+        versionName '2.9.70'
         buildConfigField 'String', 'ENDPOINT', '"' + endpoint + '"'
     }
 
