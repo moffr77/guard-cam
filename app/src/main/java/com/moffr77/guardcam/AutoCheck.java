@@ -63,6 +63,8 @@ public final class AutoCheck {
         add(out, "رقم الأمان للرسائل", vnum.length() >= 7, vnum.length() >= 7 ? vnum : "غير محفوظ أو غير صحيح");
         add(out, "مدير الجهاز", admin, admin ? "مفعّل" : "غير مفعّل");
         add(out, "إصدار التطبيق", true, BuildConfig.VERSION_NAME + " (بناء " + BuildConfig.VERSION_CODE + ")");
+        long wd = p.watchdogAt();
+        add(out, "الحرس", wd > 0L, wd > 0L ? ("آخر تأكيد " + Util.ago(wd)) : "لسه ما اشتغلش");
 
         boolean svc = GuardService.isAlive(ctx);
         String svcDetail;

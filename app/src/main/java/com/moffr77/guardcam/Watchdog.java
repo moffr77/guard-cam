@@ -22,6 +22,25 @@ public final class Watchdog {
         return p.enabled() && p.consent() && !p.paused() && !running;
     }
 
+    /** بيحاول يرجّع الحماية لو واقعة، وبيسجّل وقت التأكيد. بيرجّع true لو حاول يشغّلها. */
+    public static boolean runNow(Context c) {
+        try {
+            Prefs p = new Prefs(c);
+            p.setWatchdogAt(System.currentTimeMillis());
+            try { schedule(c); } catch (Throwable t) { }
+            if (!shouldRestart(p, GuardService.isAlive(c))) return false;
+            Intent svc = new Intent(c, GuardService.class);
+            svc.setAction(GuardService.ACTION_START);
+            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(svc);
+            else c.startService(svc);
+            Store.logBoot(c, "watchdog-restart");
+            return true;
+        } catch (Throwable t) {
+            // مش قادرين نرجّعها من الخلفية — بانر الرئيسية بيبلّغ المستخدم
+            return false;
+        }
+    }
+
     public static void schedule(Context c) {
         try {
             AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
