@@ -425,7 +425,7 @@ public class MainActivity extends Activity {
         if (on) {
             txtStatus.setText("الحماية مُفعّلة");
             txtStatus.setTextColor(Color.parseColor("#F7F2F3"));
-            txtStatusSub.setText(uptimeLine(prefs, mail));
+            txtStatusSub.setText(uptimeLine(prefs, mail, AttemptStore.lastSentAt(this)));
             btnToggle.setText("إيقاف الحماية");
         } else {
             txtStatus.setText("الحماية غير مُفعّلة");
@@ -660,7 +660,13 @@ public class MainActivity extends Activity {
 
     /** «التنبيهات تصل إلى بريدك • شغالة من ٣ ساعات». */
     static String uptimeLine(Prefs prefs, String mail) {
+        return uptimeLine(prefs, mail, 0L);
+    }
+
+    /** سطر الحالة تحت «الحماية مُفعّلة» — وقت التشغيل + آخر إرسال ناجح. */
+    static String uptimeLine(Prefs prefs, String mail, long lastSentAt) {
         String base = "التنبيهات تصل إلى " + mail;
+        if (lastSentAt > 0L) base += " \u2022 آخر إرسال ناجح " + Util.ago(lastSentAt);
         try {
             long at = prefs.enabledAt();
             if (at <= 0L) return base;

@@ -107,6 +107,16 @@ public final class Util {
         return ok;
     }
 
+    /** «قبل ٧ دقايق» / «قبل ٣ ساعات» — صياغة عربية قصيرة للوقت اللي فات. */
+    public static String ago(long ts) {
+        if (ts <= 0L) return "";
+        long mins = Math.max(0L, (System.currentTimeMillis() - ts) / 60000L);
+        if (mins < 1) return "دلوقتي";
+        if (mins < 60) return "قبل " + mins + " دقيقة";
+        if (mins < 60 * 24) return "قبل " + (mins / 60) + " ساعة";
+        return "قبل " + (mins / (60 * 24)) + " يوم";
+    }
+
     /** هل النظام مستثني التطبيق من توفير البطارية؟ */
     public static boolean batteryExempt(android.content.Context c) {
         try {

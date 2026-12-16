@@ -108,6 +108,19 @@ public final class AttemptStore {
         return null;
     }
 
+    /** وقت آخر إرسال نجح فعلًا (بريد أو SMS)، أو 0 لو مفيش. */
+    public static long lastSentAt(Context c) {
+        long best = 0L;
+        List<Attempt> list = load(c);
+        for (int i = 0; i < list.size(); i++) {
+            Attempt a = list.get(i);
+            if (a == null) continue;
+            boolean ok = "sent".equals(a.status) || "sms".equals(a.status);
+            if (ok && a.ts > best) best = a.ts;
+        }
+        return best;
+    }
+
     public static int pendingCount(Context c) {
         int n = 0;
         for (Attempt a : load(c)) if (!"sent".equals(a.status)) n++;
