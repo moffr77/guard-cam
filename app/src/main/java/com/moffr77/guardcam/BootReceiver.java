@@ -39,10 +39,34 @@ public class BootReceiver extends BroadcastReceiver {
             try {
                 if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(svc);
                 else context.startService(svc);
+                if (Intent.ACTION_BOOT_COMPLETED.equals(action)) notifyBackOn(context);
             } catch (Throwable t) {
                 // بعض الأجهزة بتمنع تشغيل خدمة الكاميرا/المايك من الخلفية قبل الفتح
                 notifyOpenApp(context, directBoot);
             }
+        } catch (Throwable t) { }
+    }
+
+    /** «الحماية رجعت شغالة بعد إعادة التشغيل» — تطمين إن كل حاجة تمام. */
+    private void notifyBackOn(Context context) {
+        try {
+            NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(new NotificationChannel(GuardService.CHANNEL_ID, "كاشف اللصوص", NotificationManager.IMPORTANCE_DEFAULT));
+            }
+            Intent open = new Intent(context, MainActivity.class);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent pi = PendingIntent.getActivity(context, 12, open, flags);
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                    ? new Notification.Builder(context, GuardService.CHANNEL_ID)
+                    : new Notification.Builder(context);
+            b.setContentTitle("الحماية رجعت شغالة")
+                .setContentText("التطبيق شغال بعد إعادة تشغيل الجهاز")
+                .setSmallIcon(android.R.drawable.ic_menu_camera)
+                .setContentIntent(pi)
+                .setAutoCancel(true);
+            nm.notify(8000, b.build());
         } catch (Throwable t) { }
     }
 

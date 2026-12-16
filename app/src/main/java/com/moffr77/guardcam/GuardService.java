@@ -773,7 +773,7 @@ public class GuardService extends Service implements SensorEventListener {
     /** إشعار واحد مجمّع بدل زحمة إشعارات. */
     private void notifySummary(int count) {
         try {
-            Intent open = new Intent(this, MainActivity.class);
+            Intent open = new Intent(this, NotificationsActivity.class);
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             PendingIntent pi = PendingIntent.getActivity(this, 4, open, pendingFlags());
             Notification.Builder b = Build.VERSION.SDK_INT >= 26

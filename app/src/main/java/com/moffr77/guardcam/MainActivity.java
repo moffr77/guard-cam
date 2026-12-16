@@ -960,6 +960,7 @@ public class MainActivity extends Activity {
         if (!cameraOk() || !locOk()) { requestPerms(); return; }
         prefs.setEnabled(true);
         prefs.setEnabledAt(System.currentTimeMillis());
+        prefs.setNotifWindow(0L, 0);
         Intent svc = new Intent(this, GuardService.class);
         svc.setAction(GuardService.ACTION_START);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
