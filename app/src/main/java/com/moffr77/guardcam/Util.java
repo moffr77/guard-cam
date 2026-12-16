@@ -179,13 +179,29 @@ public final class Util {
     }
 
     /** «قبل ٧ دقايق» / «قبل ٣ ساعات» — صياغة عربية قصيرة للوقت اللي فات. */
+    /** صياغة عربية صحيحة للعدد: دقيقة، دقيقتين، ٣ دقايق، ١١ دقيقة. */
+    public static String span(int n, String one, String two, String few, String many) {
+        if (n == 1) return one;
+        if (n == 2) return two;
+        if (n >= 3 && n <= 10) return n + " " + few;
+        return n + " " + many;
+    }
+
     public static String ago(long ts) {
         if (ts <= 0L) return "";
         long mins = Math.max(0L, (System.currentTimeMillis() - ts) / 60000L);
         if (mins < 1) return "دلوقتي";
-        if (mins < 60) return "قبل " + mins + " دقيقة";
-        if (mins < 60 * 24) return "قبل " + (mins / 60) + " ساعة";
-        return "قبل " + (mins / (60 * 24)) + " يوم";
+        if (mins < 60) return "قبل " + span((int) mins, "دقيقة", "دقيقتين", "دقايق", "دقيقة");
+        if (mins < 60 * 24) return "قبل " + span((int) (mins / 60), "ساعة", "ساعتين", "ساعات", "ساعة");
+        return "قبل " + span((int) (mins / (60 * 24)), "يوم", "يومين", "أيام", "يوم");
+    }
+
+    /** مدة بصياغة عربية: ٥ دقايق / ٣ ساعات / يومين. */
+    public static String duration(int mins) {
+        if (mins < 1) return "أقل من دقيقة";
+        if (mins < 60) return span(mins, "دقيقة", "دقيقتين", "دقايق", "دقيقة");
+        if (mins < 60 * 24) return span(mins / 60, "ساعة", "ساعتين", "ساعات", "ساعة");
+        return span(mins / (60 * 24), "يوم", "يومين", "أيام", "يوم");
     }
 
     /** هل النظام مستثني التطبيق من توفير البطارية؟ */

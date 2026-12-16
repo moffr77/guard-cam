@@ -34,7 +34,7 @@ public class Batch26Test {
         p.setEnabledAt(System.currentTimeMillis() - 3L * 60L * 60L * 1000L);
         String txt = MainActivity.uptimeLine(p, "tester@example.com");
         assertTrue("فيها البريد", txt.contains("tester@example.com"));
-        assertTrue("وفيها المدة", txt.contains("شغالة من 3 ساعة"));
+        assertTrue("وفيها المدة بصياغة عربية صح: " + txt, txt.contains("شغالة من 3 ساعات"));
         p.setEnabledAt(0L);
     }
 

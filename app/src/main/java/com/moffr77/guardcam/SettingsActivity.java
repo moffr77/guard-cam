@@ -460,7 +460,7 @@ public class SettingsActivity extends Activity {
             TextView t = (TextView) findViewById(R.id.txtPauseState);
             Button b = (Button) findViewById(R.id.btnPauseToggle);
             if (p.paused()) {
-                t.setText("الحماية موقوفة مؤقتًا — فاضل " + p.pauseMinutesLeft() + " دقيقة وهترجع لوحدها.");
+                t.setText("الحماية موقوفة مؤقتًا — فاضل " + Util.duration(p.pauseMinutesLeft()) + " وهترجع لوحدها.");
                 b.setText("▶ رجوع فورًا");
             } else {
                 t.setText("الحماية شغالة.");

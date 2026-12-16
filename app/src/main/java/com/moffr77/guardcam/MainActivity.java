@@ -672,11 +672,7 @@ public class MainActivity extends Activity {
             if (at <= 0L) return base;
             long mins = (System.currentTimeMillis() - at) / 60000L;
             if (mins < 1) return base;
-            String how;
-            if (mins < 60) how = mins + " دقيقة";
-            else if (mins < 60 * 24) how = (mins / 60) + " ساعة";
-            else how = (mins / (60 * 24)) + " يوم";
-            return base + " • شغالة من " + how;
+            return base + " • شغالة من " + Util.duration((int) mins);
         } catch (Throwable t) {
             return base;
         }
@@ -689,7 +685,7 @@ public class MainActivity extends Activity {
             Prefs p = new Prefs(this);
             if (p.paused()) {
                 b.setVisibility(View.VISIBLE);
-                b.setText("\u23f8 الحماية موقوفة مؤقتًا — فاضل " + p.pauseMinutesLeft() + " دقيقة. اضغط للرجوع الآن.");
+                b.setText("\u23f8 الحماية موقوفة مؤقتًا — فاضل " + Util.duration(p.pauseMinutesLeft()) + ". اضغط للرجوع الآن.");
                 b.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         new Prefs(MainActivity.this).resumeNow();

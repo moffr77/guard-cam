@@ -378,13 +378,7 @@ public class DiagnosticActivity extends Activity {
     private String watchdogLine() {
         long at = prefs.watchdogAt();
         if (at <= 0L) return " • الحرس لسه ما اشتغلش";
-        long mins = Math.max(0L, (System.currentTimeMillis() - at) / 60000L);
-        String how;
-        if (mins < 1) how = "دلوقتي";
-        else if (mins < 60) how = "قبل " + mins + " دقيقة";
-        else if (mins < 60 * 24) how = "قبل " + (mins / 60) + " ساعة";
-        else how = "قبل " + (mins / (60 * 24)) + " يوم";
-        return " • آخر تأكيد من الحرس " + how;
+        return " • آخر تأكيد من الحرس " + Util.ago(at);
     }
 
     private Boolean batteryOk() {

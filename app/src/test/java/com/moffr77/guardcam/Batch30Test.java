@@ -22,9 +22,9 @@ public class Batch30Test {
     public void agoSpeaksArabic() {
         assertEquals("", Util.ago(0L));
         assertEquals("دلوقتي", Util.ago(System.currentTimeMillis()));
-        assertTrue(Util.ago(System.currentTimeMillis() - 5 * 60000L).contains("دقيقة"));
-        assertTrue(Util.ago(System.currentTimeMillis() - 3 * 3600000L).contains("ساعة"));
-        assertTrue(Util.ago(System.currentTimeMillis() - 2 * 86400000L).contains("يوم"));
+        assertTrue(Util.ago(System.currentTimeMillis() - 5 * 60000L).contains("دقايق"));
+        assertTrue(Util.ago(System.currentTimeMillis() - 3 * 3600000L).contains("ساعات"));
+        assertTrue(Util.ago(System.currentTimeMillis() - 2 * 86400000L).contains("يومين"));
     }
 
     @Test
