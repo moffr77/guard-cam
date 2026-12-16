@@ -55,6 +55,7 @@ public class MainActivity extends Activity {
 
     private Prefs prefs;
     private TextView txtStatus, txtStatusSub, txtEmpty, txtEmail, txtLastLoc, bannerSetup, txtAutoCheck, txtPill, txtPraise;
+    private TextView bannerBattery;
     private TextView txtStatLast, txtStatLoc, txtStatBattery, txtStatWifi;
     private ImageView imgShield;
     private ScrollView mainScroll;
@@ -97,6 +98,7 @@ public class MainActivity extends Activity {
         txtEmail = (TextView) findViewById(R.id.txtEmail);
         txtLastLoc = (TextView) findViewById(R.id.txtLastLoc);
         bannerSetup = (TextView) findViewById(R.id.bannerSetup);
+        bannerBattery = (TextView) findViewById(R.id.bannerBattery);
         txtAutoCheck = (TextView) findViewById(R.id.txtAutoCheck);
         txtPill = (TextView) findViewById(R.id.txtPill);
         txtPraise = (TextView) findViewById(R.id.txtPraise);
@@ -357,6 +359,7 @@ public class MainActivity extends Activity {
         try {
             if (txtEmail == null) return; // الشاشة بتقفل نفسها (قفل التطبيق) قبل ربط العناصر
             refreshPausedBanner();
+            refreshBatteryBanner();
             int pend = Queue.pendingCount(this);
             View flush = findViewById(R.id.btnFlushQueue);
             if (flush != null) {
@@ -706,6 +709,31 @@ public class MainActivity extends Activity {
             } else {
                 b.setVisibility(View.GONE);
                 b.setOnClickListener(null);
+            }
+        } catch (Throwable t) { }
+    }
+
+    /** تنبيه إن النظام ممكن يوقف الحماية لتوفير البطارية، وزر يفتح شاشة السماح. */
+    private void refreshBatteryBanner() {
+        try {
+            final TextView bb = bannerBattery;
+            if (bb == null) return;
+            Prefs p = new Prefs(this);
+            if (p.enabled() && !p.paused() && !Util.batteryExempt(this)) {
+                bb.setVisibility(View.VISIBLE);
+                bb.setText("\u26a0 النظام ممكن يوقف الحماية لتوفير البطارية. اضغط للسماح بالتشغيل الدائم.");
+                bb.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        if (Util.requestBatteryExemption(MainActivity.this)) {
+                            Toast.makeText(MainActivity.this, "من الشاشة اللي فتحت: اختار «السماح» وارجع للتطبيق", Toast.LENGTH_LONG).show();
+                        } else {
+                            Toast.makeText(MainActivity.this, "مش قادر أفتح شاشة البطارية — افتحها من إعدادات الجهاز", Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
+            } else {
+                bb.setVisibility(View.GONE);
+                bb.setOnClickListener(null);
             }
         } catch (Throwable t) { }
     }

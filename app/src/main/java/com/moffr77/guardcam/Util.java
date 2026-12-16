@@ -106,4 +106,31 @@ public final class Util {
         if (ok) p.setPassRaw(hashPassword(entered)); // ترقية تلقائية لـPBKDF2
         return ok;
     }
+
+    /** هل النظام مستثني التطبيق من توفير البطارية؟ */
+    public static boolean batteryExempt(android.content.Context c) {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(android.content.Context.POWER_SERVICE);
+            return pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName());
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** بيفتح شاشة النظام لاستثناء التطبيق. بيرجّع false لو مفيش شاشة تفتح. */
+    public static boolean requestBatteryExemption(android.app.Activity a) {
+        try {
+            android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+            i.setData(android.net.Uri.parse("package:" + a.getPackageName()));
+            a.startActivity(i);
+            return true;
+        } catch (Throwable t) {
+            try {
+                a.startActivity(new android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                return true;
+            } catch (Throwable t2) {
+                return false;
+            }
+        }
+    }
 }

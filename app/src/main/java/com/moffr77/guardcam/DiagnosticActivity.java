@@ -201,7 +201,15 @@ public class DiagnosticActivity extends Activity {
         addRow("▣ صلاحية الشريحة", "لمعرفة تغيّر الشريحة", has(Manifest.permission.READ_PHONE_STATE), null, null);
         addRow("◈ صلاحية مدير الجهاز", "لمعرفة المحاولات الخاطئة ومنع إلغاء التثبيت", adminActive(), null, null);
         addRow("▶ الخدمة تعمل", "خدمة الحماية في الخلفية", serviceRunning(), null, null);
-        addRow("◷ استثناء البطارية", "لمنع النظام من إيقاف الخدمة", batteryOk(), null, null);
+        addRow("◷ استثناء البطارية", "لمنع النظام من إيقاف الخدمة", batteryOk(), "السماح بالتشغيل الدائم", new View.OnClickListener() {
+            public void onClick(View v) {
+                if (Util.requestBatteryExemption(DiagnosticActivity.this)) {
+                    Toast.makeText(DiagnosticActivity.this, "من الشاشة اللي فتحت: اختار «السماح» وارجع هنا تاني", Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(DiagnosticActivity.this, "مش قادر أفتح شاشة البطارية — افتحها من إعدادات الجهاز", Toast.LENGTH_LONG).show();
+                }
+            }
+        });
         addRow("✉ رسالة SMS عند انقطاع الإنترنت",
                 prefs.smsFallback()
                         ? (SmsFallback.canSend(this) ? "مفعّل ورقم الأمان مسجّل" : "مفعّل لكن الرقم أو الصلاحية ناقصة")
@@ -281,12 +289,7 @@ public class DiagnosticActivity extends Activity {
     }
 
     private Boolean batteryOk() {
-        try {
-            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-            return Boolean.valueOf(pm != null && pm.isIgnoringBatteryOptimizations(getPackageName()));
-        } catch (Throwable t) {
-            return Boolean.FALSE;
-        }
+        return Boolean.valueOf(Util.batteryExempt(this));
     }
 
     private String simInfo() {

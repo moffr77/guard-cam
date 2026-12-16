@@ -69,7 +69,12 @@ public final class AutoCheck {
                 if (act != null) for (int i = 0; i < act.length; i++) if (act[i] != null && act[i].getId() == 1001) svc = true;
             }
         } catch (Throwable t) { }
-        add(out, "خدمة الحماية", svc, svc ? "تعمل في الخلفية" : "مقفلة");
+        String svcDetail;
+        if (svc) svcDetail = "تعمل في الخلفية";
+        else if (!p.enabled()) svcDetail = "مقفلة — الحماية غير مفعّلة";
+        else if (p.paused()) svcDetail = "مقفلة — إيقاف مؤقت";
+        else svcDetail = "مقفلة — افتح التطبيق ودوس تشغيل الحماية";
+        add(out, "خدمة الحماية", svc, svcDetail);
 
         boolean batt = false;
         try {
