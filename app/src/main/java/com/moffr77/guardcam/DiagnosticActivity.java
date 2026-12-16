@@ -288,6 +288,7 @@ public class DiagnosticActivity extends Activity {
         addRow("▤ التخزين", "عدد الأحداث وحجم الملفات على الجهاز", null, null, null);
         addRow("⇄ الشبكة", "نوع الاتصال الحالي", null, null, null);
         addRow("◈ إصدار التطبيق", "الإصدار المثبّت على الجهاز", null, null, null);
+        addRow("\u2b06 فحص التحديث", "آخر مرة التطبيق سأل عن نسخة أحدث", null, null, null);
 
         refreshStates();
     }
@@ -346,6 +347,13 @@ public class DiagnosticActivity extends Activity {
             paint(net, online);
             Row ver = rows.get(t);
             ver.detail.setText(versionInfo());
+            if (rows.size() > tailStart + 4) {
+                Prefs pp = new Prefs(this);
+                long ua = pp.updateAt();
+                String ut = pp.updateTag();
+                rows.get(tailStart + 4).detail.setText(ua <= 0L ? "لسه ما اتعملش"
+                        : ((ut.length() == 0 ? "مفيش إصدار أحدث معروف" : ("آخر إصدار معروف " + ut)) + " • " + Util.ago(ua)));
+            }
             int qc = Queue.pendingCount(this);
             Row qr = rows.get(tailStart - 1);
             qr.detail.setText(qc <= 0 ? "مفيش حاجة معلّقة — كل حاجة اتبعتت" : (qc + " حدث مستني الإرسال — اضغط الزرار تحت"));

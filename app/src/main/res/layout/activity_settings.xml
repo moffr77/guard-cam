@@ -1534,6 +1534,16 @@
             android:text="⬆ افحص لو فيه نسخة أحدث"
             android:textColor="@color/accent_light"
             android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/txtUpdateState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="right"
+            android:text="آخر فحص: لسه"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
         <Button
             android:id="@+id/btnBackSettings"
             android:layout_width="match_parent"

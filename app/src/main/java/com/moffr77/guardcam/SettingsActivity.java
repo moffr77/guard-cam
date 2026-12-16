@@ -454,6 +454,21 @@ public class SettingsActivity extends Activity {
         } catch (Throwable t) { return 0L; }
     }
 
+    /** سطر حالة فحص التحديث تحت الزر. */
+    private void refreshUpdateState() {
+        try {
+            TextView t = (TextView) findViewById(R.id.txtUpdateState);
+            if (t == null) return;
+            Prefs p = new Prefs(this);
+            long at = p.updateAt();
+            if (at <= 0L) { t.setText("آخر فحص: لسه ما اتعملش"); return; }
+            String tag = p.updateTag();
+            String res = tag.length() == 0 ? "مفيش إصدار أحدث معروف"
+                    : (UpdateCheck.isNewer(tag, BuildConfig.VERSION_NAME) ? ("فيه نسخة أحدث " + tag) : "إنت على أحدث نسخة");
+            t.setText(res + " • آخر فحص " + Util.ago(at));
+        } catch (Throwable t) { }
+    }
+
     /** صف البصمة بيتعطّل لو «كلمة المرور عند فتح التطبيق» مقفولة. */
     private void updateBioRow() {
         try {
@@ -761,6 +776,7 @@ public class SettingsActivity extends Activity {
         }
 
         updateBioRow();
+        refreshUpdateState();
 
         findViewById(R.id.btnCheckUpdate).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -777,6 +793,7 @@ public class SettingsActivity extends Activity {
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 Toast.makeText(SettingsActivity.this, msg, Toast.LENGTH_LONG).show();
+                                refreshUpdateState();
                             }
                         });
                     }
