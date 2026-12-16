@@ -109,6 +109,6 @@ public class BioRenderTest {
     @Test
     public void renderUpdateButton() throws Exception {
         Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
-        save(draw(a, 11000), "settings-full");
+        save(draw(a, 16000), "settings-full");
     }
 }
