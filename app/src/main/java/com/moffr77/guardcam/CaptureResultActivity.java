@@ -75,6 +75,17 @@ public class CaptureResultActivity extends Activity {
         }
 
         Button open = (Button) findViewById(R.id.btnCaptureOpen);
+        if (a == null) {
+            // الحدث اتمسح أو الرابط بقى قديم: نوضّح بدل شاشة فاضية بزرار مش بيعمل حاجة
+            state.setText("الحدث ده مش موجود — يمكن اتمسح من السجل");
+            if (praise != null) praise.setVisibility(View.GONE);
+            open.setVisibility(View.GONE);
+            ((TextView) findViewById(R.id.btnCaptureOk)).setText("تمام");
+            findViewById(R.id.btnCaptureOk).setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { finish(); }
+            });
+            return;
+        }
         open.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (a != null) {

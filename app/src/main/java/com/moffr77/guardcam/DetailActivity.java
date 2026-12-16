@@ -57,6 +57,9 @@ public class DetailActivity extends Activity {
         String id = getIntent().getStringExtra("id");
         attempt = id == null ? null : AttemptStore.byId(this, id);
         if (attempt == null) {
+            // بدل ما الشاشة تقفل في نص ثانية من غير تفسير
+            android.widget.Toast.makeText(this, "الحدث ده مش موجود — يمكن اتمسح من السجل",
+                    android.widget.Toast.LENGTH_LONG).show();
             finish();
             return;
         }
