@@ -329,10 +329,22 @@ public class GuardService extends Service implements SensorEventListener {
             try {
                 if (type == 0) startForeground(NOTIF_FG, n);
                 else startForeground(NOTIF_FG, n, type);
+                clearFgWarning();
                 return;
             } catch (Throwable t) { }
         }
-        try { startForeground(NOTIF_FG, n); } catch (Throwable t) { notifyForegroundBlocked(); }
+        try {
+            startForeground(NOTIF_FG, n);
+            clearFgWarning();
+        } catch (Throwable t) { notifyForegroundBlocked(); }
+    }
+
+    /** بيشيل إشعار «افتح التطبيق» بعد ما الخدمة تشتغل. */
+    private void clearFgWarning() {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            nm.cancel(7000);
+        } catch (Throwable t) { }
     }
 
     /** لو النظام رفض يشغّل الخدمة في الخلفية، بنقول للمستخدم صريح بدل فشل صامت. */

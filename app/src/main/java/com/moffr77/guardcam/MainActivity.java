@@ -135,6 +135,8 @@ public class MainActivity extends Activity {
             public void onClick(View v) { startActivity(new Intent(MainActivity.this, StatsActivity.class)); }
         });
 
+        if (prefs.enabled()) Watchdog.schedule(this);
+
         // تنظيف تلقائي في الخلفية (من غير ما يعطّل الشاشة)
         new Thread(new Runnable() {
             public void run() { try { Cleanup.run(MainActivity.this); } catch (Throwable t) { } }
@@ -420,7 +422,7 @@ public class MainActivity extends Activity {
         if (on) {
             txtStatus.setText("الحماية مُفعّلة");
             txtStatus.setTextColor(Color.parseColor("#F7F2F3"));
-            txtStatusSub.setText("التنبيهات تصل إلى " + mail);
+            txtStatusSub.setText(uptimeLine(prefs, mail));
             btnToggle.setText("إيقاف الحماية");
         } else {
             txtStatus.setText("الحماية غير مُفعّلة");
@@ -651,6 +653,24 @@ public class MainActivity extends Activity {
                 && today.get(java.util.Calendar.DAY_OF_YEAR) == day.get(java.util.Calendar.DAY_OF_YEAR);
         if (yesterday) return "أمس";
         return new SimpleDateFormat("dd/MM/yyyy", Locale.US).format(new java.util.Date(ts));
+    }
+
+    /** «التنبيهات تصل إلى بريدك • شغالة من ٣ ساعات». */
+    static String uptimeLine(Prefs prefs, String mail) {
+        String base = "التنبيهات تصل إلى " + mail;
+        try {
+            long at = prefs.enabledAt();
+            if (at <= 0L) return base;
+            long mins = (System.currentTimeMillis() - at) / 60000L;
+            if (mins < 1) return base;
+            String how;
+            if (mins < 60) how = mins + " دقيقة";
+            else if (mins < 60 * 24) how = (mins / 60) + " ساعة";
+            else how = (mins / (60 * 24)) + " يوم";
+            return base + " • شغالة من " + how;
+        } catch (Throwable t) {
+            return base;
+        }
     }
 
     private void refreshPausedBanner() {
@@ -939,11 +959,13 @@ public class MainActivity extends Activity {
         if (!adminActive()) { askAdmin(); return; }
         if (!cameraOk() || !locOk()) { requestPerms(); return; }
         prefs.setEnabled(true);
+        prefs.setEnabledAt(System.currentTimeMillis());
         Intent svc = new Intent(this, GuardService.class);
         svc.setAction(GuardService.ACTION_START);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
         else startService(svc);
         Watchdog.schedule(this);
+        prefs.setEnabledAt(System.currentTimeMillis());
         if (!batteryOk()) askBattery();
         refresh();
         Toast.makeText(this, "الحماية مُفعّلة", Toast.LENGTH_SHORT).show();

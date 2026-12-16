@@ -51,6 +51,10 @@ public class Prefs {
         sp.edit().putString("autoCheckJson", json == null ? "" : json).putLong("autoCheckAt", at).apply();
     }
 
+    /** وقت تشغيل الحماية (لعرض «شغالة من كام ساعة»). */
+    public long enabledAt() { return sp.getLong("enabledAt", 0L); }
+    public void setEnabledAt(long v) { sp.edit().putLong("enabledAt", v).apply(); }
+
     /** آخر مرة بلّغنا المستخدم إن النظام منع تشغيل الخدمة. */
     public long lastFgWarn() { return sp.getLong("lastFgWarn", 0L); }
     public void setLastFgWarn(long v) { sp.edit().putLong("lastFgWarn", v).apply(); }
