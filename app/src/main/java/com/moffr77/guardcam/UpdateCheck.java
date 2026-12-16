@@ -20,6 +20,8 @@ public final class UpdateCheck {
     /** اللينك اللي مسموح نفتحه — من نفس مستودع التطبيق بس. */
     public static final String ALLOWED_PREFIX = "https://github.com/moffr77/guard-cam/";
     public static final long EVERY_MS = 6L * 60L * 60L * 1000L;
+    /** لو الفحص فشل (نت أو سيرفر)، بنحاول تاني بعد نص ساعة مش بعد ٦ ساعات. */
+    public static final long RETRY_AFTER_FAIL_MS = 30L * 60L * 1000L;
 
     private UpdateCheck() { }
 
@@ -81,7 +83,8 @@ public final class UpdateCheck {
                 HttpURLConnection conn = null;
                 try {
                     Prefs q = new Prefs(c);
-                    q.setUpdateAt(System.currentTimeMillis());
+                    // بنسجّل وقت المحاولة، ولو فشلت بنخلي المحاولة الجاية بعد نص ساعة
+                    q.setUpdateAt(System.currentTimeMillis() - EVERY_MS + RETRY_AFTER_FAIL_MS);
                     URL url = new URL(API);
                     conn = (HttpURLConnection) url.openConnection();
                     conn.setConnectTimeout(8000);
@@ -98,6 +101,7 @@ public final class UpdateCheck {
                     String page = safeUrl(o.optString("html_url", ""));
                     if (tag.length() == 0) return;
                     q.setUpdate(tag, page == null ? "" : page);
+                    q.setUpdateAt(System.currentTimeMillis());
                 } catch (Throwable t) {
                     // مفيش نت أو السيرفر مش متاح — بنحاول تاني بعد ٦ ساعات
                 } finally {
