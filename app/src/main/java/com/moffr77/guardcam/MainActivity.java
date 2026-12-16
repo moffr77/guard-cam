@@ -141,6 +141,17 @@ public class MainActivity extends Activity {
             public void run() { try { Queue.drain(MainActivity.this); } catch (Throwable t) { } }
         }).start();
 
+        // نسخة احتياطية تلقائية كل أسبوع (في الخلفية)
+        new Thread(new Runnable() {
+            public void run() {
+                try {
+                    Prefs q = new Prefs(MainActivity.this);
+                    int n = AttemptStore.load(MainActivity.this).size();
+                    if (Backup.shouldAutoBackup(q, n, System.currentTimeMillis())) Backup.create(MainActivity.this);
+                } catch (Throwable t) { }
+            }
+        }).start();
+
         String open = getIntent() == null ? null : getIntent().getStringExtra("open");
         if ("stats".equals(open)) startActivity(new Intent(this, StatsActivity.class));
         else if ("settings".equals(open)) startActivity(new Intent(this, SettingsActivity.class));

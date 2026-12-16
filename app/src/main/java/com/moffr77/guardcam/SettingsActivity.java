@@ -528,17 +528,6 @@ public class SettingsActivity extends Activity {
         }
     }
 
-    private static boolean saveOne(android.content.Context c, String path) {
-        try {
-            if (path == null || path.length() == 0) return false;
-            File f = new File(path);
-            if (!f.exists() || f.length() == 0) return false;
-            return MediaSaver.save(c, f);
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-
     /** التخزين: تنظيف تلقائي + تنظيف الآن + تصدير نسخة احتياطية. */
     private void wireStorage() {
         final Prefs p = new Prefs(this);
@@ -574,6 +563,25 @@ public class SettingsActivity extends Activity {
         findViewById(R.id.btnOverlay2).setOnClickListener(overlay);
         findViewById(R.id.btnOverlay4).setOnClickListener(overlay);
         findViewById(R.id.btnOverlay6).setOnClickListener(overlay);
+
+        findViewById(R.id.btnShareBackup).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                File zip = Backup.latest(SettingsActivity.this);
+                if (zip == null) {
+                    Toast.makeText(SettingsActivity.this, "مفيش نسخة احتياطية بعد — اعمل تصدير الأول", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                try {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("application/zip");
+                    i.putExtra(Intent.EXTRA_STREAM, MediaProvider.uriFor(zip));
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(i, "ابعت النسخة الاحتياطية"));
+                } catch (Throwable t) {
+                    Toast.makeText(SettingsActivity.this, "مفيش تطبيق يقدر يستقبل الملف", Toast.LENGTH_LONG).show();
+                }
+            }
+        });
 
         findViewById(R.id.btnRestore).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {

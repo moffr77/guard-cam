@@ -1239,6 +1239,17 @@
                 android:textSize="14sp" />
 
             <Button
+                android:id="@+id/btnShareBackup"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/btn_dark"
+                android:stateListAnimator="@null"
+                android:text="مشاركة آخر نسخة احتياطية"
+                android:textColor="@color/accent"
+                android:textSize="14sp" />
+
+            <Button
                 android:id="@+id/btnRestore"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"

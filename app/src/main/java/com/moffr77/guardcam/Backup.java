@@ -49,6 +49,34 @@ public final class Backup {
         return out;
     }
 
+    public static final long AUTO_EVERY_MS = 7L * 24L * 60L * 60L * 1000L;
+
+    /** نسخة تلقائية كل أسبوع، بس لو فيه أحداث ومعملهاش قبل كده. */
+    public static boolean shouldAutoBackup(Prefs p, int events, long now) {
+        if (events <= 0) return false;
+        long last = p.lastBackupAt();
+        return last <= 0L || now - last > AUTO_EVERY_MS;
+    }
+
+    /** بيرجع أحدث ملف نسخة احتياطية موجود، أو null. */
+    public static File latest(Context c) {
+        try {
+            File dir = Store.attemptsDir(c);
+            File[] files = dir.listFiles();
+            if (files == null) return null;
+            File best = null;
+            for (File f : files) {
+                if (f == null || !f.isFile()) continue;
+                String n = f.getName();
+                if (!n.startsWith("guardcam-backup-") || !n.endsWith(".zip")) continue;
+                if (best == null || f.lastModified() > best.lastModified()) best = f;
+            }
+            return best;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     /** استرجاع: بيقرا events.json ويرجّع الملفات، وبيتجاهل الأحداث المكررة. */
     public static int[] restore(Context c, InputStream in) throws Exception {
         List<Attempt> existing = AttemptStore.load(c);
