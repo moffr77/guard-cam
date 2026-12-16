@@ -337,7 +337,7 @@ public class GuardService extends Service implements SensorEventListener {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
         b.setContentTitle("كاشف اللصوص يعمل")
             .setContentText("بيصوّر لما حد يحاول يفتح الجهاز بكلمة سر غلط")
-            .setSmallIcon(android.R.drawable.ic_menu_camera)
+            .setSmallIcon(R.drawable.ic_notif)
             .setContentIntent(pi)
             .setOngoing(true);
         try {
@@ -409,7 +409,7 @@ public class GuardService extends Service implements SensorEventListener {
                     : new Notification.Builder(this);
             b.setContentTitle(Util.pendingTitle(pending))
                     .setContentText("التنبيهات محفوظة على الجهاز بس مش بتتبعت — اضغط للمراجعة")
-                    .setSmallIcon(android.R.drawable.ic_menu_camera)
+                    .setSmallIcon(R.drawable.ic_notif)
                     .setContentIntent(pi)
                     .setAutoCancel(true);
             nm.notify(8003, b.build());
@@ -429,7 +429,7 @@ public class GuardService extends Service implements SensorEventListener {
                     : new Notification.Builder(this);
             b.setContentTitle("الحماية رجعت شغالة")
                     .setContentText("الإيقاف المؤقت خلص — التطبيق شغال تاني")
-                    .setSmallIcon(android.R.drawable.ic_menu_camera)
+                    .setSmallIcon(R.drawable.ic_notif)
                     .setContentIntent(pi)
                     .setAutoCancel(true);
             nm.notify(8002, b.build());
@@ -486,7 +486,7 @@ public class GuardService extends Service implements SensorEventListener {
                     : new Notification.Builder(this);
             b.setContentTitle("الحماية محتاجة تفتح التطبيق")
                 .setContentText("النظام منع تشغيلها في الخلفية — افتح التطبيق ودوس «تشغيل الحماية».")
-                .setSmallIcon(android.R.drawable.ic_menu_camera)
+                .setSmallIcon(R.drawable.ic_notif)
                 .setContentIntent(pi)
                 .setAutoCancel(true);
             nm.notify(7000, b.build());
@@ -915,7 +915,7 @@ public class GuardService extends Service implements SensorEventListener {
                     : new Notification.Builder(this);
             b.setContentTitle(count + " محاولات في آخر ١٠ دقايق")
                 .setContentText("افتح السجل تشوف التفاصيل")
-                .setSmallIcon(android.R.drawable.ic_menu_camera)
+                .setSmallIcon(R.drawable.ic_notif)
                 .setContentIntent(pi)
                 .setAutoCancel(true);
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
@@ -968,7 +968,7 @@ public class GuardService extends Service implements SensorEventListener {
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
             b.setContentTitle(title)
                 .setContentText(place)
-                .setSmallIcon(android.R.drawable.ic_menu_camera)
+                .setSmallIcon(R.drawable.ic_notif)
                 .setContentIntent(pi)
                 .setAutoCancel(true);
             try {

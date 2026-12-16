@@ -123,7 +123,7 @@ public final class Util {
                     : new android.app.Notification.Builder(c);
             b.setContentTitle("إشعار تجريبي")
                     .setContentText("كده التنبيهات بتوصلك — لو مش شايفه، اسمح بالإشعارات من الإعدادات")
-                    .setSmallIcon(android.R.drawable.ic_menu_camera)
+                    .setSmallIcon(R.drawable.ic_notif)
                     .setContentIntent(pi)
                     .setAutoCancel(true);
             nm.notify(8001, b.build());

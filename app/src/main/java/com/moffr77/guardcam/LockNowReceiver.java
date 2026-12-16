@@ -26,7 +26,7 @@ public class LockNowReceiver extends BroadcastReceiver {
                     : new android.app.Notification.Builder(context);
             b.setContentTitle("مش قادر أقفل الجهاز")
                     .setContentText("محتاج تفعّل «مدير الجهاز» الأول — اضغط وافتح التطبيق والصلاحيات")
-                    .setSmallIcon(android.R.drawable.ic_menu_camera)
+                    .setSmallIcon(R.drawable.ic_notif)
                     .setContentIntent(pi)
                     .setAutoCancel(true);
             nm.notify(8004, b.build());

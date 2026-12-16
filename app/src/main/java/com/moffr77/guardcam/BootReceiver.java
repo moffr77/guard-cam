@@ -62,7 +62,7 @@ public class BootReceiver extends BroadcastReceiver {
                     : new Notification.Builder(context);
             b.setContentTitle("الحماية رجعت شغالة")
                 .setContentText("التطبيق شغال بعد إعادة تشغيل الجهاز")
-                .setSmallIcon(android.R.drawable.ic_menu_camera)
+                .setSmallIcon(R.drawable.ic_notif)
                 .setContentIntent(pi)
                 .setAutoCancel(true);
             nm.notify(8000, b.build());
@@ -84,7 +84,7 @@ public class BootReceiver extends BroadcastReceiver {
                 .setContentText(directBoot
                         ? "التليفون اتقفل قبل ما الخدمة تقوم — افتح التطبيق مرة واحدة"
                         : "افتح التطبيق مرة واحدة بعد تشغيل التليفون")
-                .setSmallIcon(android.R.drawable.ic_menu_camera)
+                .setSmallIcon(R.drawable.ic_notif)
                 .setContentIntent(pi)
                 .setAutoCancel(true);
             nm.notify(1003, b.build());

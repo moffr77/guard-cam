@@ -1024,7 +1024,7 @@ public class MainActivity extends Activity {
                     : new android.app.Notification.Builder(this);
             b.setContentTitle("الحماية اتوقفت")
                     .setContentText("اضغط لتشغيلها تاني")
-                    .setSmallIcon(android.R.drawable.ic_menu_camera)
+                    .setSmallIcon(R.drawable.ic_notif)
                     .setAutoCancel(true);
             nm.notify(6000, b.build());
         } catch (Throwable t) { }
