@@ -94,6 +94,9 @@ public class Prefs {
     public void setAppGate(boolean v) { sp.edit().putBoolean("appGate", v).apply(); }
 
     /** آخر فلتر وبحث استخدمهم المستخدم. */
+    public String notifFilter() { return sp.getString("notifFilter", "all"); }
+    public void setNotifFilter(String v) { sp.edit().putString("notifFilter", v == null ? "all" : v).apply(); }
+
     public String lastFilter() { return sp.getString("lastFilter", "all"); }
     public void setLastFilter(String v) { sp.edit().putString("lastFilter", v == null ? "all" : v).apply(); }
 

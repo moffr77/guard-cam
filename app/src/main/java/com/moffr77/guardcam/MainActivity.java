@@ -138,6 +138,14 @@ public class MainActivity extends Activity {
         });
 
         if (prefs.enabled()) Watchdog.schedule(this);
+        // تحديث الإشعار الدائم عشان يعكس الحالة الحالية (آخر تنبيه، إيقاف مؤقت…)
+        try {
+            if (GuardService.RUNNING) {
+                Intent refreshNotif = new Intent(this, GuardService.class);
+                refreshNotif.setAction(GuardService.ACTION_REFRESH_NOTIF);
+                startService(refreshNotif);
+            }
+        } catch (Throwable t) { }
 
         // تنظيف تلقائي في الخلفية (من غير ما يعطّل الشاشة)
         new Thread(new Runnable() {

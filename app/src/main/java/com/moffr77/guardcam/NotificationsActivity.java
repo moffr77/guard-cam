@@ -84,6 +84,7 @@ public class NotificationsActivity extends Activity {
         setContentView(R.layout.activity_notifications);
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
+        filter = new Prefs(this).notifFilter();
         buildFilters();
         rebuild();
 
@@ -115,6 +116,7 @@ public class NotificationsActivity extends Activity {
             chip.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     filter = key;
+                    new Prefs(NotificationsActivity.this).setNotifFilter(key);
                     buildFilters();
                     rebuild();
                 }

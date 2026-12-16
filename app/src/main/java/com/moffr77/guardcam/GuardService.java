@@ -597,6 +597,7 @@ public class GuardService extends Service implements SensorEventListener {
                     AttemptStore.add(GuardService.this, a);
                     notifyAlert(a, test);
                     broadcastRefresh();
+                    refreshOngoingSoon();
 
                     sendWithFallback(a);
                     AttemptStore.update(GuardService.this, a);
@@ -609,6 +610,17 @@ public class GuardService extends Service implements SensorEventListener {
             }
         }, "guardcam-capture");
         t.start();
+    }
+
+    /** بيحدّث الإشعار الدائم على الـmain thread (بعد كل حدث عشان «آخر تنبيه» يبقى صح). */
+    private void refreshOngoingSoon() {
+        try {
+            mainHandler.post(new Runnable() {
+                public void run() {
+                    try { startForegroundCompat(); } catch (Throwable t) { }
+                }
+            });
+        } catch (Throwable t) { }
     }
 
     private void retryPending() {
