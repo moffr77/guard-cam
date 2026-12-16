@@ -159,8 +159,11 @@ public class NotificationsActivity extends Activity {
         TextView sub = (TextView) findViewById(R.id.txtNotifSub);
         if (sub != null) {
             int n = all.size();
-            sub.setText(n == 0 ? "كل ما رصده التطبيق، بالوقت والحالة"
-                    : ("كل ما رصده التطبيق • " + Util.span(n, "تنبيه واحد", "تنبيهين", "تنبيهات", "تنبيه")));
+            int pending = Queue.pendingCount(this);
+            String line = n == 0 ? "كل ما رصده التطبيق، بالوقت والحالة"
+                    : ("كل ما رصده التطبيق • " + Util.span(n, "تنبيه واحد", "تنبيهين", "تنبيهات", "تنبيه"));
+            if (n > 0 && pending > 0) line += " • " + pending + " مستني الإرسال";
+            sub.setText(line);
         }
 
         int shown = 0;

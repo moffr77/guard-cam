@@ -67,6 +67,11 @@ public final class AutoCheck {
         add(out, "البصمة", bioHw || !p.bioUnlock(),
                 bioHw ? (p.bioUnlock() ? "مفعّلة لفتح التطبيق" : "متاحة على الجهاز — مش مفعّلة")
                       : (p.bioUnlock() ? "مفعّلة بس الجهاز مش لاقي بصمة مسجّلة" : "الجهاز مفيهوش بصمة مسجّلة"));
+        long clnAt = p.cleanupAt();
+        add(out, "التنظيف التلقائي", clnAt > 0L || !p.autoCleanup(),
+                !p.autoCleanup() ? "مقفول من الإعدادات"
+                        : (clnAt > 0L ? ("آخر تنظيف " + Util.ago(clnAt)) : "لسه ما اشتغلش"));
+
         long updAt = p.updateAt();
         String updTag = p.updateTag();
         add(out, "فحص التحديث", updAt > 0L,
