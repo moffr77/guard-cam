@@ -733,8 +733,41 @@ public class GuardService extends Service implements SensorEventListener {
 
     // ---------------- notifications ----------------
 
+    /** إشعار واحد مجمّع بدل زحمة إشعارات. */
+    private void notifySummary(int count) {
+        try {
+            Intent open = new Intent(this, MainActivity.class);
+            open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            PendingIntent pi = PendingIntent.getActivity(this, 4, open, pendingFlags());
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                    ? new Notification.Builder(this, CHANNEL_ID)
+                    : new Notification.Builder(this);
+            b.setContentTitle(count + " محاولات في آخر ١٠ دقايق")
+                .setContentText("افتح السجل تشوف التفاصيل")
+                .setSmallIcon(android.R.drawable.ic_menu_camera)
+                .setContentIntent(pi)
+                .setAutoCancel(true);
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            nm.notify(5000, b.build());
+        } catch (Throwable t) { }
+    }
+
     private void notifyAlert(Attempt a, boolean test) {
         try {
+            if (!test) {
+                Prefs np = new Prefs(this);
+                long now = System.currentTimeMillis();
+                long start = np.notifWindowStart();
+                boolean fresh = start <= 0L || now - start > Notify.WINDOW_MS;
+                int count = (fresh ? 0 : np.notifWindowCount()) + 1;
+                np.setNotifWindow(fresh ? now : start, count);
+                Notify.Kind kind = Notify.decide(count, fresh ? 0L : start, now);
+                if (kind == Notify.Kind.SILENT) return;
+                if (kind == Notify.Kind.SUMMARY) {
+                    notifySummary(count);
+                    return;
+                }
+            }
             SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.US);
             String when = f.format(new Date(a.ts));
             String place = a.address == null || a.address.length() == 0

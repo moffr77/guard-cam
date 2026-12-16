@@ -51,6 +51,13 @@ public class Prefs {
         sp.edit().putString("autoCheckJson", json == null ? "" : json).putLong("autoCheckAt", at).apply();
     }
 
+    /** نافذة إشعارات المحاولات (لمنع زحمة الإشعارات). */
+    public long notifWindowStart() { return sp.getLong("notifWindowStart", 0L); }
+    public int notifWindowCount() { return sp.getInt("notifWindowCount", 0); }
+    public void setNotifWindow(long start, int count) {
+        sp.edit().putLong("notifWindowStart", start).putInt("notifWindowCount", count).apply();
+    }
+
     /** وقت آخر نسخة احتياطية ناجحة. */
     public long lastBackupAt() { return sp.getLong("lastBackupAt", 0L); }
     public void setLastBackupAt(long v) { sp.edit().putLong("lastBackupAt", v).apply(); }
