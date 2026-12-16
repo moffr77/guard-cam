@@ -41,6 +41,8 @@ public class DiagnosticActivity extends Activity {
     private TextView summary;
     private Prefs prefs;
     private final List<Row> rows = new ArrayList<Row>();
+    private int statusStart = 0;
+    private int tailStart = 0;
     private File lastPhoto = null;
 
     private static class Row {
@@ -194,6 +196,7 @@ public class DiagnosticActivity extends Activity {
                         : "لم يُؤكَّد بعد — من الإعدادات ← الإعداد الأولي، أدخل رمز التأكيد",
                 prefs.tokenVerified() ? Boolean.TRUE : null, null, null);
 
+        statusStart = rows.size();
         addRow("◎ صلاحية الكاميرا", "تلتقط صورة لمن يفتح الجهاز بالكاميرا الأمامية", has(Manifest.permission.CAMERA), null, null);
         addRow("♪ صلاحية المايك", "تسجّل الصوت أثناء المحاولات", has(Manifest.permission.RECORD_AUDIO), null, null);
         addRow("⌖ صلاحية الموقع", "ترفع موقع الجهاز عند وقوع الحدث",
@@ -233,9 +236,11 @@ public class DiagnosticActivity extends Activity {
         addRow("➤ تجربة الإرسال الكامل", "يرسل بريداً تجريبياً مع صورة إن التُقطت", null, "إرسال تجربة", new View.OnClickListener() {
             public void onClick(View v) { testSend(); }
         });
+        tailStart = rows.size();
         addRow("▣ بيانات الشريحة", "المشغّل والرقم الذي يقرأه التطبيق", null, null, null);
         addRow("▤ التخزين", "عدد الأحداث وحجم الملفات على الجهاز", null, null, null);
         addRow("⇄ الشبكة", "نوع الاتصال الحالي", null, null, null);
+        addRow("◈ إصدار التطبيق", "الإصدار المثبّت على الجهاز", null, null, null);
 
         refreshStates();
     }
@@ -263,7 +268,8 @@ public class DiagnosticActivity extends Activity {
     /** بيحدّث الصفوف اللي بتتغير من غير تجربة يدوية. */
     private void refreshStates() {
         try {
-            int i = 0;
+            int i = statusStart;
+            if (rows.size() < i + 9) return;
             paint(rows.get(i++), has(Manifest.permission.CAMERA));
             paint(rows.get(i++), has(Manifest.permission.RECORD_AUDIO));
             paint(rows.get(i++), has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION));
@@ -275,17 +281,26 @@ public class DiagnosticActivity extends Activity {
             svcRow.detail.setText("خدمة الحماية في الخلفية" + watchdogLine());
             paint(rows.get(i++), batteryOk());
             paint(rows.get(i++), prefs.smsFallback() ? Boolean.valueOf(SmsFallback.canSend(this)) : null);
-            i += 5; // صفوف التجربة اليدوية
 
-            Row sim = rows.get(i++);
+            int t = tailStart;
+            if (rows.size() < t + 4) return;
+            Row sim = rows.get(t++);
             sim.detail.setText(simInfo());
-            Row store = rows.get(i++);
+            Row store = rows.get(t++);
             store.detail.setText(storageInfo());
-            Row net = rows.get(i++);
+            Row net = rows.get(t++);
             boolean online = Net.online(this);
             net.detail.setText(online ? ("متصل • " + Net.describe(this)) : "لا يوجد إنترنت الآن");
             paint(net, online);
+            Row ver = rows.get(t);
+            ver.detail.setText(versionInfo());
         } catch (Throwable t) { }
+    }
+
+    /** الإصدار المثبّت فعلًا على الجهاز. */
+    private String versionInfo() {
+        String ed = BuildConfig.STORE_EDITION ? "نسخة المتجر" : "النسخة الكاملة";
+        return "الإصدار " + BuildConfig.VERSION_NAME + " • بناء " + BuildConfig.VERSION_CODE + " • " + ed;
     }
 
     private Boolean adminActive() {

@@ -60,6 +60,7 @@ public final class AutoCheck {
         String vnum = SmsFallback.normalizeNumber(p.smsNumber());
         add(out, "رقم الأمان للرسائل", vnum.length() >= 7, vnum.length() >= 7 ? vnum : "غير محفوظ أو غير صحيح");
         add(out, "مدير الجهاز", admin, admin ? "مفعّل" : "غير مفعّل");
+        add(out, "إصدار التطبيق", true, BuildConfig.VERSION_NAME + " (بناء " + BuildConfig.VERSION_CODE + ")");
 
         boolean svc = GuardService.isAlive(ctx);
         String svcDetail;
