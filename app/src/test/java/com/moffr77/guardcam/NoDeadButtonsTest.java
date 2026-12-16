@@ -122,4 +122,25 @@ public class NoDeadButtonsTest {
         check("الموافقة", Robolectric.buildActivity(ConsentActivity.class).setup().get());
         check("الإعداد الأولي", Robolectric.buildActivity(SetupActivity.class).setup().get());
     }
+
+    @Test
+    public void captureResultAndLockHaveNoDeadButtons() {
+        Attempt a = new Attempt();
+        a.id = "cap-1";
+        a.ts = System.currentTimeMillis();
+        a.type = "unlock";
+        a.status = "pending";
+        AttemptStore.add(RuntimeEnvironment.getApplication(), a);
+        Intent ci = new Intent(RuntimeEnvironment.getApplication(), CaptureResultActivity.class);
+        ci.putExtra("id", a.id);
+        check("نتيجة التصوير", Robolectric.buildActivity(CaptureResultActivity.class, ci).setup().get());
+
+        Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        p.setAppGate(true);
+        Intent li = new Intent(RuntimeEnvironment.getApplication(), LockActivity.class);
+        li.putExtra("gate", true);
+        check("قفل التطبيق", Robolectric.buildActivity(LockActivity.class, li).setup().get());
+        p.setAppGate(false);
+        AttemptStore.clear(RuntimeEnvironment.getApplication());
+    }
 }

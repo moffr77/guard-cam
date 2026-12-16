@@ -965,11 +965,15 @@ public class GuardService extends Service implements SensorEventListener {
                 open = new Intent(this, MainActivity.class);
             }
             PendingIntent pi = PendingIntent.getActivity(this, 1, open, pendingFlags());
+            Intent log = new Intent(this, NotificationsActivity.class);
+            log.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            PendingIntent logPi = PendingIntent.getActivity(this, 5, log, pendingFlags());
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
             b.setContentTitle(title)
                 .setContentText(place)
                 .setSmallIcon(R.drawable.ic_notif)
                 .setContentIntent(pi)
+                .addAction(0, "افتح السجل", logPi)
                 .setAutoCancel(true);
             try {
                 if (a.photoPath != null && a.photoPath.length() > 0) {
@@ -1004,7 +1008,7 @@ public class GuardService extends Service implements SensorEventListener {
                     : new Notification.Builder(this);
             b.setContentTitle("الحدث لسه مااتبعتش")
                 .setContentText("هيعيد المحاولة لوحده. لو استمر، اتأكد من الإعدادات والبريد.")
-                .setSmallIcon(android.R.drawable.ic_menu_send)
+                .setSmallIcon(R.drawable.ic_notif)
                 .setContentIntent(pi)
                 .setAutoCancel(true);
             nm.notify(9000 + (a.id == null ? 0 : Math.abs(a.id.hashCode() % 1000)), b.build());
