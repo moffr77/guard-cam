@@ -95,6 +95,17 @@
             android:visibility="gone" />
 
         <Button
+            android:id="@+id/btnCleanOld"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_dark"
+            android:stateListAnimator="@null"
+            android:text="\ud83e\uddf9 امسح الأقدم من أسبوع"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+        <Button
             android:id="@+id/btnNotifBack"
             android:layout_width="match_parent"
             android:layout_height="50dp"
@@ -104,5 +115,7 @@
             android:text="رجوع"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
+
+        
     </LinearLayout>
 </ScrollView>

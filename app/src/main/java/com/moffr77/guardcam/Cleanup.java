@@ -54,6 +54,27 @@ public final class Cleanup {
         return new int[] { deleted, (int) (freed / 1024L) };
     }
 
+    /** بيحذف الأحداث الأقدم من عدد أيام — بيرجع {عدد اللي اتمسح، كيلوبايت اتحررت}. */
+    public static int[] olderThan(Context c, int days) {
+        List<Attempt> list = AttemptStore.load(c);
+        long cutoff = System.currentTimeMillis() - Math.max(1, days) * 24L * 60L * 60L * 1000L;
+        List<Attempt> keep = new ArrayList<Attempt>();
+        int deleted = 0;
+        long freed = 0L;
+        for (Attempt a : list) {
+            boolean unsent = a != null && ("pending".equals(a.status) || "failed".equals(a.status));
+            if (a != null && a.ts < cutoff && !unsent) {
+                freed += sizeOf(a);
+                AttemptStore.deleteFiles(a);
+                deleted++;
+            } else if (a != null) {
+                keep.add(a);
+            }
+        }
+        if (deleted > 0) AttemptStore.replace(c, keep);
+        return new int[] { deleted, (int) (freed / 1024L) };
+    }
+
     /** ملفات في مجلد التطبيق مش مرتبطة بأي حدث (باقي حذف ناقص أو كراش) بتتشال بعد يوم. */
     static int deleteOrphans(Context c) {
         int n = 0;

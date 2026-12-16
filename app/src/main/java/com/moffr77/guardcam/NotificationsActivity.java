@@ -91,6 +91,28 @@ public class NotificationsActivity extends Activity {
         findViewById(R.id.btnNotifBack).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }
         });
+
+        findViewById(R.id.btnCleanOld).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                new android.app.AlertDialog.Builder(NotificationsActivity.this)
+                        .setTitle("امسح الأقدم من أسبوع؟")
+                        .setMessage("هيتم مسح كل حدث أقدم من ٧ أيام وملفاته (صور/فيديو/صوت). اللي اتبعت فعلًا بس — أي حدث لسه مااتبعتش هيفضل.")
+                        .setPositiveButton("امسح", new android.content.DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int w) {
+                                final int[] r = Cleanup.olderThan(NotificationsActivity.this, 7);
+                                buildFilters();
+                                rebuild();
+                                android.widget.Toast.makeText(NotificationsActivity.this,
+                                        r[0] == 0 ? "مفيش حاجة أقدم من أسبوع"
+                                                : ("اتمسح " + Util.span(r[0], "حدث واحد", "حدثين", "أحداث", "حدث")
+                                                   + " واتحرر " + r[1] + " كيلوبايت"),
+                                        android.widget.Toast.LENGTH_LONG).show();
+                            }
+                        })
+                        .setNegativeButton("إلغاء", null)
+                        .show();
+            }
+        });
     }
 
     private void buildFilters() {
