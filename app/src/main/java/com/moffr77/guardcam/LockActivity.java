@@ -35,6 +35,7 @@ public class LockActivity extends Activity {
     private long lockUntil = 0L;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private boolean capturing = false;
+    private boolean bioRunning = false;
     private long lastShotAt = 0;
 
     private final Runnable hideOverlay = new Runnable() {
@@ -84,14 +85,7 @@ public class LockActivity extends Activity {
         findViewById(R.id.btnUnlock).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (Util.checkPassword(prefs, pass.getText().toString())) {
-                    gateFails = 0; // نجح — العدّاد يرجع من الأول
-                    prefs.setUnlockAt(System.currentTimeMillis());
-                    if (gate) {
-                        Intent back = new Intent(LockActivity.this, MainActivity.class);
-                        back.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                        startActivity(back);
-                    }
-                    finish();
+                    unlocked(prefs, gate);
                 } else {
                     pass.setText("");
                     if (gate) {
@@ -114,6 +108,16 @@ public class LockActivity extends Activity {
                 }
             }
         });
+        Button bioBtn = (Button) findViewById(R.id.btnBio);
+        boolean bioOn = prefs.bioUnlock() && Biometrics.available(this);
+        if (bioBtn != null) {
+            bioBtn.setVisibility(bioOn ? View.VISIBLE : View.GONE);
+            bioBtn.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { startBiometric(prefs, gate); }
+            });
+        }
+        if (bioOn) startBiometric(prefs, gate);
+
         findViewById(R.id.btnLockBack).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 goHome();
@@ -239,6 +243,34 @@ public class LockActivity extends Activity {
             startActivity(home);
         } catch (Throwable t) { }
         finish();
+    }
+
+    /** فتح ناجح — بالبصمة أو بكلمة المرور. */
+    private void unlocked(Prefs prefs, boolean gate) {
+        gateFails = 0;
+        prefs.setUnlockAt(System.currentTimeMillis());
+        if (gate) {
+            Intent back = new Intent(this, MainActivity.class);
+            back.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(back);
+        }
+        finish();
+    }
+
+    /** طلب البصمة. لو الجهاز مش داعم أو المستخدم لغى، كلمة المرور بديل. */
+    private void startBiometric(final Prefs prefs, final boolean gate) {
+        if (bioRunning) return;
+        bioRunning = true;
+        Biometrics.prompt(this, "فتح كاشف اللصوص", new Biometrics.Callback() {
+            public void onSuccess() {
+                bioRunning = false;
+                unlocked(prefs, gate);
+            }
+
+            public void onFailed() {
+                bioRunning = false;
+            }
+        });
     }
 
     @Override

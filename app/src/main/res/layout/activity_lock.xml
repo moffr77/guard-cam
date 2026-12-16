@@ -51,6 +51,18 @@
         android:text="فتح" />
 
     <Button
+        android:id="@+id/btnBio"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/btn_outline"
+        android:stateListAnimator="@null"
+        android:text="فتح بالبصمة"
+        android:textColor="@color/accent_light"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <Button
         android:id="@+id/btnLockBack"
         android:layout_width="match_parent"
         android:layout_height="50dp"

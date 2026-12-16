@@ -75,6 +75,8 @@ public class Prefs {
 
     /** قفل التطبيق نفسه بكلمة المرور عند فتحه. */
     public boolean appGate() { return sp.getBoolean("appGate", false); }
+    public boolean bioUnlock() { return sp.getBoolean("bioUnlock", false); }
+    public void setBioUnlock(boolean v) { sp.edit().putBoolean("bioUnlock", v).apply(); }
     public void setAppGate(boolean v) { sp.edit().putBoolean("appGate", v).apply(); }
 
     /** آخر فلتر وبحث استخدمهم المستخدم. */

@@ -691,6 +691,27 @@ public class SettingsActivity extends Activity {
             });
         }
 
+        Switch bio = (Switch) findViewById(R.id.swBio);
+        View bioRow = findViewById(R.id.rowBio);
+        if (bio != null && bioRow != null) {
+            bioRow.setVisibility(Biometrics.available(this) ? View.VISIBLE : View.GONE);
+            bio.setChecked(p.bioUnlock());
+            bio.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                public void onCheckedChanged(CompoundButton b, boolean checked) {
+                    if (binding) return;
+                    Prefs q = new Prefs(SettingsActivity.this);
+                    if (checked && !q.appGate()) {
+                        Toast.makeText(SettingsActivity.this, "فعّل «كلمة المرور عند فتح التطبيق» الأول", Toast.LENGTH_LONG).show();
+                        binding = true;
+                        b.setChecked(false);
+                        binding = false;
+                        return;
+                    }
+                    q.setBioUnlock(checked);
+                }
+            });
+        }
+
         findViewById(R.id.btnAbout).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(SettingsActivity.this, AboutActivity.class)); }
         });
