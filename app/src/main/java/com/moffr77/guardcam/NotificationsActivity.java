@@ -61,15 +61,73 @@ public class NotificationsActivity extends Activity {
         return sb.toString();
     }
 
+    /** فلتر الشاشة: الكل / محاولات / تنبيهات. */
+    private String filter = "all";
+
+    /** هل الحدث ده محاولة فتح ولا تنبيه نظام؟ */
+    static boolean isAttempt(Attempt a) {
+        if (a == null || a.type == null) return false;
+        String t = a.type;
+        return "unlock".equals(t) || "sim".equals(t) || "motion".equals(t) || "charger".equals(t);
+    }
+
+    static boolean matches(String filter, Attempt a) {
+        if ("all".equals(filter)) return true;
+        if ("attempts".equals(filter)) return isAttempt(a);
+        if ("alerts".equals(filter)) return !isAttempt(a);
+        return true;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notifications);
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
+        buildFilters();
+        rebuild();
+
+        findViewById(R.id.btnNotifBack).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { finish(); }
+        });
+    }
+
+    private void buildFilters() {
+        LinearLayout box = (LinearLayout) findViewById(R.id.notifFilters);
+        if (box == null) return;
+        box.removeAllViews();
+        int dp = (int) getResources().getDisplayMetrics().density;
+        String[][] items = new String[][] { { "all", "الكل" }, { "attempts", "محاولات" }, { "alerts", "تنبيهات" } };
+        for (int i = 0; i < items.length; i++) {
+            final String key = items[i][0];
+            TextView chip = new TextView(this);
+            chip.setText(items[i][1]);
+            chip.setTextSize(13);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(26, 12, 26, 12);
+            boolean active = key.equals(filter);
+            chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
+            chip.setTextColor(active ? Color.parseColor("#1A0303") : Color.parseColor("#B0A4A4"));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(8 * dp);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    filter = key;
+                    buildFilters();
+                    rebuild();
+                }
+            });
+            box.addView(chip);
+        }
+    }
+
+    private void rebuild() {
         LinearLayout list = (LinearLayout) findViewById(R.id.notifList);
         TextView empty = (TextView) findViewById(R.id.txtNotifEmpty);
-        LayoutInflater inf = LayoutInflater.from(this);
+        if (list == null || empty == null) return;
+        list.removeAllViews();
         SimpleDateFormat fmt = new SimpleDateFormat("dd/MM  HH:mm", Locale.US);
         int dp = (int) getResources().getDisplayMetrics().density;
 
@@ -80,75 +138,76 @@ public class NotificationsActivity extends Activity {
             sub.setText(n == 0 ? "كل ما رصده التطبيق، بالوقت والحالة"
                     : ("كل ما رصده التطبيق • " + Util.span(n, "تنبيه واحد", "تنبيهين", "تنبيهات", "تنبيه")));
         }
-        if (all.isEmpty()) {
-            empty.setText(emptyLine(AttemptStore.lastSentAt(this)));
+
+        int shown = 0;
+        for (int i = 0; i < all.size(); i++) {
+            final Attempt a = all.get(i);
+            if (!matches(filter, a)) continue;
+            shown++;
+            LinearLayout card = new LinearLayout(this);
+            card.setOrientation(LinearLayout.HORIZONTAL);
+            card.setBackgroundResource(R.drawable.card);
+            card.setPadding(12 * dp, 12 * dp, 12 * dp, 12 * dp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = 8 * dp;
+            card.setLayoutParams(lp);
+            card.setClickable(true);
+
+            TextView icon = new TextView(this);
+            icon.setText(iconFor(a.type));
+            icon.setTextSize(18);
+            icon.setGravity(Gravity.CENTER);
+            card.addView(icon);
+
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            clp.setMarginStart(10 * dp);
+            col.setLayoutParams(clp);
+
+            TextView title = new TextView(this);
+            title.setText(titleFor(a.type));
+            title.setTextSize(14);
+            title.setTextColor(Color.parseColor("#F7F2F3"));
+            title.setGravity(Gravity.RIGHT);
+            col.addView(title);
+
+            TextView detail = new TextView(this);
+            detail.setText(detailFor(a));
+            detail.setTextSize(11);
+            detail.setTextColor(Color.parseColor("#B3A3A7"));
+            detail.setGravity(Gravity.RIGHT);
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            dlp.topMargin = 4 * dp;
+            detail.setLayoutParams(dlp);
+            col.addView(detail);
+
+            TextView when = new TextView(this);
+            when.setText(fmt.format(new Date(a.ts)));
+            when.setTextSize(10);
+            when.setTextColor(Color.parseColor("#7A6A6E"));
+            when.setGravity(Gravity.RIGHT);
+            col.addView(when);
+
+            card.addView(col);
+            card.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    Intent i = new Intent(NotificationsActivity.this, DetailActivity.class);
+                    i.putExtra("id", a.id);
+                    startActivity(i);
+                }
+            });
+            list.addView(card);
+        }
+
+        if (shown == 0) {
+            empty.setText(all.isEmpty() ? emptyLine(AttemptStore.lastSentAt(this)) : "مفيش حاجة في القسم ده");
             empty.setVisibility(View.VISIBLE);
         } else {
             empty.setVisibility(View.GONE);
-            for (int i = 0; i < all.size(); i++) {
-                final Attempt a = all.get(i);
-                LinearLayout card = new LinearLayout(this);
-                card.setOrientation(LinearLayout.HORIZONTAL);
-                card.setBackgroundResource(R.drawable.card);
-                card.setPadding(12 * dp, 12 * dp, 12 * dp, 12 * dp);
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                lp.topMargin = 8 * dp;
-                card.setLayoutParams(lp);
-                card.setClickable(true);
-
-                TextView icon = new TextView(this);
-                icon.setText(iconFor(a.type));
-                icon.setTextSize(18);
-                icon.setGravity(Gravity.CENTER);
-                card.addView(icon);
-
-                LinearLayout col = new LinearLayout(this);
-                col.setOrientation(LinearLayout.VERTICAL);
-                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0,
-                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-                clp.setMarginStart(10 * dp);
-                col.setLayoutParams(clp);
-
-                TextView title = new TextView(this);
-                title.setText(titleFor(a.type));
-                title.setTextSize(14);
-                title.setTextColor(Color.parseColor("#F7F2F3"));
-                title.setGravity(Gravity.RIGHT);
-                col.addView(title);
-
-                TextView detail = new TextView(this);
-                detail.setText(detailFor(a));
-                detail.setTextSize(11);
-                detail.setTextColor(Color.parseColor("#B3A3A7"));
-                detail.setGravity(Gravity.RIGHT);
-                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                dlp.topMargin = 4 * dp;
-                detail.setLayoutParams(dlp);
-                col.addView(detail);
-
-                TextView when = new TextView(this);
-                when.setText(fmt.format(new Date(a.ts)));
-                when.setTextSize(10);
-                when.setTextColor(Color.parseColor("#7A6A6E"));
-                when.setGravity(Gravity.RIGHT);
-                col.addView(when);
-
-                card.addView(col);
-                card.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) {
-                        Intent i = new Intent(NotificationsActivity.this, DetailActivity.class);
-                        i.putExtra("id", a.id);
-                        startActivity(i);
-                    }
-                });
-                list.addView(card);
-            }
         }
-
-        findViewById(R.id.btnNotifBack).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { finish(); }
-        });
     }
 }

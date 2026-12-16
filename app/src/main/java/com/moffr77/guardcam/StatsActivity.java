@@ -31,6 +31,8 @@ public class StatsActivity extends Activity {
         ((TextView) findViewById(R.id.txtStatWaiting)).setText("مش متبعتة: " + s.waiting);
         ((TextView) findViewById(R.id.txtStatPrev)).setText("الشهر اللي فات: " + s.prevMonth
                 + " • المتوسط اليومي: " + String.format(java.util.Locale.US, "%.1f", s.perDay));
+        ((TextView) findViewById(R.id.txtStatToday)).setText("النهاردة: " + s.days[6]
+                + " • آخر ٧ أيام: " + s.last7);
         ((TextView) findViewById(R.id.txtStatHour)).setText(s.busiestHour < 0
                 ? "مفيش ساعة أغلب من غيرها لسه"
                 : "أكتر ساعة فيها محاولات: " + two(s.busiestHour) + ":00");

@@ -63,6 +63,10 @@ public final class AutoCheck {
         add(out, "رقم الأمان للرسائل", vnum.length() >= 7, vnum.length() >= 7 ? vnum : "غير محفوظ أو غير صحيح");
         add(out, "مدير الجهاز", admin, admin ? "مفعّل" : "غير مفعّل");
         add(out, "إصدار التطبيق", true, BuildConfig.VERSION_NAME + " (بناء " + BuildConfig.VERSION_CODE + ")");
+        boolean bioHw = Biometrics.available(ctx);
+        add(out, "البصمة", bioHw || !p.bioUnlock(),
+                bioHw ? (p.bioUnlock() ? "مفعّلة لفتح التطبيق" : "متاحة على الجهاز — مش مفعّلة")
+                      : (p.bioUnlock() ? "مفعّلة بس الجهاز مش لاقي بصمة مسجّلة" : "الجهاز مفيهوش بصمة مسجّلة"));
         long bk = p.lastBackupAt();
         add(out, "النسخة الاحتياطية", bk > 0L, bk > 0L ? ("آخر نسخة " + Util.ago(bk)) : "لسه مفيش نسخة احتياطية");
 
