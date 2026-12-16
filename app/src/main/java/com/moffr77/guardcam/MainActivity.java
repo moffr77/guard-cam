@@ -144,6 +144,9 @@ public class MainActivity extends Activity {
             public void run() { try { Cleanup.run(MainActivity.this); } catch (Throwable t) { } }
         }).start();
 
+        // فحص «فيه نسخة أحدث» (مرة كل ٦ ساعات على الأكثر)
+        try { UpdateCheck.checkAsync(this); } catch (Throwable t) { }
+
         // محاولة إرسال أي حدث معلّق أول ما المستخدم يفتح التطبيق
         new Thread(new Runnable() {
             public void run() { try { Queue.drain(MainActivity.this); } catch (Throwable t) { } }
@@ -739,6 +742,21 @@ public class MainActivity extends Activity {
                             Toast.makeText(MainActivity.this, "من الشاشة اللي فتحت: اختار «السماح» وارجع للتطبيق", Toast.LENGTH_LONG).show();
                         } else {
                             Toast.makeText(MainActivity.this, "مش قادر أفتح شاشة البطارية — افتحها من إعدادات الجهاز", Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
+            } else if (on && UpdateCheck.isNewer(p.updateTag(), BuildConfig.VERSION_NAME)
+                    && p.updateUrl().length() > 0) {
+                bb.setVisibility(View.VISIBLE);
+                bb.setText("\u2b06 فيه نسخة أحدث " + p.updateTag() + " — اضغط للتحميل");
+                bb.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        try {
+                            String url = UpdateCheck.safeUrl(new Prefs(MainActivity.this).updateUrl());
+                            if (url == null) return;
+                            startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+                        } catch (Throwable t) {
+                            Toast.makeText(MainActivity.this, "مش قادر أفتح المتصفح", Toast.LENGTH_LONG).show();
                         }
                     }
                 });

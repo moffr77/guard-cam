@@ -76,6 +76,14 @@ public class Prefs {
     /** قفل التطبيق نفسه بكلمة المرور عند فتحه. */
     public boolean appGate() { return sp.getBoolean("appGate", false); }
     public boolean bioUnlock() { return sp.getBoolean("bioUnlock", false); }
+    public String updateTag() { return sp.getString("updateTag", ""); }
+    public String updateUrl() { return sp.getString("updateUrl", ""); }
+    public long updateAt() { return sp.getLong("updateAt", 0L); }
+    public void setUpdateAt(long v) { sp.edit().putLong("updateAt", v).apply(); }
+    public void setUpdate(String tag, String url) {
+        sp.edit().putString("updateTag", tag == null ? "" : tag)
+                .putString("updateUrl", url == null ? "" : url).apply();
+    }
     public void setBioUnlock(boolean v) { sp.edit().putBoolean("bioUnlock", v).apply(); }
     public void setAppGate(boolean v) { sp.edit().putBoolean("appGate", v).apply(); }
 
