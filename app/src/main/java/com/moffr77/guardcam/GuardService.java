@@ -602,6 +602,7 @@ public class GuardService extends Service implements SensorEventListener {
                     sendWithFallback(a);
                     AttemptStore.update(GuardService.this, a);
                     broadcastRefresh();
+                    refreshOngoingSoon();
                 } catch (Throwable t) {
                 } finally {
                     try { wl.release(); } catch (Throwable t) { }

@@ -133,6 +133,19 @@ public class MainActivity extends Activity {
             });
         }
 
+        final Button pauseQuick = (Button) findViewById(R.id.btnPauseQuick);
+        if (pauseQuick != null) {
+            pauseQuick.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    Prefs q = new Prefs(MainActivity.this);
+                    q.pauseFor(q.pauseMinutes());
+                    Toast.makeText(MainActivity.this,
+                            "الحماية اتوقفت " + Util.duration(q.pauseMinutes()) + " وهترجع لوحدها", Toast.LENGTH_LONG).show();
+                    refresh();
+                }
+            });
+        }
+
         findViewById(R.id.btnStats).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(MainActivity.this, StatsActivity.class)); }
         });
@@ -373,6 +386,7 @@ public class MainActivity extends Activity {
             if (txtEmail == null) return; // الشاشة بتقفل نفسها (قفل التطبيق) قبل ربط العناصر
             refreshPausedBanner();
             refreshWarnBanner();
+            refreshPauseQuick();
             int pend = Queue.pendingCount(this);
             View flush = findViewById(R.id.btnFlushQueue);
             if (flush != null) {
@@ -729,6 +743,18 @@ public class MainActivity extends Activity {
     }
 
     /** بانر واحد لأهم تنبيه: الإشعارات المقفولة أهم من استثناء البطارية. */
+    /** زر الإيقاف المؤقت السريع: يظهر بس لو الحماية شغالة فعلًا. */
+    private void refreshPauseQuick() {
+        try {
+            Button b = (Button) findViewById(R.id.btnPauseQuick);
+            if (b == null) return;
+            Prefs p = new Prefs(this);
+            boolean show = p.enabled() && !p.paused();
+            b.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (show) b.setText("\u23f8 إيقاف مؤقت (" + Util.duration(p.pauseMinutes()) + ")");
+        } catch (Throwable t) { }
+    }
+
     private void refreshWarnBanner() {
         try {
             final TextView bb = bannerBattery;

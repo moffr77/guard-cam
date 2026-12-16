@@ -454,6 +454,18 @@ public class SettingsActivity extends Activity {
         } catch (Throwable t) { return 0L; }
     }
 
+    /** صف البصمة بيتعطّل لو «كلمة المرور عند فتح التطبيق» مقفولة. */
+    private void updateBioRow() {
+        try {
+            View row = findViewById(R.id.rowBio);
+            Switch bio = (Switch) findViewById(R.id.swBio);
+            if (row == null || bio == null) return;
+            boolean gateOn = new Prefs(this).appGate();
+            row.setAlpha(gateOn ? 1f : 0.45f);
+            bio.setEnabled(gateOn);
+        } catch (Throwable t) { }
+    }
+
     private void refreshPause() {
         try {
             Prefs p = new Prefs(this);
@@ -721,6 +733,7 @@ public class SettingsActivity extends Activity {
                         }
                     }
                     new Prefs(SettingsActivity.this).setAppGate(checked);
+                    updateBioRow();
                 }
             });
         }
@@ -730,6 +743,7 @@ public class SettingsActivity extends Activity {
         if (bio != null && bioRow != null) {
             bioRow.setVisibility(Biometrics.available(this) ? View.VISIBLE : View.GONE);
             bio.setChecked(p.bioUnlock());
+            updateBioRow();
             bio.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 public void onCheckedChanged(CompoundButton b, boolean checked) {
                     if (binding) return;
@@ -745,6 +759,8 @@ public class SettingsActivity extends Activity {
                 }
             });
         }
+
+        updateBioRow();
 
         findViewById(R.id.btnAbout).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(SettingsActivity.this, AboutActivity.class)); }
