@@ -90,6 +90,7 @@ public class GuardService extends Service implements SensorEventListener {
         public void run() {
             try {
                 if (Net.online(GuardService.this)) retryPending();
+                warnStuckQueue();
             } catch (Throwable t) { }
             try { mainHandler.postDelayed(this, RETRY_PERIOD_MS); } catch (Throwable t) { }
         }
@@ -342,6 +343,33 @@ public class GuardService extends Service implements SensorEventListener {
     }
 
     /** إشعار قصير: الإيقاف المؤقت خلص والحماية رجعت. */
+    /** لو فيه أحداث مستنية الإرسال بقالها أكتر من ساعة، بننبّه المستخدم مرة كل ٦ ساعات. */
+    private void warnStuckQueue() {
+        try {
+            Prefs p = new Prefs(this);
+            int pending = Queue.pendingCount(this);
+            long oldest = Queue.oldestPendingTs(this);
+            long now = System.currentTimeMillis();
+            if (!Queue.shouldWarnStuck(pending, oldest, p.queueWarnAt(), now)) return;
+            p.setQueueWarnAt(now);
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            Intent open = new Intent(this, NotificationsActivity.class);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent pi = PendingIntent.getActivity(this, 23, open, flags);
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                    ? new Notification.Builder(this, CHANNEL_ID)
+                    : new Notification.Builder(this);
+            b.setContentTitle("فيه " + pending + " حدث مستني الإرسال")
+                    .setContentText("التنبيهات محفوظة على الجهاز بس مش بتتبعت — اضغط للمراجعة")
+                    .setSmallIcon(android.R.drawable.ic_menu_camera)
+                    .setContentIntent(pi)
+                    .setAutoCancel(true);
+            nm.notify(8003, b.build());
+        } catch (Throwable t) { }
+    }
+
     private void notifyResumed() {
         try {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);

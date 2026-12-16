@@ -99,6 +99,11 @@ public final class AutoCheck {
             add(out, "المساحة الفاضية", spaceOk, Util.spaceLine(freeBytes));
         }
 
+        int pending = Queue.pendingCount(ctx);
+        long oldestPending = Queue.oldestPendingTs(ctx);
+        add(out, "الأحداث المعلّقة", pending == 0,
+                pending == 0 ? "مفيش حاجة معلّقة" : (pending + " مستني الإرسال • أقدمها " + Util.ago(oldestPending)));
+
         long sentAt = AttemptStore.lastSentAt(ctx);
         add(out, "آخر إرسال ناجح", sentAt > 0L, sentAt > 0L ? Util.ago(sentAt) : "لسه مفيش إرسال ناجح");
 

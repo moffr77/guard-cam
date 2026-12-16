@@ -70,6 +70,9 @@ public class Prefs {
     }
 
     /** وقت آخر نسخة احتياطية ناجحة. */
+    public long queueWarnAt() { return sp.getLong("queueWarnAt", 0L); }
+    public void setQueueWarnAt(long v) { sp.edit().putLong("queueWarnAt", v).apply(); }
+
     public long cleanupAt() { return sp.getLong("cleanupAt", 0L); }
     public void setCleanupAt(long v) { sp.edit().putLong("cleanupAt", v).apply(); }
 

@@ -50,6 +50,28 @@ public final class Queue {
         a.nextAt = 0;
     }
 
+    /** أقدم حدث لسه مااتبعتش (0 لو مفيش). */
+    public static long oldestPendingTs(Context c) {
+        long best = 0L;
+        List<Attempt> all = AttemptStore.load(c);
+        for (int i = 0; i < all.size(); i++) {
+            Attempt a = all.get(i);
+            if (a == null || "sent".equals(a.status)) continue;
+            if (best == 0L || a.ts < best) best = a.ts;
+        }
+        return best;
+    }
+
+    /** تنبيه «الطابور واقف»: بعد ساعة من الانتظار، وأقصى مرة كل ٦ ساعات. */
+    public static final long STUCK_MS = 60L * 60L * 1000L;
+    public static final long WARN_EVERY_MS = 6L * 60L * 60L * 1000L;
+
+    public static boolean shouldWarnStuck(int pending, long oldestTs, long lastWarnAt, long now) {
+        if (pending <= 0) return false;
+        if (oldestTs <= 0L || now - oldestTs < STUCK_MS) return false;
+        return lastWarnAt <= 0L || now - lastWarnAt >= WARN_EVERY_MS;
+    }
+
     public static int pendingCount(Context c) {
         int n = 0;
         List<Attempt> all = AttemptStore.load(c);
