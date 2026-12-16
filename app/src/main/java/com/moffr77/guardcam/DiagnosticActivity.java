@@ -255,6 +255,35 @@ public class DiagnosticActivity extends Activity {
             }
         });
         tailStart = rows.size();
+        addRow("⇪ الإرسال المعلّق", "الأحداث اللي مستنية الشبكة", null, "ابعت المعلّق الآن", new View.OnClickListener() {
+            public void onClick(View v) {
+                final int before = Queue.pendingCount(DiagnosticActivity.this);
+                if (before <= 0) {
+                    Toast.makeText(DiagnosticActivity.this, "مفيش حاجة معلّقة — كل حاجة اتبعتت", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Toast.makeText(DiagnosticActivity.this, "بنحاول نبعت " + before + " حدث…", Toast.LENGTH_SHORT).show();
+                final DiagnosticActivity self = DiagnosticActivity.this;
+                new Thread(new Runnable() {
+                    public void run() {
+                        String res = "";
+                        try { res = Queue.drain(self); } catch (Throwable t) { res = ""; }
+                        final String out = res;
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                Toast.makeText(self, out != null && out.length() > 0 ? out : "خلصنا المحاولة", Toast.LENGTH_LONG).show();
+                                try {
+                                    box.removeAllViews();
+                                    rows.clear();
+                                    buildStatic();
+                                } catch (Throwable t) { }
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
+        tailStart = rows.size();
         addRow("▣ بيانات الشريحة", "المشغّل والرقم الذي يقرأه التطبيق", null, null, null);
         addRow("▤ التخزين", "عدد الأحداث وحجم الملفات على الجهاز", null, null, null);
         addRow("⇄ الشبكة", "نوع الاتصال الحالي", null, null, null);
@@ -317,6 +346,9 @@ public class DiagnosticActivity extends Activity {
             paint(net, online);
             Row ver = rows.get(t);
             ver.detail.setText(versionInfo());
+            int qc = Queue.pendingCount(this);
+            Row qr = rows.get(tailStart - 1);
+            qr.detail.setText(qc <= 0 ? "مفيش حاجة معلّقة — كل حاجة اتبعتت" : (qc + " حدث مستني الإرسال — اضغط الزرار تحت"));
         } catch (Throwable t) { }
     }
 

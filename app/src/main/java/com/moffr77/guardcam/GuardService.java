@@ -289,6 +289,17 @@ public class GuardService extends Service implements SensorEventListener {
         return START_STICKY;
     }
 
+    /** لو المستخدم شال التطبيق من «التطبيقات الأخيرة»: نجدول الحرس ونحاول نرجّع الحماية. */
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        try {
+            Prefs p = new Prefs(this);
+            Watchdog.schedule(this);
+            if (Watchdog.shouldRestart(p, isAlive(this))) Watchdog.runNow(this);
+        } catch (Throwable t) { }
+        super.onTaskRemoved(rootIntent);
+    }
+
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
