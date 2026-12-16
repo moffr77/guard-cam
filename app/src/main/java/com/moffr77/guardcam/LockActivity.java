@@ -31,6 +31,8 @@ public class LockActivity extends Activity {
     private View overlay;
     private ImageView shot;
     private TextView shotMsg;
+    private int gateFails = 0;
+    private long lockUntil = 0L;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private boolean capturing = false;
     private long lastShotAt = 0;
@@ -90,9 +92,23 @@ public class LockActivity extends Activity {
                     }
                     finish();
                 } else {
-                    Toast.makeText(LockActivity.this, "كلمة المرور غير صحيحة", Toast.LENGTH_SHORT).show();
                     pass.setText("");
-                    onWrongPassword();
+                    if (gate) {
+                        // محاولة فتح التطبيق نفسه: مفيش تصوير ولا إرسال — بس عدّاد وقفل مؤقت
+                        gateFails++;
+                        if (gateFails >= 3) {
+                            lockUntil = System.currentTimeMillis() + 30000L;
+                            gateFails = 0;
+                            Toast.makeText(LockActivity.this, "٣ محاولات غلط — استنى ٣٠ ثانية", Toast.LENGTH_LONG).show();
+                            lockBtnFor(30000L);
+                        } else {
+                            Toast.makeText(LockActivity.this, "كلمة المرور غير صحيحة — فاضل "
+                                    + (3 - gateFails) + " محاولة", Toast.LENGTH_SHORT).show();
+                        }
+                    } else {
+                        Toast.makeText(LockActivity.this, "كلمة المرور غير صحيحة", Toast.LENGTH_SHORT).show();
+                        onWrongPassword();
+                    }
                 }
             }
         });
@@ -101,6 +117,20 @@ public class LockActivity extends Activity {
                 goHome();
             }
         });
+    }
+
+    /** قفل زر الفتح مؤقتًا بعد محاولات غلط متكررة. */
+    private void lockBtnFor(final long ms) {
+        try {
+            final View b = findViewById(R.id.btnUnlock);
+            if (b == null) return;
+            b.setEnabled(false);
+            b.postDelayed(new Runnable() {
+                public void run() {
+                    try { b.setEnabled(true); } catch (Throwable t) { }
+                }
+            }, ms);
+        } catch (Throwable t) { }
     }
 
     /** تصوير + عرض الصورة ٤ ثواني + حفظ وإرسال في نفس مسار صور الاختراق. */

@@ -505,12 +505,27 @@ public class SettingsActivity extends Activity {
         int ok = 0, bad = 0;
         try {
             for (Attempt a : AttemptStore.load(c)) {
-                ok += saveOne(c, a.photoPath) ? 1 : 0;
-                ok += saveOne(c, a.photoBackPath) ? 1 : 0;
-                if (a.photoPath != null && a.photoPath.length() > 0 && !new File(a.photoPath).exists()) bad++;
+                int[] r1 = saveOneCounted(c, a.photoPath);
+                ok += r1[0];
+                bad += r1[1];
+                int[] r2 = saveOneCounted(c, a.photoBackPath);
+                ok += r2[0];
+                bad += r2[1];
             }
         } catch (Throwable t) { }
         return new int[] { ok, bad };
+    }
+
+    /** بيرجع {اتحفظ، فشل} لملف واحد. */
+    private static int[] saveOneCounted(android.content.Context c, String path) {
+        try {
+            if (path == null || path.length() == 0) return new int[] { 0, 0 };
+            File f = new File(path);
+            if (!f.exists() || f.length() == 0) return new int[] { 0, 1 };
+            return new int[] { MediaSaver.save(c, f) ? 1 : 0, 0 };
+        } catch (Throwable t) {
+            return new int[] { 0, 1 };
+        }
     }
 
     private static boolean saveOne(android.content.Context c, String path) {
