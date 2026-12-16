@@ -107,6 +107,36 @@ public final class Util {
         return ok;
     }
 
+    /** إشعار تجريبي عشان المستخدم يتأكد إن التنبيهات بتوصله فعلًا. */
+    public static boolean postTestNotification(android.content.Context c) {
+        try {
+            android.app.NotificationManager nm =
+                    (android.app.NotificationManager) c.getSystemService(android.content.Context.NOTIFICATION_SERVICE);
+            if (nm == null) return false;
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(new android.app.NotificationChannel(
+                        GuardService.CHANNEL_ID, "كاشف اللصوص",
+                        android.app.NotificationManager.IMPORTANCE_HIGH));
+            }
+            android.content.Intent open = new android.content.Intent(c, MainActivity.class);
+            int flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT;
+            if (android.os.Build.VERSION.SDK_INT >= 23) flags |= android.app.PendingIntent.FLAG_IMMUTABLE;
+            android.app.PendingIntent pi = android.app.PendingIntent.getActivity(c, 21, open, flags);
+            android.app.Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26
+                    ? new android.app.Notification.Builder(c, GuardService.CHANNEL_ID)
+                    : new android.app.Notification.Builder(c);
+            b.setContentTitle("إشعار تجريبي")
+                    .setContentText("كده التنبيهات بتوصلك — لو مش شايفه، اسمح بالإشعارات من الإعدادات")
+                    .setSmallIcon(android.R.drawable.ic_menu_camera)
+                    .setContentIntent(pi)
+                    .setAutoCancel(true);
+            nm.notify(8001, b.build());
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /** سطر المساحة الفاضية، مع تحذير لو قربت تخلص. */
     public static String spaceLine(long freeBytes) {
         if (freeBytes <= 0L) return "";

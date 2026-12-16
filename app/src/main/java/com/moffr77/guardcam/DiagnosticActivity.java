@@ -245,6 +245,15 @@ public class DiagnosticActivity extends Activity {
         addRow("➤ تجربة الإرسال الكامل", "يرسل بريداً تجريبياً مع صورة إن التُقطت", null, "إرسال تجربة", new View.OnClickListener() {
             public void onClick(View v) { testSend(); }
         });
+        addRow("✉ تجربة الإشعار", "يتأكد إن التنبيه بيظهر على الجهاز فعلًا", null, "ابعت إشعار تجريبي", new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean ok = Util.postTestNotification(DiagnosticActivity.this);
+                Toast.makeText(DiagnosticActivity.this,
+                        ok ? "بعتنا إشعار تجريبي — بص على شريط الإشعارات" : "مش قادر أبعت إشعار دلوقتي",
+                        Toast.LENGTH_LONG).show();
+                refreshStates();
+            }
+        });
         tailStart = rows.size();
         addRow("▣ بيانات الشريحة", "المشغّل والرقم الذي يقرأه التطبيق", null, null, null);
         addRow("▤ التخزين", "عدد الأحداث وحجم الملفات على الجهاز", null, null, null);
@@ -314,7 +323,10 @@ public class DiagnosticActivity extends Activity {
     /** الإصدار المثبّت فعلًا على الجهاز. */
     private String versionInfo() {
         String ed = BuildConfig.STORE_EDITION ? "نسخة المتجر" : "النسخة الكاملة";
-        return "الإصدار " + BuildConfig.VERSION_NAME + " • بناء " + BuildConfig.VERSION_CODE + " • " + ed;
+        String s = "الإصدار " + BuildConfig.VERSION_NAME + " • بناء " + BuildConfig.VERSION_CODE + " • " + ed;
+        long bk = prefs.lastBackupAt();
+        s += bk > 0L ? (" • آخر نسخة احتياطية " + Util.ago(bk)) : " • مفيش نسخة احتياطية بعد";
+        return s;
     }
 
     private Boolean adminActive() {
