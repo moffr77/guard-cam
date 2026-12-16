@@ -54,7 +54,7 @@ public class NotificationsActivity extends Activity {
         if (a.audioPath != null && a.audioPath.length() > 0) sb.append("صوت ✓ ");
         if (a.hasLoc) sb.append("موقع ✓ ");
         if ("sent".equals(a.status)) sb.append("• تم الإرسال للبريد");
-        else if ("sms".equals(a.status)) sb.append("• أُرسل بـSMS");
+        else if ("sms".equals(a.status)) sb.append("• أُرسل برسالة نصية");
         else if ("failed".equals(a.status)) sb.append("• الإرسال فشل");
         else sb.append("• جارٍ الإرسال");
         if (a.battery >= 0) sb.append(" • البطارية ").append(a.battery).append("%");

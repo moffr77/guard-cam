@@ -1038,7 +1038,7 @@ public class GuardService extends Service implements SensorEventListener {
                 a.sms = true;
                 a.status = "sms";
             } else {
-                a.error = err + " • SMS: " + serr;
+                a.error = err + " • الرسالة النصية: " + serr;
             }
         } catch (Throwable t) { }
     }

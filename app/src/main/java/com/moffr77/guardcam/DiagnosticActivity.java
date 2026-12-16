@@ -225,7 +225,7 @@ public class DiagnosticActivity extends Activity {
                 }
             }
         });
-        addRow("✉ رسالة SMS عند انقطاع الإنترنت",
+        addRow("✉ رسالة نصية عند انقطاع الإنترنت",
                 prefs.smsFallback()
                         ? (SmsFallback.canSend(this) ? "مفعّل ورقم الأمان مسجّل" : "مفعّل لكن الرقم أو الصلاحية ناقصة")
                         : "مقفل (اختياري) — يُفعَّل من الإعدادات",

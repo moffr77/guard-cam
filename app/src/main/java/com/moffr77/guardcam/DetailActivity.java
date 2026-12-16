@@ -96,7 +96,7 @@ public class DetailActivity extends Activity {
             coords.setText("الإحداثيات: غير متاحة");
         }
 
-        if ("sms".equals(attempt.status)) state.setText("الحالة: أُرسلت رسالة SMS لرقم الأمان (لا يوجد إنترنت) — " + attempt.error);
+        if ("sms".equals(attempt.status)) state.setText("الحالة: أُرسلت رسالة نصية لرقم الأمان (لا يوجد إنترنت) — " + attempt.error);
         else if ("sent".equals(attempt.status)) state.setText("الحالة: أُرسلت إلى البريد الإلكتروني"
                 + (attempt.error != null && attempt.error.length() > 0 ? " • " + attempt.error : ""));
         else if ("failed".equals(attempt.status)) state.setText("الحالة: " + Queue.statusText(attempt)

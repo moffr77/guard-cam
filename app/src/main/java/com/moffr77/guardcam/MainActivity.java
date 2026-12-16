@@ -546,7 +546,7 @@ public class MainActivity extends Activity {
                     public void set(boolean on) { prefs.setMotion(on); }
                 });
 
-        addFeature(inf, "✉", "رسالة SMS", prefs.smsFallback(),
+        addFeature(inf, "✉", "رسالة نصية", prefs.smsFallback(),
                 prefs.smsFallback() ? (has(Manifest.permission.SEND_SMS) ? "مُفعّلة" : "يلزم إذن الرسائل") : "متوقفة — اضغط للتفعيل",
                 Manifest.permission.SEND_SMS, new FeatureSetter() {
                     public void set(boolean on) { prefs.setSmsFallback(on); }
@@ -635,7 +635,7 @@ public class MainActivity extends Activity {
         addPerm(inf, "حالة الشريحة", "تنبيه عند تغيير الشريحة أو إزالتها", phoneOk(), new View.OnClickListener() {
             public void onClick(View v) { requestPerms(); }
         });
-        addPerm(inf, "الرسائل النصية", "إرسال رسالة SMS عند انقطاع الإنترنت", has(Manifest.permission.SEND_SMS), new View.OnClickListener() {
+        addPerm(inf, "الرسائل النصية", "إرسال رسالة نصية عند انقطاع الإنترنت", has(Manifest.permission.SEND_SMS), new View.OnClickListener() {
             public void onClick(View v) { requestPerms(); }
         });
         addPerm(inf, "الإشعارات", "تنبيه فوري لكل حدث", notifOk(), new View.OnClickListener() {
@@ -948,7 +948,7 @@ public class MainActivity extends Activity {
                 status.setText("أُرسلت إلى البريد");
                 status.setTextColor(Color.parseColor("#4ED07A"));
             } else if ("sms".equals(a.status)) {
-                status.setText("أُرسلت رسالة SMS (لا يوجد إنترنت)");
+                status.setText("أُرسلت رسالة نصية (لا يوجد إنترنت)");
                 status.setTextColor(Color.parseColor("#E8C86A"));
             } else if ("failed".equals(a.status)) {
                 status.setText("فشل الإرسال: " + (a.error == null ? "" : a.error));
