@@ -113,11 +113,7 @@ public final class Util {
             android.app.NotificationManager nm =
                     (android.app.NotificationManager) c.getSystemService(android.content.Context.NOTIFICATION_SERVICE);
             if (nm == null) return false;
-            if (android.os.Build.VERSION.SDK_INT >= 26) {
-                nm.createNotificationChannel(new android.app.NotificationChannel(
-                        GuardService.CHANNEL_ID, "كاشف اللصوص",
-                        android.app.NotificationManager.IMPORTANCE_HIGH));
-            }
+            GuardService.ensureChannel(c);
             android.content.Intent open = new android.content.Intent(c, MainActivity.class);
             int flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT;
             if (android.os.Build.VERSION.SDK_INT >= 23) flags |= android.app.PendingIntent.FLAG_IMMUTABLE;

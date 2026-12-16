@@ -52,9 +52,7 @@ public class BootReceiver extends BroadcastReceiver {
     private void notifyBackOn(Context context) {
         try {
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (Build.VERSION.SDK_INT >= 26) {
-                nm.createNotificationChannel(new NotificationChannel(GuardService.CHANNEL_ID, "كاشف اللصوص", NotificationManager.IMPORTANCE_DEFAULT));
-            }
+            GuardService.ensureChannel(context);
             Intent open = new Intent(context, MainActivity.class);
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;
             if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
@@ -74,9 +72,7 @@ public class BootReceiver extends BroadcastReceiver {
     private void notifyOpenApp(Context context, boolean directBoot) {
         try {
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (Build.VERSION.SDK_INT >= 26) {
-                nm.createNotificationChannel(new NotificationChannel(GuardService.CHANNEL_ID, "كاشف اللصوص", NotificationManager.IMPORTANCE_HIGH));
-            }
+            GuardService.ensureChannel(context);
             Intent open = new Intent(context, MainActivity.class);
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;
             if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;

@@ -303,13 +303,21 @@ public class GuardService extends Service implements SensorEventListener {
         super.onTaskRemoved(rootIntent);
     }
 
-    private void createChannel() {
-        if (Build.VERSION.SDK_INT >= 26) {
-            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+    /** قناة الإشعارات — مكان واحد بس، بأهمية عالية. أهمية القناة بتتثبّت أول مرة بتتعمل فيها،
+     *  فلو مكان تاني عملها بأهمية أقل، تنبيهات الحماية كلها تبقى أهدى من اللازم. */
+    public static void ensureChannel(Context c) {
+        try {
+            if (Build.VERSION.SDK_INT < 26) return;
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
             NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "كاشف اللصوص", NotificationManager.IMPORTANCE_HIGH);
             ch.setDescription("تنبيهات الحماية واللصوص");
             nm.createNotificationChannel(ch);
-        }
+        } catch (Throwable t) { }
+    }
+
+    private void createChannel() {
+        ensureChannel(this);
     }
 
     /** هل صلاحية مدير الجهاز مفعّلة؟ (زرار «اقفل الجهاز» بيظهر بس لو مفعّلة) */
@@ -470,9 +478,7 @@ public class GuardService extends Service implements SensorEventListener {
             if (now - p.lastFgWarn() < 60L * 60L * 1000L) return;
             p.setLastFgWarn(now);
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            if (Build.VERSION.SDK_INT >= 26) {
-                nm.createNotificationChannel(new NotificationChannel(CHANNEL_ID, "كاشف اللصوص", NotificationManager.IMPORTANCE_HIGH));
-            }
+            ensureChannel(this);
             Intent open = new Intent(this, MainActivity.class);
             PendingIntent pi = PendingIntent.getActivity(this, 11, open, pendingFlags());
             Notification.Builder b = Build.VERSION.SDK_INT >= 26
@@ -988,9 +994,7 @@ public class GuardService extends Service implements SensorEventListener {
     private void warnSendFailed(Attempt a) {
         try {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            if (Build.VERSION.SDK_INT >= 26) {
-                nm.createNotificationChannel(new NotificationChannel(CHANNEL_ID, "كاشف اللصوص", NotificationManager.IMPORTANCE_HIGH));
-            }
+            ensureChannel(this);
             Intent open = new Intent(this, DetailActivity.class);
             open.putExtra("id", a.id);
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);

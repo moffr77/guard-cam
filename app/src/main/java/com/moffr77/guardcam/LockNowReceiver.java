@@ -16,10 +16,7 @@ public class LockNowReceiver extends BroadcastReceiver {
             android.app.NotificationManager nm =
                     (android.app.NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
-            if (android.os.Build.VERSION.SDK_INT >= 26) {
-                nm.createNotificationChannel(new android.app.NotificationChannel(
-                        GuardService.CHANNEL_ID, "كاشف اللصوص", android.app.NotificationManager.IMPORTANCE_HIGH));
-            }
+            GuardService.ensureChannel(context);
             Intent open = new Intent(context, MainActivity.class);
             int flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT;
             if (android.os.Build.VERSION.SDK_INT >= 23) flags |= android.app.PendingIntent.FLAG_IMMUTABLE;

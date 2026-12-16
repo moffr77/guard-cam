@@ -1018,10 +1018,7 @@ public class MainActivity extends Activity {
         try {
             android.app.NotificationManager nm =
                     (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            if (Build.VERSION.SDK_INT >= 26) {
-                nm.createNotificationChannel(new android.app.NotificationChannel(
-                        GuardService.CHANNEL_ID, "كاشف اللصوص", android.app.NotificationManager.IMPORTANCE_HIGH));
-            }
+            GuardService.ensureChannel(this);
             android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26
                     ? new android.app.Notification.Builder(this, GuardService.CHANNEL_ID)
                     : new android.app.Notification.Builder(this);
