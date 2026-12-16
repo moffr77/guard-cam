@@ -92,8 +92,21 @@ public class GalleryActivity extends Activity {
             TextView label = (TextView) cell.findViewById(R.id.mediaLabel);
 
             if ("photo".equals(c.kind)) {
-                Bitmap bmp = MainActivity.decode(c.file.getAbsolutePath(), 300);
-                if (bmp != null) thumb.setImageBitmap(bmp);
+                final String gPath = c.file.getAbsolutePath();
+                final ImageView gImg = thumb;
+                gImg.setTag(gPath);
+                MainActivity.THUMBS.execute(new Runnable() {
+                    public void run() {
+                        final Bitmap bmp2 = MainActivity.decode(gPath, 300);
+                        if (bmp2 == null) return;
+                        gImg.post(new Runnable() {
+                            public void run() {
+                                if (gPath.equals(gImg.getTag())) gImg.setImageBitmap(bmp2);
+                            }
+                        });
+                    }
+                });
+                Bitmap bmp = null;
                 label.setText(fmt.format(new Date(c.attempt.ts)));
             } else if ("video".equals(c.kind)) {
                 thumb.setScaleType(ImageView.ScaleType.CENTER);

@@ -40,6 +40,10 @@ import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
+
+    /** ثريدات قليلة لتحميل الصور المصغرة بعيد عن الواجهة. */
+    static final java.util.concurrent.ExecutorService THUMBS =
+            java.util.concurrent.Executors.newFixedThreadPool(2);
     public static final String REFRESH_ACTION = "com.moffr77.guardcam.REFRESH";
     private static final int REQ_PERMS = 11;
     private static final int REQ_ONE = 12;
@@ -835,8 +839,22 @@ public class MainActivity extends Activity {
                 status.setTextColor(Color.parseColor("#E8C86A"));
             }
 
-            Bitmap bmp = decode(a.photoPath, 200);
-            if (bmp != null) thumb.setImageBitmap(bmp);
+            final String thumbPath = a.photoPath;
+            thumb.setImageBitmap(null);
+            thumb.setTag(thumbPath);
+            if (thumbPath != null && thumbPath.length() > 0) {
+                THUMBS.execute(new Runnable() {
+                    public void run() {
+                        final Bitmap bmp = decode(thumbPath, 200);
+                        if (bmp == null) return;
+                        thumb.post(new Runnable() {
+                            public void run() {
+                                if (thumbPath.equals(thumb.getTag())) thumb.setImageBitmap(bmp);
+                            }
+                        });
+                    }
+                });
+            }
 
             row.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
