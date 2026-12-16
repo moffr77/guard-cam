@@ -370,6 +370,10 @@ public class DiagnosticActivity extends Activity {
             String base = list.size() + " حدث محفوظ • " + String.format(Locale.US, "%.1f", bytes / 1048576.0) + " ميجا";
             long sentAt = AttemptStore.lastSentAt(this);
             base += sentAt > 0L ? (" • آخر إرسال ناجح " + Util.ago(sentAt)) : " • لسه مفيش إرسال ناجح";
+            long freeBytes = 0L;
+            try { freeBytes = dir.getUsableSpace(); } catch (Throwable t) { }
+            String space = Util.spaceLine(freeBytes);
+            if (space.length() > 0) base += " • " + space;
             return base;
         } catch (Throwable t) {
             return "تعذّرت قراءة التخزين";

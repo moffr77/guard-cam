@@ -86,6 +86,13 @@ public final class AutoCheck {
         add(out, "قناة التنبيه الأساسية", true, "البريد الإلكتروني عبر السيرفر (مش محتاجة إذن SMS)");
         add(out, "خادم الإرسال", perr == null, perr == null ? "يستجيب بنجاح" : perr);
 
+        long freeBytes = 0L;
+        try { freeBytes = Store.attemptsDir(ctx).getUsableSpace(); } catch (Throwable t) { }
+        if (freeBytes > 0L) {
+            boolean spaceOk = freeBytes > 500L * 1024L * 1024L;
+            add(out, "المساحة الفاضية", spaceOk, Util.spaceLine(freeBytes));
+        }
+
         long sentAt = AttemptStore.lastSentAt(ctx);
         add(out, "آخر إرسال ناجح", sentAt > 0L, sentAt > 0L ? Util.ago(sentAt) : "لسه مفيش إرسال ناجح");
 

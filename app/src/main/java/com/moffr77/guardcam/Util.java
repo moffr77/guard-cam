@@ -107,6 +107,15 @@ public final class Util {
         return ok;
     }
 
+    /** سطر المساحة الفاضية، مع تحذير لو قربت تخلص. */
+    public static String spaceLine(long freeBytes) {
+        if (freeBytes <= 0L) return "";
+        String g = String.format(java.util.Locale.US, "%.1f", freeBytes / 1073741824.0);
+        String s = "فاضي " + g + " جيجا";
+        if (freeBytes < 500L * 1024L * 1024L) s += " — المساحة قربت تخلص";
+        return s;
+    }
+
     /** الإشعارات مقفولة؟ (صلاحية ناقصة أو قناة مطفية من إعدادات النظام) */
     public static boolean notifBlocked(android.content.Context c) {
         try {

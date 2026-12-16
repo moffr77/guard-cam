@@ -359,7 +359,7 @@ public class MainActivity extends Activity {
         try {
             if (txtEmail == null) return; // الشاشة بتقفل نفسها (قفل التطبيق) قبل ربط العناصر
             refreshPausedBanner();
-            refreshBatteryBanner();
+            refreshWarnBanner();
             int pend = Queue.pendingCount(this);
             View flush = findViewById(R.id.btnFlushQueue);
             if (flush != null) {
@@ -719,13 +719,20 @@ public class MainActivity extends Activity {
         } catch (Throwable t) { }
     }
 
-    /** تنبيه إن النظام ممكن يوقف الحماية لتوفير البطارية، وزر يفتح شاشة السماح. */
-    private void refreshBatteryBanner() {
+    /** بانر واحد لأهم تنبيه: الإشعارات المقفولة أهم من استثناء البطارية. */
+    private void refreshWarnBanner() {
         try {
             final TextView bb = bannerBattery;
             if (bb == null) return;
             Prefs p = new Prefs(this);
-            if (p.enabled() && !p.paused() && !Util.batteryExempt(this)) {
+            boolean on = p.enabled() && !p.paused();
+            if (on && Util.notifBlocked(this)) {
+                bb.setVisibility(View.VISIBLE);
+                bb.setText("\u26a0 الإشعارات مقفولة — التنبيهات مش هتوصلك. اضغط للسماح.");
+                bb.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) { Util.openNotifSettings(MainActivity.this); }
+                });
+            } else if (on && !Util.batteryExempt(this)) {
                 bb.setVisibility(View.VISIBLE);
                 bb.setText("\u26a0 النظام ممكن يوقف الحماية لتوفير البطارية. اضغط للسماح بالتشغيل الدائم.");
                 bb.setOnClickListener(new View.OnClickListener() {
