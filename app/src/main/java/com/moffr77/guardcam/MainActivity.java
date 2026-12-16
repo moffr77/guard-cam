@@ -999,7 +999,7 @@ public class MainActivity extends Activity {
         if (prefs.enabled()) {
             new android.app.AlertDialog.Builder(this)
                     .setTitle("إيقاف الحماية؟")
-                    .setMessage("مش هيحصل أي تصوير أو تنبيه لحد ما تشغّلها تاني. لو محتاج توقفها شوية بس، استخدم «إيقاف مؤقت ساعة».")
+                    .setMessage("مش هيحصل أي تصوير أو تنبيه لحد ما تشغّلها تاني. لو محتاج توقفها شوية بس، استخدم «إيقاف مؤقت» من الإعدادات.")
                     .setPositiveButton("إيقاف", new android.content.DialogInterface.OnClickListener() {
                         public void onClick(android.content.DialogInterface d, int w) {
                             prefs.setEnabled(false);

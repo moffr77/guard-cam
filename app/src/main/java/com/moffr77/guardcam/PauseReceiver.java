@@ -19,8 +19,8 @@ public class PauseReceiver extends BroadcastReceiver {
             Prefs p = new Prefs(context);
             String action = intent == null || intent.getAction() == null ? "" : intent.getAction();
             if (ACTION_RESUME.equals(action)) p.resumeNow();
-            else p.pauseFor(MINUTES);
-            Store.logBoot(context, ACTION_RESUME.equals(action) ? "resume" : "pause-" + MINUTES);
+            else p.pauseFor(p.pauseMinutes());
+            Store.logBoot(context, ACTION_RESUME.equals(action) ? "resume" : "pause-" + p.pauseMinutes());
             try {
                 // بس لو الخدمة شغالة — عشان ما نبدأهاش من غير ما المستخدم يطلب
                 if (GuardService.RUNNING) {

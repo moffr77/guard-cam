@@ -99,6 +99,15 @@ public class Prefs {
         long left = pauseUntil() - System.currentTimeMillis();
         return left <= 0 ? 0 : (int) Math.ceil(left / 60000.0);
     }
+    /** مدة الإيقاف المؤقت اللي اختارها المستخدم بالدقايق (١٥ / ٦٠ / ٢٤٠). */
+    public int pauseMinutes() {
+        int v = sp.getInt("pauseMinutes", 60);
+        if (v < 5) v = 5;
+        if (v > 480) v = 480;
+        return v;
+    }
+    public void setPauseMinutes(int v) { sp.edit().putInt("pauseMinutes", v < 5 ? 5 : (v > 480 ? 480 : v)).apply(); }
+
     public void pauseFor(int minutes) { setPauseUntil(System.currentTimeMillis() + minutes * 60000L); }
     public void resumeNow() { setPauseUntil(0L); }
 

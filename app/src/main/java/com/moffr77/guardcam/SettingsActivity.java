@@ -464,9 +464,43 @@ public class SettingsActivity extends Activity {
                 b.setText("▶ رجوع فورًا");
             } else {
                 t.setText("الحماية شغالة.");
-                b.setText("⏸ إيقاف الحماية مؤقتًا (ساعة)");
+                b.setText("⏸ إيقاف الحماية مؤقتًا (" + Util.duration(p.pauseMinutes()) + ")");
             }
+            buildPauseDurations();
         } catch (Throwable t) { }
+    }
+
+    /** شرائح اختيار مدة الإيقاف المؤقت. */
+    private void buildPauseDurations() {
+        LinearLayout box = (LinearLayout) findViewById(R.id.pauseDurations);
+        if (box == null) return;
+        box.removeAllViews();
+        final Prefs local = new Prefs(this);
+        final int current = local.pauseMinutes();
+        int[] values = new int[] { 15, 60, 240 };
+        String[] labels = new String[] { "١٥ دقيقة", "ساعة", "٤ ساعات" };
+        for (int i = 0; i < values.length; i++) {
+            final int mins = values[i];
+            TextView chip = new TextView(this);
+            chip.setText(labels[i]);
+            chip.setTextSize(12);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setPadding(4, 12, 4, 12);
+            chip.setSingleLine(true);
+            boolean active = current == mins;
+            chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
+            chip.setTextColor(active ? android.graphics.Color.parseColor("#1A0303") : android.graphics.Color.parseColor("#B0A4A4"));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMarginEnd(6);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    new Prefs(SettingsActivity.this).setPauseMinutes(mins);
+                    refreshPause();
+                }
+            });
+            box.addView(chip);
+        }
     }
 
     @Override
@@ -600,7 +634,7 @@ public class SettingsActivity extends Activity {
             public void onClick(View v) {
                 Prefs q = new Prefs(SettingsActivity.this);
                 if (q.paused()) q.resumeNow();
-                else q.pauseFor(PauseReceiver.MINUTES);
+                else q.pauseFor(q.pauseMinutes());
                 refreshPause();
             }
         });

@@ -93,4 +93,16 @@ public class BioRenderTest {
         Bitmap full = draw(a);
         save(Bitmap.createBitmap(full, 0, 0, 1080, Math.min(full.getHeight(), 900)), "lock-bio");
     }
+
+    @Test
+    public void renderPauseCard() throws Exception {
+        Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        View chips = a.findViewById(R.id.pauseDurations);
+        Bitmap full = draw(a, 9000);
+        View card = chips == null ? null : (View) chips.getParent();
+        int y0 = card == null ? 0 : Math.max(0, offsetTop(card) - 40);
+        y0 = Math.min(y0, Math.max(0, full.getHeight() - 2));
+        int h = card == null ? 500 : Math.min(full.getHeight() - y0, card.getHeight() + 80);
+        save(Bitmap.createBitmap(full, 0, y0, 1080, Math.max(1, h)), "settings-pause");
+    }
 }
