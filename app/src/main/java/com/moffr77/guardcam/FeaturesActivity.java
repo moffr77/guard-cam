@@ -149,6 +149,11 @@ public class FeaturesActivity extends Activity {
         LinearLayout grid = (LinearLayout) findViewById(R.id.featuresGrid);
         int dp = (int) getResources().getDisplayMetrics().density;
 
+        View back = findViewById(R.id.btnFeaturesBack);
+        if (back != null) back.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { finish(); }
+        });
+
         list = features();
         LinearLayout row = null;
         for (int i = 0; i < list.length; i++) {

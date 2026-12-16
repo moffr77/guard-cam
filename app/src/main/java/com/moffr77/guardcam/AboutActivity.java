@@ -47,6 +47,17 @@ public class AboutActivity extends Activity {
                 open("mailto:" + CONTACT_EMAIL + "?subject=" + Uri.encode("كاشف اللصوص — " + BuildConfig.VERSION_NAME));
             }
         });
+        findViewById(R.id.btnReleases).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://github.com/moffr77/guard-cam/releases")));
+                } catch (Throwable t) {
+                    Toast.makeText(AboutActivity.this, "مش قادر أفتح المتصفح", Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+
         findViewById(R.id.btnAboutBack).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }
         });
