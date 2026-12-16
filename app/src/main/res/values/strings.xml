@@ -8,4 +8,6 @@
     <string name="sc_history_long">آخر الأحداث</string>
     <string name="sc_settings">الإعدادات</string>
     <string name="sc_settings_long">إعدادات الحماية</string>
+    <string name="sc_test">تجربة تصوير</string>
+    <string name="sc_test_long">جرّب التصوير دلوقتي</string>
 </resources>

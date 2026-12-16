@@ -121,6 +121,7 @@ public class MainActivity extends Activity {
                 public void onTextChanged(CharSequence s, int a, int b, int c) { }
                 public void afterTextChanged(android.text.Editable e) {
                     query = e == null ? "" : e.toString();
+                    listLimit = 40;
                     buildTimeline();
                 }
             });
@@ -144,6 +145,11 @@ public class MainActivity extends Activity {
         if ("stats".equals(open)) startActivity(new Intent(this, StatsActivity.class));
         else if ("settings".equals(open)) startActivity(new Intent(this, SettingsActivity.class));
         else if ("history".equals(open)) startActivity(new Intent(this, NotificationsActivity.class));
+        else if ("test".equals(open)) {
+            try { startService(new Intent(this, GuardService.class)
+                    .setAction(GuardService.ACTION_CAPTURE)
+                    .putExtra(GuardService.EXTRA_TEST, true)); } catch (Throwable t) { }
+        }
         featureGrid = (LinearLayout) findViewById(R.id.featureGrid);
 
         btnToggle.setOnClickListener(new View.OnClickListener() {
@@ -691,6 +697,7 @@ public class MainActivity extends Activity {
             chip.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     filter = key;
+                    listLimit = 40;
                     new Prefs(MainActivity.this).setLastFilter(key);
                     buildFilters();
                     buildTimeline();

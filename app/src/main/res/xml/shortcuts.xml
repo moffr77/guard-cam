@@ -51,4 +51,21 @@
         </intent>
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="test"
+        android:shortcutLongLabel="@string/sc_test_long"
+        android:shortcutShortLabel="@string/sc_test">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.moffr77.guardcam.MainActivity"
+            android:targetPackage="com.moffr77.guardcam">
+            <extra
+                android:name="open"
+                android:value="test" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
 </shortcuts>
