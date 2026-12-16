@@ -45,8 +45,10 @@ public final class AutoCheck {
         add(out, "الميكروفون (صلاحية)", has(ctx, android.Manifest.permission.RECORD_AUDIO), has(ctx, android.Manifest.permission.RECORD_AUDIO) ? "ممنوحة" : "مرفوضة");
         boolean loc = has(ctx, android.Manifest.permission.ACCESS_FINE_LOCATION) || has(ctx, android.Manifest.permission.ACCESS_COARSE_LOCATION);
         add(out, "الموقع (صلاحية)", loc, loc ? "ممنوحة" : "مرفوضة");
-        boolean notif = Build.VERSION.SDK_INT < 33 || has(ctx, "android.permission.POST_NOTIFICATIONS");
-        add(out, "الإشعارات", notif, notif ? "تعمل" : "مرفوضة");
+        boolean notifPerm = Build.VERSION.SDK_INT < 33 || has(ctx, "android.permission.POST_NOTIFICATIONS");
+        boolean notifOff = Util.notifBlocked(ctx);
+        add(out, "الإشعارات", notifPerm && !notifOff,
+                (notifPerm && !notifOff) ? "تعمل" : (notifOff ? "مقفولة من إعدادات النظام" : "مرفوضة"));
         boolean phone = has(ctx, android.Manifest.permission.READ_PHONE_STATE);
         add(out, "حالة الشريحة", phone, phone ? "ممنوحة" : "مرفوضة");
 

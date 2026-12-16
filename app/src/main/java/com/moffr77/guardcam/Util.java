@@ -107,6 +107,38 @@ public final class Util {
         return ok;
     }
 
+    /** الإشعارات مقفولة؟ (صلاحية ناقصة أو قناة مطفية من إعدادات النظام) */
+    public static boolean notifBlocked(android.content.Context c) {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 33
+                    && c.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                        != android.content.pm.PackageManager.PERMISSION_GRANTED) return true;
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                android.app.NotificationManager nm =
+                        (android.app.NotificationManager) c.getSystemService(android.content.Context.NOTIFICATION_SERVICE);
+                if (nm == null) return true;
+                if (!nm.areNotificationsEnabled()) return true;
+                android.app.NotificationChannel ch = nm.getNotificationChannel(GuardService.CHANNEL_ID);
+                if (ch != null && ch.getImportance() == android.app.NotificationManager.IMPORTANCE_NONE) return true;
+            }
+        } catch (Throwable t) { }
+        return false;
+    }
+
+    /** بيفتح شاشة إشعارات التطبيق في إعدادات النظام. */
+    public static void openNotifSettings(android.app.Activity a) {
+        try {
+            android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, a.getPackageName());
+            a.startActivity(i);
+        } catch (Throwable t) {
+            try {
+                a.startActivity(new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.parse("package:" + a.getPackageName())));
+            } catch (Throwable t2) { }
+        }
+    }
+
     /** «قبل ٧ دقايق» / «قبل ٣ ساعات» — صياغة عربية قصيرة للوقت اللي فات. */
     public static String ago(long ts) {
         if (ts <= 0L) return "";

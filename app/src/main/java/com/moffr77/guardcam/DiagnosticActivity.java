@@ -201,8 +201,9 @@ public class DiagnosticActivity extends Activity {
         addRow("♪ صلاحية المايك", "تسجّل الصوت أثناء المحاولات", has(Manifest.permission.RECORD_AUDIO), null, null);
         addRow("⌖ صلاحية الموقع", "ترفع موقع الجهاز عند وقوع الحدث",
                 has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION), null, null);
-        addRow("✉ صلاحية الإشعارات", "الإشعار الذي يصلك عند وقوع الحدث",
-                Build.VERSION.SDK_INT < 33 ? Boolean.TRUE : has("android.permission.POST_NOTIFICATIONS"), null, null);
+        addRow("✉ صلاحية الإشعارات", "الإشعار الذي يصلك عند وقوع الحدث", Boolean.TRUE, "إعدادات الإشعارات", new View.OnClickListener() {
+            public void onClick(View v) { Util.openNotifSettings(DiagnosticActivity.this); }
+        });
         addRow("▣ صلاحية الشريحة", "لمعرفة تغيّر الشريحة", has(Manifest.permission.READ_PHONE_STATE), null, null);
         addRow("◈ صلاحية مدير الجهاز", "لمعرفة المحاولات الخاطئة ومنع إلغاء التثبيت", adminActive(), null, null);
         addRow("▶ الخدمة تعمل", "خدمة الحماية في الخلفية", serviceRunning(), null, null);
@@ -273,7 +274,12 @@ public class DiagnosticActivity extends Activity {
             paint(rows.get(i++), has(Manifest.permission.CAMERA));
             paint(rows.get(i++), has(Manifest.permission.RECORD_AUDIO));
             paint(rows.get(i++), has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION));
-            paint(rows.get(i++), Build.VERSION.SDK_INT < 33 ? Boolean.TRUE : has("android.permission.POST_NOTIFICATIONS"));
+            Row notifRow = rows.get(i++);
+            boolean blocked = Util.notifBlocked(this);
+            paint(notifRow, blocked ? Boolean.FALSE : Boolean.TRUE);
+            notifRow.detail.setText(blocked
+                    ? "الإشعارات مقفولة — التنبيهات مش هتوصلك. اضغط الزرار تحت واسمح"
+                    : "الإشعار الذي يصلك عند وقوع الحدث");
             paint(rows.get(i++), has(Manifest.permission.READ_PHONE_STATE));
             paint(rows.get(i++), adminActive());
             Row svcRow = rows.get(i++);
