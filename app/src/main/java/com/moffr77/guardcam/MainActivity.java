@@ -292,7 +292,9 @@ public class MainActivity extends Activity {
             if (txtAutoCheck == null) return;
             if (autoCheckRanThisProcess) { updateAutoCheckText(); return; }
             long last = prefs.autoCheckAt();
-            if (System.currentTimeMillis() - last < 10L * 60L * 1000L) { updateAutoCheckText(); return; }
+            // بعد أي تحديث للتطبيق بنعيد الفحص حتى لو لسه فاتحين من دقايق
+            boolean newVersion = !BuildConfig.VERSION_NAME.equals(AutoCheck.lastVersion(this));
+            if (!newVersion && System.currentTimeMillis() - last < 10L * 60L * 1000L) { updateAutoCheckText(); return; }
             autoCheckRanThisProcess = true;
             txtAutoCheck.setText("جارٍ تنفيذ الفحص التلقائي... (الكاميرا، الميكروفون، الموقع، الخادم)");
             new Thread(new Runnable() {

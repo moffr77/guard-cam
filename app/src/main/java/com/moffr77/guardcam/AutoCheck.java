@@ -165,6 +165,20 @@ public final class AutoCheck {
         return out;
     }
 
+    /** آخر إصدار اتسجل في نتيجة الفحص المحفوظة (فاضي لو مفيش). */
+    public static String lastVersion(Context c) {
+        List<Item> items = last(c);
+        for (int i = 0; i < items.size(); i++) {
+            Item it = items.get(i);
+            if (it != null && "إصدار التطبيق".equals(it.name)) {
+                String d = it.detail == null ? "" : it.detail;
+                int sp = d.indexOf(' ');
+                return sp > 0 ? d.substring(0, sp) : d;
+            }
+        }
+        return "";
+    }
+
     private static void add(List<Item> list, String name, boolean ok, String detail) {
         Item i = new Item();
         i.name = name;

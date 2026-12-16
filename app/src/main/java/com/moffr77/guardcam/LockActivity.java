@@ -84,6 +84,7 @@ public class LockActivity extends Activity {
         findViewById(R.id.btnUnlock).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (Util.checkPassword(prefs, pass.getText().toString())) {
+                    gateFails = 0; // نجح — العدّاد يرجع من الأول
                     prefs.setUnlockAt(System.currentTimeMillis());
                     if (gate) {
                         Intent back = new Intent(LockActivity.this, MainActivity.class);
@@ -103,7 +104,8 @@ public class LockActivity extends Activity {
                             lockBtnFor(30000L);
                         } else {
                             Toast.makeText(LockActivity.this, "كلمة المرور غير صحيحة — فاضل "
-                                    + (3 - gateFails) + " محاولة", Toast.LENGTH_SHORT).show();
+                                    + Util.span(3 - gateFails, "محاولة", "محاولتين", "محاولات", "محاولة"),
+                                    Toast.LENGTH_SHORT).show();
                         }
                     } else {
                         Toast.makeText(LockActivity.this, "كلمة المرور غير صحيحة", Toast.LENGTH_SHORT).show();
