@@ -64,6 +64,12 @@ public final class UpdateCheck {
         return u;
     }
 
+    /** فحص فوري بطلب من المستخدم (بيتخطى فاصل الـ٦ ساعات). */
+    public static void forceCheckAsync(final Context c) {
+        try { new Prefs(c).setUpdateAt(0L); } catch (Throwable t) { }
+        checkAsync(c);
+    }
+
     /** فحص في الخلفية. مش بيوقّف الشاشة، وأي خطأ بيتجاهل بهدوء. */
     public static void checkAsync(final Context c) {
         final Prefs p = new Prefs(c);

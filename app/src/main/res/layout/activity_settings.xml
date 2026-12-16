@@ -1523,6 +1523,17 @@
             android:text="ℹ حول التطبيق — النسخة والسياسة"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnCheckUpdate"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/btn_dark"
+            android:stateListAnimator="@null"
+            android:text="⬆ افحص لو فيه نسخة أحدث"
+            android:textColor="@color/accent_light"
+            android:textSize="14sp" />
         <Button
             android:id="@+id/btnBackSettings"
             android:layout_width="match_parent"

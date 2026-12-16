@@ -138,9 +138,14 @@ public class MainActivity extends Activity {
             pauseQuick.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     Prefs q = new Prefs(MainActivity.this);
-                    q.pauseFor(q.pauseMinutes());
-                    Toast.makeText(MainActivity.this,
-                            "الحماية اتوقفت " + Util.duration(q.pauseMinutes()) + " وهترجع لوحدها", Toast.LENGTH_LONG).show();
+                    if (q.paused()) {
+                        q.resumeNow();
+                        Toast.makeText(MainActivity.this, "الحماية رجعت شغالة", Toast.LENGTH_SHORT).show();
+                    } else {
+                        q.pauseFor(q.pauseMinutes());
+                        Toast.makeText(MainActivity.this,
+                                "الحماية اتوقفت " + Util.duration(q.pauseMinutes()) + " وهترجع لوحدها", Toast.LENGTH_LONG).show();
+                    }
                     refresh();
                 }
             });
@@ -749,9 +754,12 @@ public class MainActivity extends Activity {
             Button b = (Button) findViewById(R.id.btnPauseQuick);
             if (b == null) return;
             Prefs p = new Prefs(this);
-            boolean show = p.enabled() && !p.paused();
+            boolean show = p.enabled();
             b.setVisibility(show ? View.VISIBLE : View.GONE);
-            if (show) b.setText("\u23f8 إيقاف مؤقت (" + Util.duration(p.pauseMinutes()) + ")");
+            if (!show) return;
+            b.setText(p.paused()
+                    ? ("\u25b6 رجوع فورًا — فاضل " + Util.duration(p.pauseMinutesLeft()))
+                    : ("\u23f8 إيقاف مؤقت (" + Util.duration(p.pauseMinutes()) + ")"));
         } catch (Throwable t) { }
     }
 

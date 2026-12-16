@@ -63,6 +63,7 @@ public class StatsActivity extends Activity {
                 + "كل الأحداث: " + s.total + "\n"
                 + "هذا الشهر: " + s.thisMonth + "\n"
                 + "الشهر اللي فات: " + s.prevMonth + "\n"
+                + "النهاردة: " + s.days[6] + "\n"
                 + "آخر ٧ أيام: " + s.last7 + "\n"
                 + "المتوسط اليومي: " + String.format(java.util.Locale.US, "%.1f", s.perDay) + "\n"
                 + "أكتر ساعة: " + hour + "\n"

@@ -762,6 +762,28 @@ public class SettingsActivity extends Activity {
 
         updateBioRow();
 
+        findViewById(R.id.btnCheckUpdate).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                Toast.makeText(SettingsActivity.this, "بندوّر على تحديث…", Toast.LENGTH_SHORT).show();
+                UpdateCheck.forceCheckAsync(SettingsActivity.this);
+                new Thread(new Runnable() {
+                    public void run() {
+                        try { Thread.sleep(6000L); } catch (Throwable t) { }
+                        final String msg;
+                        Prefs q = new Prefs(SettingsActivity.this);
+                        if (UpdateCheck.isNewer(q.updateTag(), BuildConfig.VERSION_NAME)) msg = "فيه نسخة أحدث " + q.updateTag();
+                        else if (q.updateTag().length() == 0) msg = "مش قادر أوصل للصفحة — جرّب تاني لما النت يبقى تمام";
+                        else msg = "إنت على أحدث نسخة (" + BuildConfig.VERSION_NAME + ")";
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                Toast.makeText(SettingsActivity.this, msg, Toast.LENGTH_LONG).show();
+                            }
+                        });
+                    }
+                }, "guardcam-update-check").start();
+            }
+        });
+
         findViewById(R.id.btnAbout).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(SettingsActivity.this, AboutActivity.class)); }
         });
