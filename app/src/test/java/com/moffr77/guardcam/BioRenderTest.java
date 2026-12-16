@@ -111,4 +111,26 @@ public class BioRenderTest {
         Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
         save(draw(a, 16000), "settings-full");
     }
+
+    @Test
+    public void renderAboutScreen() throws Exception {
+        Activity a = Robolectric.buildActivity(AboutActivity.class).setup().get();
+        save(draw(a, 3000), "about");
+    }
+
+    @Test
+    public void renderUpdateStateLine() throws Exception {
+        Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        p.setUpdate("v2.9.99", "https://github.com/moffr77/guard-cam/releases/tag/v2.9.99");
+        p.setUpdateAt(System.currentTimeMillis() - 2 * 3600000L);
+        Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        View btn = a.findViewById(R.id.btnCheckUpdate);
+        Bitmap full = draw(a, 16000);
+        int y0 = btn == null ? 0 : Math.max(0, offsetTop(btn) - 40);
+        y0 = Math.min(y0, Math.max(0, full.getHeight() - 2));
+        int h = btn == null ? 400 : Math.min(full.getHeight() - y0, btn.getHeight() + 160);
+        save(Bitmap.createBitmap(full, 0, y0, 1080, Math.max(1, h)), "settings-update-state");
+        p.setUpdate("", "");
+        p.setUpdateAt(0L);
+    }
 }
