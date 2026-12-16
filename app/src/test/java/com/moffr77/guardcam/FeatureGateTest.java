@@ -170,7 +170,7 @@ public class FeatureGateTest {
     @Test
     public void everyFeatureCardIsCompleteAndAlive() {
         String[][] f = FeaturesActivity.features();
-        assertEquals("عدد المميزات حسب النسخة", BuildConfig.STORE_EDITION ? 13 : 15, f.length);
+        assertEquals("عدد المميزات حسب النسخة", BuildConfig.STORE_EDITION ? 17 : 19, f.length);
         for (String[] row : f) {
             assertEquals("كل صف ٦ أعمدة", 6, row.length);
             assertTrue("اسم الميزة مش فاضي", row[1] != null && row[1].length() > 2);
