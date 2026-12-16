@@ -22,6 +22,7 @@ public final class Cleanup {
     public static int[] run(Context c) {
         Prefs p = new Prefs(c);
         if (!p.autoCleanup()) return new int[] { 0, 0 };
+        p.setCleanupAt(System.currentTimeMillis());
         return runNow(c, p.retentionDays(), MAX_EVENTS);
     }
 

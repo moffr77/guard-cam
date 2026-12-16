@@ -102,8 +102,10 @@ public class GuardService extends Service implements SensorEventListener {
             try {
                 boolean paused = new Prefs(GuardService.this).paused();
                 if (paused != lastPaused) {
+                    boolean wasPaused = lastPaused;
                     lastPaused = paused;
                     startForegroundCompat();
+                    if (wasPaused && !paused) notifyResumed();
                 }
             } catch (Throwable t) { }
             try { mainHandler.postDelayed(this, 60000); } catch (Throwable t) { }
@@ -337,6 +339,27 @@ public class GuardService extends Service implements SensorEventListener {
         int f = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= 23) f |= PendingIntent.FLAG_IMMUTABLE;
         return f;
+    }
+
+    /** إشعار قصير: الإيقاف المؤقت خلص والحماية رجعت. */
+    private void notifyResumed() {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            Intent open = new Intent(this, MainActivity.class);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent pi = PendingIntent.getActivity(this, 22, open, flags);
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                    ? new Notification.Builder(this, CHANNEL_ID)
+                    : new Notification.Builder(this);
+            b.setContentTitle("الحماية رجعت شغالة")
+                    .setContentText("الإيقاف المؤقت خلص — التطبيق شغال تاني")
+                    .setSmallIcon(android.R.drawable.ic_menu_camera)
+                    .setContentIntent(pi)
+                    .setAutoCancel(true);
+            nm.notify(8002, b.build());
+        } catch (Throwable t) { }
     }
 
     private void startForegroundCompat() {

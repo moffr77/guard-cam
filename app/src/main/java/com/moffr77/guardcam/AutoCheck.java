@@ -76,6 +76,7 @@ public final class AutoCheck {
         else if (p.paused()) svcDetail = "مقفلة — إيقاف مؤقت";
         else svcDetail = "مقفلة — افتح التطبيق ودوس تشغيل الحماية";
         add(out, "خدمة الحماية", svc, svcDetail);
+        add(out, "الإيقاف المؤقت", !p.paused(), Util.pauseLine(p.pauseMinutesLeft()));
 
         boolean batt = false;
         try {

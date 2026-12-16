@@ -420,6 +420,8 @@ public class DiagnosticActivity extends Activity {
             try { freeBytes = dir.getUsableSpace(); } catch (Throwable t) { }
             String space = Util.spaceLine(freeBytes);
             if (space.length() > 0) base += " • " + space;
+            long cleaned = new Prefs(this).cleanupAt();
+            base += cleaned > 0L ? (" • آخر تنظيف " + Util.ago(cleaned)) : " • لسه مفيش تنظيف";
             return base;
         } catch (Throwable t) {
             return "تعذّرت قراءة التخزين";

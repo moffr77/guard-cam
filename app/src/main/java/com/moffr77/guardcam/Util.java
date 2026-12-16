@@ -196,6 +196,12 @@ public final class Util {
         return "قبل " + span((int) (mins / (60 * 24)), "يوم", "يومين", "أيام", "يوم");
     }
 
+    /** سطر حالة الإيقاف المؤقت بالعربي. */
+    public static String pauseLine(int minutesLeft) {
+        if (minutesLeft <= 0) return "الحماية شغالة";
+        return "موقوفة مؤقتًا — فاضل " + duration(minutesLeft);
+    }
+
     /** مدة بصياغة عربية: ٥ دقايق / ٣ ساعات / يومين. */
     public static String duration(int mins) {
         if (mins < 1) return "أقل من دقيقة";
