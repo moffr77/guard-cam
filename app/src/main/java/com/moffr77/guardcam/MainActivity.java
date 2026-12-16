@@ -894,15 +894,45 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** إشعار تأكيد إن الحماية اتوقفت — عشان محدش يوقفها ويخبّي. */
+    private void notifyProtectionOff() {
+        try {
+            android.app.NotificationManager nm =
+                    (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(new android.app.NotificationChannel(
+                        GuardService.CHANNEL_ID, "كاشف اللصوص", android.app.NotificationManager.IMPORTANCE_HIGH));
+            }
+            android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                    ? new android.app.Notification.Builder(this, GuardService.CHANNEL_ID)
+                    : new android.app.Notification.Builder(this);
+            b.setContentTitle("الحماية اتوقفت")
+                    .setContentText("اضغط لتشغيلها تاني")
+                    .setSmallIcon(android.R.drawable.ic_menu_camera)
+                    .setAutoCancel(true);
+            nm.notify(6000, b.build());
+        } catch (Throwable t) { }
+    }
+
     private void onToggle() {
         if (prefs.email() == null || prefs.email().length() == 0) {
             startActivity(new Intent(this, SetupActivity.class));
             return;
         }
         if (prefs.enabled()) {
-            prefs.setEnabled(false);
-            stopService(new Intent(this, GuardService.class));
-            refresh();
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("إيقاف الحماية؟")
+                    .setMessage("مش هيحصل أي تصوير أو تنبيه لحد ما تشغّلها تاني. لو محتاج توقفها شوية بس، استخدم «إيقاف مؤقت ساعة».")
+                    .setPositiveButton("إيقاف", new android.content.DialogInterface.OnClickListener() {
+                        public void onClick(android.content.DialogInterface d, int w) {
+                            prefs.setEnabled(false);
+                            stopService(new Intent(MainActivity.this, GuardService.class));
+                            notifyProtectionOff();
+                            refresh();
+                        }
+                    })
+                    .setNegativeButton("رجوع", null)
+                    .show();
             return;
         }
         if (!adminActive()) { askAdmin(); return; }

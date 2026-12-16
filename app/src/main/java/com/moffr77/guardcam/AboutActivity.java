@@ -24,7 +24,7 @@ public class AboutActivity extends Activity {
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
         ((TextView) findViewById(R.id.txtAboutVersion)).setText("النسخة " + BuildConfig.VERSION_NAME);
-        ((TextView) findViewById(R.id.txtAboutStorage)).setText(storageText(this));
+        ((TextView) findViewById(R.id.txtAboutStorage)).setText(storageText(this) + "\nآخر نشاط للحماية: " + lastActivity(this));
 
         findViewById(R.id.btnPrivacy).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -73,6 +73,17 @@ public class AboutActivity extends Activity {
         sb.append("عدد الأحداث: ").append(AttemptStore.load(a).size()).append('\n');
         sb.append("التخزين: ").append(storageText(a));
         return sb.toString();
+    }
+
+    /** آخر نشاط مسجّل للحماية (تشغيل/إيقاف/إعادة تشغيل). */
+    public static String lastActivity(Activity a) {
+        try {
+            String last = Store.lastBoot(a);
+            if (last == null || last.trim().length() == 0) return "مفيش سجل بعد";
+            return last.trim();
+        } catch (Throwable t) {
+            return "مفيش سجل بعد";
+        }
     }
 
     /** «١٢ حدث • ٣.٤ ميجابايت على الجهاز». */
