@@ -18,6 +18,12 @@ import java.util.Locale;
 /** الإشعارات والتنبيهات: كل حدث بنوعه ووقته وحالته. */
 public class NotificationsActivity extends Activity {
 
+    /** نص الشاشة وهي فاضية — بيقول آخر إرسال ناجح إمتى. */
+    static String emptyLine(long lastSentAt) {
+        if (lastSentAt > 0L) return "لسه مفيش تنبيهات هنا. آخر إرسال ناجح " + Util.ago(lastSentAt) + ".";
+        return "لسه مفيش تنبيهات. أول ما يحصل حدث على الجهاز هيظهر هنا على طول.";
+    }
+
     private static String iconFor(String type) {
         if ("sim".equals(type)) return "📶";
         if ("motion".equals(type)) return "↔";
@@ -69,6 +75,7 @@ public class NotificationsActivity extends Activity {
 
         List<Attempt> all = AttemptStore.load(this);
         if (all.isEmpty()) {
+            empty.setText(emptyLine(AttemptStore.lastSentAt(this)));
             empty.setVisibility(View.VISIBLE);
         } else {
             empty.setVisibility(View.GONE);

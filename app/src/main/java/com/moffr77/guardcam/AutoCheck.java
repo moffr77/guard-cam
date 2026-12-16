@@ -83,6 +83,9 @@ public final class AutoCheck {
         add(out, "قناة التنبيه الأساسية", true, "البريد الإلكتروني عبر السيرفر (مش محتاجة إذن SMS)");
         add(out, "خادم الإرسال", perr == null, perr == null ? "يستجيب بنجاح" : perr);
 
+        long sentAt = AttemptStore.lastSentAt(ctx);
+        add(out, "آخر إرسال ناجح", sentAt > 0L, sentAt > 0L ? Util.ago(sentAt) : "لسه مفيش إرسال ناجح");
+
         // ---- تجارب فعلية (لو الصلاحيات موجودة) ----
         if (has(ctx, android.Manifest.permission.CAMERA)) {
             try {

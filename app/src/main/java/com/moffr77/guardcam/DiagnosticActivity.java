@@ -176,7 +176,9 @@ public class DiagnosticActivity extends Activity {
         // نتايج الفحص التلقائي اللي اشتغل أول ما التطبيق فتح
         List<AutoCheck.Item> auto = AutoCheck.last(this);
         if (!auto.isEmpty()) {
-            addRow("◷ الفحص التلقائي", "نُفِّذ تلقائياً عند فتح التطبيق — النتائج أدناه", null, null, null);
+            addRow("◷ الفحص التلقائي", "نُفِّذ تلقائياً عند فتح التطبيق — النتائج أدناه", null, "أعد الفحص التلقائي", new View.OnClickListener() {
+                public void onClick(View v) { rerunAutoCheck(); }
+            });
             for (int i = 0; i < auto.size(); i++) {
                 AutoCheck.Item it = auto.get(i);
                 addRow(it.name, it.detail, Boolean.valueOf(it.ok), null, null);
@@ -236,6 +238,26 @@ public class DiagnosticActivity extends Activity {
         addRow("⇄ الشبكة", "نوع الاتصال الحالي", null, null, null);
 
         refreshStates();
+    }
+
+    /** بيعيد الفحص التلقائي (الكاميرا والمايك والموقع والإرسال) ويحدّث الشاشة. */
+    private void rerunAutoCheck() {
+        Toast.makeText(this, "بنجرّب الكاميرا والمايك والموقع… ممكن ياخد ثواني", Toast.LENGTH_SHORT).show();
+        final DiagnosticActivity self = this;
+        new Thread(new Runnable() {
+            public void run() {
+                try { AutoCheck.run(self); } catch (Throwable t) { }
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        try {
+                            box.removeAllViews();
+                            rows.clear();
+                            buildStatic();
+                        } catch (Throwable t) { }
+                    }
+                });
+            }
+        }).start();
     }
 
     /** بيحدّث الصفوف اللي بتتغير من غير تجربة يدوية. */
