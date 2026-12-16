@@ -13,6 +13,23 @@ import android.widget.TextView;
 /** شاشة «تم التقاط الصور بنجاح»: الوش + المحيط + رسالة لطيفة. */
 public class CaptureResultActivity extends Activity {
 
+    /** بيفك الصورة في الخلفية وبعدين يحطها في الواجهة. */
+    static void loadAsync(final ImageView view, final String path, final int max) {
+        if (view == null || path == null || path.length() == 0) return;
+        view.setTag(path);
+        MainActivity.THUMBS.execute(new Runnable() {
+            public void run() {
+                final Bitmap b = load(path, max);
+                if (b == null) return;
+                view.post(new Runnable() {
+                    public void run() {
+                        if (path.equals(view.getTag())) view.setImageBitmap(b);
+                    }
+                });
+            }
+        });
+    }
+
     private static Bitmap load(String path, int max) {
         try {
             if (path == null || path.length() == 0) return null;
@@ -45,13 +62,13 @@ public class CaptureResultActivity extends Activity {
         TextView praise = (TextView) findViewById(R.id.txtCapturePraise);
 
         if (a != null) {
-            Bitmap bf = load(a.photoPath, 900);
-            if (bf != null) front.setImageBitmap(bf);
-            Bitmap bb = load(a.photoBackPath, 900);
-            if (bb != null) back.setImageBitmap(bb);
+            loadAsync(front, a.photoPath, 900);
+            loadAsync(back, a.photoBackPath, 900);
+            boolean hasPhoto = (a.photoPath != null && a.photoPath.length() > 0)
+                    || (a.photoBackPath != null && a.photoBackPath.length() > 0);
             boolean sent = "sent".equals(a.status);
             state.setText(sent ? "تم حفظ الصور وإرسالها بنجاح" : ("تم حفظ الصور — " + Queue.statusText(a)));
-            if (bf != null || bb != null) {
+            if (hasPhoto) {
                 praise.setText("صورتك حلوة يا معلم 😎");
                 praise.setVisibility(View.VISIBLE);
             }

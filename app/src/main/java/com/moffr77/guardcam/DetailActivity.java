@@ -103,8 +103,22 @@ public class DetailActivity extends Activity {
                 + "\nآخر خطأ: " + (attempt.error == null || attempt.error.length() == 0 ? "غير معروف" : attempt.error));
         else state.setText("الحالة: " + Queue.statusText(attempt));
 
-        Bitmap bmp = MainActivity.decode(attempt.photoPath, 1600);
-        if (bmp != null) photo.setImageBitmap(bmp);
+        final String bigPath = attempt.photoPath;
+        final ImageView bigView = photo;
+        if (bigPath != null && bigPath.length() > 0) {
+            bigView.setTag(bigPath);
+            MainActivity.THUMBS.execute(new Runnable() {
+                public void run() {
+                    final Bitmap bmp = MainActivity.decode(bigPath, 1600);
+                    if (bmp == null) return;
+                    bigView.post(new Runnable() {
+                        public void run() {
+                            if (bigPath.equals(bigView.getTag())) bigView.setImageBitmap(bmp);
+                        }
+                    });
+                }
+            });
+        }
 
         Button btnSave = (Button) findViewById(R.id.btnSavePhoto);
         Button btnShare = (Button) findViewById(R.id.btnSharePhoto);
