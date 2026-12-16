@@ -61,6 +61,7 @@ public class MainActivity extends Activity {
     private String filter = "all";
     private String query = "";
     private boolean sortOldest = false;
+    private int listLimit = 40;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -731,10 +732,22 @@ public class MainActivity extends Activity {
         listContainer.removeAllViews();
         List<Attempt> list = AttemptStore.load(this);
         List<Attempt> shown = new ArrayList<Attempt>();
-        for (int i = 0; i < list.size() && shown.size() < 40; i++) {
+        for (int i = 0; i < list.size() && shown.size() < listLimit; i++) {
             if (matches(list.get(i))) shown.add(list.get(i));
         }
         if (sortOldest) java.util.Collections.reverse(shown);
+        View more = findViewById(R.id.btnMoreEvents);
+        if (more != null) {
+            boolean hasMore = shown.size() >= listLimit && list.size() > listLimit;
+            more.setVisibility(hasMore ? View.VISIBLE : View.GONE);
+            more.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    listLimit += 40;
+                    buildTimeline();
+                }
+            });
+        }
+
         TextView count = (TextView) findViewById(R.id.txtResultCount);
         if (count != null) {
             boolean filtered = (query != null && query.trim().length() > 0) || !"all".equals(filter);

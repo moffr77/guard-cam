@@ -57,8 +57,19 @@ public final class AttemptStore {
         List<Attempt> list = load(c);
         list.add(0, a);
         if (list.size() > Cleanup.MAX_EVENTS) {
-            for (int i = Cleanup.MAX_EVENTS; i < list.size(); i++) deleteFiles(list.get(i));
-            list = new ArrayList<Attempt>(list.subList(0, Cleanup.MAX_EVENTS));
+            // بنقصّر العدد من الأقدم، وبنسيب أي حدث لسه مااتبعتش عشان مفيش بيانات تتبعت تضيع
+            List<Attempt> keep = new ArrayList<Attempt>();
+            int dropped = 0;
+            for (Attempt x : list) {
+                boolean unsent = "pending".equals(x.status) || "failed".equals(x.status);
+                if (dropped < list.size() - Cleanup.MAX_EVENTS && !unsent) {
+                    deleteFiles(x);
+                    dropped++;
+                    continue;
+                }
+                keep.add(x);
+            }
+            list = keep;
         }
         save(c, list);
     }

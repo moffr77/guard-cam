@@ -23,7 +23,7 @@ public final class Csv {
               .append(cell(a.address == null || a.address.length() == 0 ? a.note : a.address)).append(',')
               .append(a.hasLoc ? String.format(Locale.US, "%.6f", a.lat) : "").append(',')
               .append(a.hasLoc ? String.format(Locale.US, "%.6f", a.lon) : "").append(',')
-              .append(cell(a.status)).append(',')
+              .append(cell(AttemptFilter.statusLabel(a.status))).append(',')
               .append(a.photoPath != null && a.photoPath.length() > 0 ? "yes" : "no")
               .append('\n');
         }
