@@ -312,6 +312,17 @@ public class GuardService extends Service implements SensorEventListener {
         }
     }
 
+    /** هل صلاحية مدير الجهاز مفعّلة؟ (زرار «اقفل الجهاز» بيظهر بس لو مفعّلة) */
+    private boolean adminReady() {
+        try {
+            android.app.admin.DevicePolicyManager dpm =
+                    (android.app.admin.DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+            return dpm != null && dpm.isAdminActive(new android.content.ComponentName(this, AdminReceiver.class));
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     private Notification ongoingNotification() {
         Intent open = new Intent(this, MainActivity.class);
         PendingIntent pi = PendingIntent.getActivity(this, 0, open, pendingFlags());
@@ -327,10 +338,12 @@ public class GuardService extends Service implements SensorEventListener {
             pause.setAction(p.paused() ? PauseReceiver.ACTION_RESUME : PauseReceiver.ACTION_PAUSE);
             PendingIntent pp = PendingIntent.getBroadcast(this, 2, pause, pendingFlags());
             b.addAction(0, p.paused() ? "تشغيل الآن" : ("إيقاف مؤقت " + Util.duration(p.pauseMinutes())), pp);
-            Intent lock = new Intent(this, LockNowReceiver.class);
-            lock.setAction(LockNowReceiver.ACTION);
-            PendingIntent lp = PendingIntent.getBroadcast(this, 3, lock, pendingFlags());
-            b.addAction(0, "اقفل الجهاز", lp);
+            if (adminReady()) {
+                Intent lock = new Intent(this, LockNowReceiver.class);
+                lock.setAction(LockNowReceiver.ACTION);
+                PendingIntent lp = PendingIntent.getBroadcast(this, 3, lock, pendingFlags());
+                b.addAction(0, "اقفل الجهاز", lp);
+            }
             if (p.paused()) b.setContentText("الحماية موقوفة مؤقتًا — فاضل " + Util.duration(p.pauseMinutesLeft()));
             String lastAlert = lastAlertLine();
             if (lastAlert.length() > 0) {
