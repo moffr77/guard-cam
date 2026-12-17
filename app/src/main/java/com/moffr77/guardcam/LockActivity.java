@@ -169,7 +169,7 @@ public class LockActivity extends Activity {
                         capturing = false;
                         if (bmp == null || overlay == null) return;
                         if (shot != null) shot.setImageBitmap(bmp);
-                        if (shotMsg != null) shotMsg.setText("📸 تم التصوير");
+                        if (shotMsg != null) shotMsg.setText("تم التصوير");
                         overlay.setVisibility(View.VISIBLE);
                         ui.removeCallbacks(hideOverlay);
                         ui.postDelayed(hideOverlay, new Prefs(LockActivity.this).overlayMs());
@@ -215,7 +215,7 @@ public class LockActivity extends Activity {
             box.addView(shot, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
             shotMsg = new TextView(this);
-            shotMsg.setText("📸 تم التصوير");
+            shotMsg.setText("تم التصوير");
             shotMsg.setTextSize(16);
             shotMsg.setTextColor(0xFF1A0303);
             shotMsg.setTypeface(null, android.graphics.Typeface.BOLD);

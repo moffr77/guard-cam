@@ -15,7 +15,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.CompoundButton;
-import android.widget.Switch;
+
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -27,14 +27,14 @@ public class SettingsActivity extends Activity {
 
     private static final int REQ_RESTORE = 2001;
     private Prefs prefs;
-    private Switch swEnabled, swVideo, swMotion, swCharger, swAppLock, swAutoStart;
-    private Switch swShutdown, swRepeat, swSms;
+    private Toggle swEnabled, swVideo, swMotion, swCharger, swAppLock, swAutoStart;
+    private Toggle swShutdown, swRepeat, swSms;
     private EditText edSmsNumber;
     private TextView txtBootInfo;
     private TextView txtAppLock, txtVideoHint;
     private LinearLayout videoDurations;
-    private LinearLayout thresholdChips;
-    private Switch swBack, swClip, swAmbient, swBattery;
+    private LinearLayout thresholdChips, videoQualityChips, photoQualityChips, modeChips, maxPhotosChips;
+    private Toggle swBack, swClip, swAmbient, swBattery;
     private boolean binding = false;
 
     @Override
@@ -59,25 +59,29 @@ public class SettingsActivity extends Activity {
         wireStorage();
         prefs = new Prefs(this);
 
-        swEnabled = (Switch) findViewById(R.id.swEnabled);
-        swVideo = (Switch) findViewById(R.id.swVideo);
-        swMotion = (Switch) findViewById(R.id.swMotion);
-        swCharger = (Switch) findViewById(R.id.swCharger);
-        swAppLock = (Switch) findViewById(R.id.swAppLock);
-        swAutoStart = (Switch) findViewById(R.id.swAutoStart);
-        swShutdown = (Switch) findViewById(R.id.swShutdown);
-        swRepeat = (Switch) findViewById(R.id.swRepeat);
-        swSms = (Switch) findViewById(R.id.swSms);
+        swEnabled = (Toggle) findViewById(R.id.swEnabled);
+        swVideo = (Toggle) findViewById(R.id.swVideo);
+        swMotion = (Toggle) findViewById(R.id.swMotion);
+        swCharger = (Toggle) findViewById(R.id.swCharger);
+        swAppLock = (Toggle) findViewById(R.id.swAppLock);
+        swAutoStart = (Toggle) findViewById(R.id.swAutoStart);
+        swShutdown = (Toggle) findViewById(R.id.swShutdown);
+        swRepeat = (Toggle) findViewById(R.id.swRepeat);
+        swSms = (Toggle) findViewById(R.id.swSms);
         edSmsNumber = (EditText) findViewById(R.id.edSmsNumber);
         txtBootInfo = (TextView) findViewById(R.id.txtBootInfo);
         txtAppLock = (TextView) findViewById(R.id.txtAppLock);
         txtVideoHint = (TextView) findViewById(R.id.txtVideoHint);
         videoDurations = (LinearLayout) findViewById(R.id.videoDurations);
         thresholdChips = (LinearLayout) findViewById(R.id.thresholdChips);
-        swBack = (Switch) findViewById(R.id.swBack);
-        swClip = (Switch) findViewById(R.id.swClip);
-        swAmbient = (Switch) findViewById(R.id.swAmbient);
-        swBattery = (Switch) findViewById(R.id.swBattery);
+        videoQualityChips = (LinearLayout) findViewById(R.id.videoQualityChips);
+        photoQualityChips = (LinearLayout) findViewById(R.id.photoQualityChips);
+        modeChips = (LinearLayout) findViewById(R.id.modeChips);
+        maxPhotosChips = (LinearLayout) findViewById(R.id.maxPhotosChips);
+        swBack = (Toggle) findViewById(R.id.swBack);
+        swClip = (Toggle) findViewById(R.id.swClip);
+        swAmbient = (Toggle) findViewById(R.id.swAmbient);
+        swBattery = (Toggle) findViewById(R.id.swBattery);
         TextView endpoint = (TextView) findViewById(R.id.txtEndpoint);
 
         endpoint.setText("خادم الإرسال: " + prefs.endpoint());
@@ -101,6 +105,11 @@ public class SettingsActivity extends Activity {
         updateAppLockText();
         updateBootInfo();
         buildDurations();
+        buildModes();
+        buildVideoQuality();
+        buildPhotoQuality();
+        buildMaxPhotos();
+        wireFrontCamera();
         buildThresholds();
 
         swEnabled.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -124,6 +133,7 @@ public class SettingsActivity extends Activity {
             public void onCheckedChanged(CompoundButton b, boolean checked) {
                 if (binding) return;
                 prefs.setVideo(checked);
+                buildModes();
                 buildDurations();
             }
         });
@@ -241,6 +251,7 @@ public class SettingsActivity extends Activity {
             public void onCheckedChanged(CompoundButton b, boolean checked) {
                 if (binding) return;
                 prefs.setBackCamera(checked);
+                refreshControlStates();
             }
         });
 
@@ -248,6 +259,7 @@ public class SettingsActivity extends Activity {
             public void onCheckedChanged(CompoundButton b, boolean checked) {
                 if (binding) return;
                 prefs.setClipMode(checked);
+                refreshControlStates();
             }
         });
 
@@ -391,6 +403,7 @@ public class SettingsActivity extends Activity {
             chip.setPadding(4, 12, 4, 12);
             chip.setSingleLine(true);
             boolean active = current == seconds && enabled;
+            chip.setEnabled(enabled);
             chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
             chip.setTextColor(active ? android.graphics.Color.parseColor("#1A0303") : android.graphics.Color.parseColor("#B0A4A4"));
             chip.setAlpha(enabled ? 1f : 0.45f);
@@ -399,6 +412,7 @@ public class SettingsActivity extends Activity {
             chip.setLayoutParams(lp);
             chip.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
+                    if (!prefs.video()) return; // المدة مش مؤثرة من غير فيديو
                     prefs.setVideoSeconds(seconds);
                     if (!prefs.video()) {
                         prefs.setVideo(true);
@@ -411,9 +425,212 @@ public class SettingsActivity extends Activity {
             });
             videoDurations.addView(chip);
         }
-        txtVideoHint.setText(enabled
-                ? "مدة الفيديو: " + durationLabel(current) + " — يتوقف تلقائياً عند إدخال كلمة المرور الصحيحة"
-                : "الفيديو متوقف — سيُسجَّل الصوت فقط");
+        refreshControlStates();
+        if (enabled) {
+            txtVideoHint.setText("يتوقف التسجيل تلقائياً عند إدخال كلمة المرور الصحيحة");
+        } else {
+            // ما نوعدش بصوت احنا مش بنسجّله: الجزء التاني مربوط بمفتاح الصوت المحيطي
+            txtVideoHint.setText(prefs.ambientAudio()
+                    ? "الفيديو متوقف — هيتسجّل صوت محيطي"
+                    : "الفيديو متوقف");
+        }
+    }
+
+    /** أي تحكم مش مؤثر في النمط الحالي بيبهت — الصف كله: العنوان والوصف والمفتاح. */
+    private void refreshControlStates() {
+        if (prefs == null) return;
+        boolean photo = prefs.photo();
+        boolean video = prefs.video();
+
+        // مفاتيح الصورة: مالهاش لازمة من غير صورة
+        dimRow(findViewById(R.id.swClip), photo, "بديل للصورة — محتاج نمط فيه صورة");
+        dimRow(findViewById(R.id.swBack), photo, "صورة المحيط بتتسجّل مع الصورة الأمامية");
+        dimRow(findViewById(R.id.swFront), photo, "صورة الوش بتتسجّل في أنماط الصورة");
+
+        // مجموعات نص + شرائح
+        dimGroup(video, R.id.txtDurationTitle, R.id.videoDurations, R.id.txtVideoHint);
+        dimGroup(video, R.id.txtVideoQualityTitle, R.id.txtVideoQualityHint, R.id.videoQualityChips);
+        dimGroup(photo, R.id.txtPhotoQualityTitle, R.id.txtPhotoQualityHint, R.id.photoQualityChips);
+        dimGroup(photo, R.id.txtMaxPhotosTitle, R.id.txtMaxPhotosHint, R.id.maxPhotosChips);
+    }
+
+    private void dimGroup(boolean active, int... ids) {
+        for (int id : ids) {
+            View v = findViewById(id);
+            if (v == null) continue;
+            v.setAlpha(active ? 1f : 0.38f);
+            v.setEnabled(active);
+            if (v instanceof LinearLayout) {
+                LinearLayout box = (LinearLayout) v;
+                for (int i = 0; i < box.getChildCount(); i++) box.getChildAt(i).setEnabled(active);
+            }
+        }
+    }
+
+    private void dimRow(View control, boolean active, String why) {
+        if (control == null) return;
+        View row = (View) control.getParent();
+        if (row != null) {
+            row.setAlpha(active ? 1f : 0.4f);
+            row.setContentDescription(active ? null : why);
+        }
+        control.setEnabled(active);
+    }
+
+    private void dimChips(LinearLayout box, boolean active) {
+        if (box == null) return;
+        box.setAlpha(active ? 1f : 0.4f);
+        for (int i = 0; i < box.getChildCount(); i++) box.getChildAt(i).setEnabled(active);
+    }
+
+    /** أنماط التسجيل الخمسة + سطر بيوصف النمط الحالي. */
+    private void buildModes() {
+        if (modeChips == null) return;
+        modeChips.removeAllViews();
+        final int current = CaptureMode.of(prefs);
+        for (int i = 0; i < CaptureMode.LABELS.length; i++) {
+            final int mode = i;
+            TextView chip = new TextView(this);
+            chip.setText(CaptureMode.LABELS[i]);
+            chip.setTextSize(12);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setPadding(2, 12, 2, 12);
+            chip.setSingleLine(true);
+            boolean active = current == i;
+            chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
+            chip.setTextColor(active ? android.graphics.Color.parseColor("#1A0303")
+                    : android.graphics.Color.parseColor("#B0A4A4"));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMarginEnd(5);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    CaptureMode.apply(prefs, mode);
+                    binding = true;
+                    if (swVideo != null) swVideo.setChecked(prefs.video());
+                    binding = false;
+                    buildModes();
+                    buildDurations();
+                }
+            });
+            modeChips.addView(chip);
+        }
+        TextView now = (TextView) findViewById(R.id.txtModeNow);
+        if (now != null) {
+            // الشريحة المختارة بتقول النمط، فالسطر ده بيظهر بس لما التركيبة مخصصة
+            boolean custom = current == CaptureMode.CUSTOM;
+            now.setVisibility(custom ? View.VISIBLE : View.GONE);
+            if (custom) now.setText("النمط الحالي: مخصص — ظبطت المفاتيح بنفسك تحت");
+        }
+        refreshControlStates();
+    }
+
+    /** شرائح جودة الفيديو: عالية ٧٢٠p / متوسطة ٤٨٠p / موفّرة ٣٦٠p. */
+    private void buildVideoQuality() {
+        if (videoQualityChips == null) return;
+        videoQualityChips.removeAllViews();
+        int current = prefs.videoQuality();
+        for (int i = 0; i < 3; i++) {
+            final int level = i;
+            TextView chip = new TextView(this);
+            chip.setText(VideoSession.label(i));
+            chip.setTextSize(12);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setPadding(4, 12, 4, 12);
+            chip.setSingleLine(true);
+            boolean active = current == i;
+            chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
+            chip.setTextColor(active ? android.graphics.Color.parseColor("#1A0303")
+                    : android.graphics.Color.parseColor("#B0A4A4"));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMarginEnd(6);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    prefs.setVideoQuality(level);
+                    buildVideoQuality();
+                }
+            });
+            videoQualityChips.addView(chip);
+        }
+        refreshControlStates();
+    }
+
+    /** شرائح جودة الصور: عالية / متوسطة / موفّرة. */
+    private void buildPhotoQuality() {
+        if (photoQualityChips == null) return;
+        photoQualityChips.removeAllViews();
+        int current = prefs.photoQuality();
+        for (int i = 0; i < 3; i++) {
+            final int level = i;
+            TextView chip = new TextView(this);
+            chip.setText(ImageQuality.label(i));
+            chip.setTextSize(12);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setPadding(4, 12, 4, 12);
+            chip.setSingleLine(true);
+            boolean active = current == i;
+            chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
+            chip.setTextColor(active ? android.graphics.Color.parseColor("#1A0303")
+                    : android.graphics.Color.parseColor("#B0A4A4"));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMarginEnd(6);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    prefs.setPhotoQuality(level);
+                    buildPhotoQuality();
+                }
+            });
+            photoQualityChips.addView(chip);
+        }
+    }
+
+    /** أقصى عدد صور لكل حدث: ١ / ٢ / ٣. */
+    private void buildMaxPhotos() {
+        if (maxPhotosChips == null) return;
+        maxPhotosChips.removeAllViews();
+        int current = prefs.maxPhotos();
+        String[] labels = new String[] { "صورة واحدة", "صورتان", "٣ صور" };
+        for (int i = 0; i < 3; i++) {
+            final int value = i + 1;
+            TextView chip = new TextView(this);
+            chip.setText(labels[i]);
+            chip.setTextSize(12);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setPadding(4, 12, 4, 12);
+            chip.setSingleLine(true);
+            boolean active = current == value;
+            chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
+            chip.setTextColor(active ? android.graphics.Color.parseColor("#1A0303")
+                    : android.graphics.Color.parseColor("#B0A4A4"));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMarginEnd(6);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    prefs.setMaxPhotos(value);
+                    buildMaxPhotos();
+                }
+            });
+            maxPhotosChips.addView(chip);
+        }
+    }
+
+    /** مفتاح صورة الكاميرا الأمامية. */
+    private void wireFrontCamera() {
+        final Toggle swFront = (Toggle) findViewById(R.id.swFront);
+        if (swFront == null) return;
+        binding = true;
+        swFront.setChecked(prefs.frontCamera());
+        binding = false;
+        swFront.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(android.widget.CompoundButton b, boolean checked) {
+                if (binding) return;
+                prefs.setFrontCamera(checked);
+                refreshControlStates();
+            }
+        });
     }
 
     private String durationLabel(int seconds) {
@@ -441,7 +658,7 @@ public class SettingsActivity extends Activity {
             String sent = lastSent > 0
                     ? new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", Util.AR_LOCALE).format(new java.util.Date(lastSent))
                     : "مفيش إرسال ناجح بعد";
-            t.setText(list.size() + " حدث • " + String.format(java.util.Locale.US, "%.1f", bytes / (1024.0 * 1024.0))
+            t.setText(Util.ar(list.size()) + " حدث • " + Util.ar(String.format(java.util.Locale.US, "%.1f", bytes / (1024.0 * 1024.0)))
                     + " ميجابايت\nآخر نسخة احتياطية: " + backup + "\nآخر إرسال ناجح: " + sent);
         } catch (Throwable t) { }
     }
@@ -473,7 +690,7 @@ public class SettingsActivity extends Activity {
     private void updateBioRow() {
         try {
             View row = findViewById(R.id.rowBio);
-            Switch bio = (Switch) findViewById(R.id.swBio);
+            Toggle bio = (Toggle) findViewById(R.id.swBio);
             if (row == null || bio == null) return;
             boolean gateOn = new Prefs(this).appGate();
             row.setAlpha(gateOn ? 1f : 0.45f);
@@ -491,7 +708,7 @@ public class SettingsActivity extends Activity {
                 b.setText("▶ رجوع فورًا");
             } else {
                 t.setText("الحماية شغالة.");
-                b.setText("⏸ إيقاف الحماية مؤقتًا (" + Util.duration(p.pauseMinutes()) + ")");
+                b.setText("إيقاف الحماية مؤقتًا (" + Util.duration(p.pauseMinutes()) + ")");
             }
             buildPauseDurations();
         } catch (Throwable t) { }
@@ -553,7 +770,7 @@ public class SettingsActivity extends Activity {
                             Toast.makeText(SettingsActivity.this, "الملف مش نسخة احتياطية صالحة", Toast.LENGTH_LONG).show();
                         } else {
                             Toast.makeText(SettingsActivity.this,
-                                    "اتسترجع " + rr[0] + " حدث و" + rr[1] + " ملف", Toast.LENGTH_LONG).show();
+                                    "اتسترجع " + Util.ar(rr[0]) + " حدث و" + Util.ar(rr[1]) + " ملف", Toast.LENGTH_LONG).show();
                         }
                     }
                 });
@@ -593,7 +810,7 @@ public class SettingsActivity extends Activity {
     private void wireStorage() {
         final Prefs p = new Prefs(this);
 
-        Switch auto = (Switch) findViewById(R.id.swAutoClean);
+        Toggle auto = (Toggle) findViewById(R.id.swAutoClean);
         if (auto != null) {
             auto.setChecked(p.autoCleanup());
             auto.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -679,7 +896,7 @@ public class SettingsActivity extends Activity {
                             public void run() {
                                 v.setEnabled(true);
                                 Toast.makeText(SettingsActivity.this,
-                                        res[0] == 0 ? "مفيش صور تتحفظ" : ("اتحفظ " + res[0] + " صورة" + (res[1] > 0 ? " • فشل " + res[1] : "")),
+                                        res[0] == 0 ? "مفيش صور تتحفظ" : ("اتحفظ " + Util.ar(res[0]) + " صورة" + (res[1] > 0 ? " • فشل " + Util.ar(res[1]) : "")),
                                         Toast.LENGTH_LONG).show();
                             }
                         });
@@ -730,7 +947,7 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        Switch gate = (Switch) findViewById(R.id.swAppGate);
+        Toggle gate = (Toggle) findViewById(R.id.swAppGate);
         if (gate != null) {
             gate.setChecked(p.appGate());
             gate.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -742,7 +959,7 @@ public class SettingsActivity extends Activity {
                         if (!hasPass) {
                             Toast.makeText(SettingsActivity.this, "عيّن كلمة المرور الأول من الإعداد الأولي", Toast.LENGTH_LONG).show();
                             binding = true;
-                            b.setChecked(false);
+                            gate.setChecked(false);
                             binding = false;
                             return;
                         }
@@ -753,7 +970,7 @@ public class SettingsActivity extends Activity {
             });
         }
 
-        Switch bio = (Switch) findViewById(R.id.swBio);
+        Toggle bio = (Toggle) findViewById(R.id.swBio);
         View bioRow = findViewById(R.id.rowBio);
         if (bio != null && bioRow != null) {
             bioRow.setVisibility(Biometrics.available(this) ? View.VISIBLE : View.GONE);
@@ -766,7 +983,7 @@ public class SettingsActivity extends Activity {
                     if (checked && !q.appGate()) {
                         Toast.makeText(SettingsActivity.this, "فعّل «كلمة المرور عند فتح التطبيق» الأول", Toast.LENGTH_LONG).show();
                         binding = true;
-                        b.setChecked(false);
+                        bio.setChecked(false);
                         binding = false;
                         return;
                     }

@@ -14,6 +14,41 @@ public final class Util {
     /** لوكيل عربي: بيطلّع الأرقام والتواريخ بالأرقام العربية ٠١٢٣٤٥٦٧٨٩. */
     public static final java.util.Locale AR_LOCALE = new java.util.Locale("ar", "EG");
 
+    /** أيقونة متجهة بدل الرموز النصية/الإيموجي — الشكل واحد على كل جهاز. */
+    public static int iconFor(String glyph) {
+        if (glyph == null) return 0;
+        if (glyph.contains("\uD83D\uDEE1") || glyph.contains("\uD83D\uDCF7") || glyph.contains("\u25CE") || glyph.equals("camera")) return R.drawable.ic_v_camera;
+        if (glyph.contains("\uD83C\uDFA5") || glyph.contains("\u25B6") || glyph.contains("\uD83C\uDF9E") || glyph.equals("video")) return R.drawable.ic_v_video;
+        if (glyph.contains("\uD83C\uDF99") || glyph.contains("\uD83C\uDFA4") || glyph.contains("\u266A") || glyph.equals("mic")) return R.drawable.ic_v_mic;
+        if (glyph.contains("\uD83D\uDCCD") || glyph.contains("\u2316") || glyph.contains("\uD83D\uDDFA") || glyph.equals("location")) return R.drawable.ic_v_pin;
+        if (glyph.contains("\u25A3") || glyph.contains("\uD83D\uDCF1") || glyph.equals("sim")) return R.drawable.ic_v_sim;
+        if (glyph.contains("\u21C4") || glyph.contains("\uD83D\uDD01") || glyph.equals("motion")) return R.drawable.ic_v_motion;
+        if (glyph.contains("\u2709") || glyph.contains("\uD83D\uDCE9") || glyph.equals("sms")) return R.drawable.ic_v_sms;
+        if (glyph.contains("\u26A1") || glyph.equals("bolt")) return R.drawable.ic_v_bolt;
+        if (glyph.contains("\uD83D\uDD0B") || glyph.equals("battery")) return R.drawable.ic_v_battery;
+        if (glyph.contains("\uD83D\uDCF6") || glyph.equals("wifi")) return R.drawable.ic_v_wifi;
+        if (glyph.contains("\uD83D\uDEE1") || glyph.equals("shield")) return R.drawable.ic_v_shield;
+        if (glyph.contains("\uD83D\uDD14") || glyph.equals("bell")) return R.drawable.ic_v_bell;
+        if (glyph.contains("\uD83D\uDE0E") || glyph.contains("\uD83D\uDE02") || glyph.equals("smile")) return R.drawable.ic_v_smile;
+        if (glyph.contains("\u2699") || glyph.contains("\uD83C\uDF9B") || glyph.equals("gear")) return R.drawable.ic_v_gear;
+        if (glyph.contains("\u26A0") || glyph.equals("warning")) return R.drawable.ic_v_warning;
+        if (glyph.contains("\uD83D\uDCF8") || glyph.contains("\uD83D\uDDBC") || glyph.equals("photo")) return R.drawable.ic_v_photo;
+        if (glyph.contains("\uD83D\uDDD1") || glyph.contains("\uD83E\uDDF9") || glyph.equals("trash")) return R.drawable.ic_v_trash;
+        if (glyph.contains("\u2934") || glyph.equals("share")) return R.drawable.ic_v_share;
+        if (glyph.contains("\u2713") || glyph.contains("\u2714") || glyph.equals("check")) return R.drawable.ic_v_check;
+        if (glyph.contains("\u23F8") || glyph.equals("stop")) return R.drawable.ic_v_stop;
+        if (glyph.contains("\u23F1") || glyph.contains("\uD83D\uDCCA") || glyph.equals("stats")) return R.drawable.ic_v_stats;
+        if (glyph.contains("\u2753") || glyph.equals("help")) return R.drawable.ic_v_help;
+        if (glyph.contains("\uD83D\uDD0E") || glyph.equals("search")) return R.drawable.ic_v_search;
+        if (glyph.contains("\u27A4") || glyph.contains("\u2B06") || glyph.contains("\u2B07") || glyph.equals("arrow")) return R.drawable.ic_v_arrow;
+        if (glyph.contains("\uD83D\uDC46") || glyph.equals("fingerprint")) return R.drawable.ic_v_fingerprint;
+        if (glyph.contains("\uD83C\uDF19") || glyph.equals("moon")) return R.drawable.ic_v_moon;
+        if (glyph.contains("\u23F3") || glyph.contains("\uD83D\uDD52") || glyph.equals("clock")) return R.drawable.ic_v_clock;
+        if (glyph.contains("\uD83D\uDD12") || glyph.contains("\uD83D\uDD13") || glyph.contains("\uD83D\uDD10") || glyph.equals("lock")) return R.drawable.ic_v_lock;
+        if (glyph.contains("\uD83D\uDCBE") || glyph.contains("\uD83D\uDCC4") || glyph.equals("doc")) return R.drawable.ic_v_doc;
+        return 0;
+    }
+
     /** بيحوّل أي أرقام إنجليزية في النص لأرقام عربية. */
     public static String ar(String s) {
         if (s == null) return "";
@@ -199,8 +234,8 @@ public final class Util {
     public static String span(int n, String one, String two, String few, String many) {
         if (n == 1) return one;
         if (n == 2) return two;
-        if (n >= 3 && n <= 10) return n + " " + few;
-        return n + " " + many;
+        if (n >= 3 && n <= 10) return ar(n) + " " + few;
+        return ar(n) + " " + many;
     }
 
     public static String ago(long ts) {
@@ -217,8 +252,8 @@ public final class Util {
         if (n <= 0) return "مفيش حاجة معلّقة";
         if (n == 1) return "فيه حدث واحد مستني الإرسال";
         if (n == 2) return "فيه حدثين مستنيين الإرسال";
-        if (n <= 10) return "فيه " + n + " أحداث مستنية الإرسال";
-        return "فيه " + n + " حدث مستني الإرسال";
+        if (n <= 10) return "فيه " + ar(n) + " أحداث مستنية الإرسال";
+        return "فيه " + ar(n) + " حدث مستني الإرسال";
     }
 
     /** سطر حالة الإيقاف المؤقت بالعربي. */

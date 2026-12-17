@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- خانة إدخال غامقة جوّاها (inset) عشان تبان إنها بتتكتب فيها مش زرار -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#07070A" />
+    <stroke android:width="1dp" android:color="#26262E" />
+    <corners android:radius="14dp" />
+</shape>

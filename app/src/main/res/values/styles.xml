@@ -2,14 +2,14 @@
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@drawable/bg_screen</item>
-        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorAccent">@color/gold</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
-        <item name="android:colorControlActivated">@color/accent</item>
+        <item name="android:colorControlActivated">@color/gold</item>
         <item name="android:colorControlNormal">@color/text_muted</item>
-        <item name="android:colorEdgeEffect">@color/accent</item>
+        <item name="android:colorEdgeEffect">@color/gold</item>
     </style>
 
     <style name="SectionTitle">
@@ -27,7 +27,7 @@
 
     <style name="GoldButton" parent="android:Widget.Material.Button">
         <item name="android:background">@drawable/btn_primary</item>
-        <item name="android:textColor">@color/on_accent</item>
+        <item name="android:textColor">#0B0B0E</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0.02</item>

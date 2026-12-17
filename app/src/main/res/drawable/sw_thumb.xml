@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <inset xmlns:android="http://schemas.android.com/apk/res/android"
+            android:inset="4dp">
+            <shape android:shape="oval">
+                <solid android:color="#F2D77E" />
+            </shape>
+        </inset>
+    </item>
+    <item>
+        <inset xmlns:android="http://schemas.android.com/apk/res/android"
+            android:inset="4dp">
+            <shape android:shape="oval">
+                <solid android:color="#8A8A96" />
+            </shape>
+        </inset>
+    </item>
+</selector>

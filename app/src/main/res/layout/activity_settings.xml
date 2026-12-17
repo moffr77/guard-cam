@@ -29,7 +29,7 @@
                 android:contentDescription="شعار التطبيق"
                 android:padding="8dp"
                 android:scaleType="centerInside"
-                android:src="@mipmap/ic_launcher" />
+                android:src="@drawable/ic_logo_shield" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -44,7 +44,7 @@
                     android:gravity="right"
                     android:letterSpacing="0.04"
                     android:text="الإعدادات"
-                    android:textColor="@color/accent"
+                    android:textColor="@color/gold"
                     android:textSize="21sp"
                     android:textStyle="bold" />
 
@@ -124,13 +124,11 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swEnabled"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
 
             <Button
@@ -140,8 +138,8 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
-                android:text="🛡 صلاحية مدير الجهاز"
-                android:textColor="@color/accent"
+                android:text="صلاحية مدير الجهاز"
+                android:textColor="@color/gold"
                 android:textSize="14sp" />
 
             <View
@@ -176,18 +174,16 @@
                         android:layout_marginTop="3dp"
                         android:gravity="right"
                         android:lineSpacingExtra="2dp"
-                        android:text="يعمل تلقائياً بعد إقلاع الجهاز، حتى قبل فتح الشاشة (Direct Boot)"
+                        android:text="يعمل تلقائياً بعد إقلاع الجهاز، حتى قبل فتح الشاشة (التشغيل المباشر)"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swAutoStart"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
             <TextView
                 android:id="@+id/txtBootInfo"
@@ -226,6 +222,47 @@
             android:background="@drawable/card"
             android:orientation="vertical"
             android:padding="16dp">
+            <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="right"
+            android:text="نمط التسجيل"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="right"
+            android:text="اختار بسرعة إيه اللي يتسجّل مع كل حدث — أو اضبط المفاتيح تحت براحتك"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:id="@+id/modeChips"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal" />
+
+        <TextView
+            android:id="@+id/txtModeNow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="right"
+            android:text=""
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/divider" />
+
+
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -234,7 +271,7 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <LinearLayout
+            <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -254,18 +291,16 @@
                         android:layout_marginTop="3dp"
                         android:gravity="right"
                         android:lineSpacingExtra="2dp"
-                        android:text="فيديو 480p بالصوت من أول محاولة حتى الفتح الصحيح"
+                        android:text="فيديو بالصوت من أول محاولة حتى الفتح الصحيح"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swVideo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -299,13 +334,11 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swClip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -339,13 +372,11 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swBack"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -379,30 +410,172 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swAmbient"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
+            <TextView
+                android:id="@+id/txtDurationTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="right"
+                android:text="مدة الفيديو"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp" />
+
             <LinearLayout
                 android:id="@+id/videoDurations"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:orientation="horizontal" />
+
             <TextView
                 android:id="@+id/txtVideoHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="8dp"
                 android:gravity="right"
                 android:lineSpacingExtra="3dp"
                 android:text=""
-                android:textColor="@color/accent"
+                android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
+
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/divider" />
+
+            <TextView
+                android:id="@+id/txtVideoQualityTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="right"
+                android:text="جودة الفيديو"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/txtVideoQualityHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="right"
+                android:text="عالية ١٢٨٠×٧٢٠ • متوسطة ٦٤٠×٤٨٠ • موفّرة ٤٨٠×٣٦٠ — الموفّرة أسرع في الرفع"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:id="@+id/videoQualityChips"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/divider" />
+
+            <TextView
+                android:id="@+id/txtPhotoQualityTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="right"
+                android:text="جودة الصور"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/txtPhotoQualityHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="right"
+                android:text="جودة صور الأدلة اللي بتتحفظ وبتتبعت"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:id="@+id/photoQualityChips"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal" />
+
+            <TextView
+                android:id="@+id/txtMaxPhotosTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="right"
+                android:text="أقصى عدد صور لكل حدث"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/txtMaxPhotosHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="right"
+                android:text="لقطات متتابعة من الكاميرا الأمامية في نفس الحدث"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:id="@+id/maxPhotosChips"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="right"
+                        android:text="صورة الكاميرا الأمامية"
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:gravity="right"
+                        android:lineSpacingExtra="2dp"
+                        android:text="وش اللي فتح الجهاز — لو قفلتها، الحدث بيتسجل من غير صورته"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <com.moffr77.guardcam.Toggle
+                    android:id="@+id/swFront"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp" />
+            </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
@@ -493,13 +666,11 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swMotion"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -518,7 +689,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="right"
-                        android:text="⚡ تنبيه فصل الشاحن"
+                        android:text="تنبيه فصل الشاحن"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp" />
 
@@ -533,13 +704,11 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swCharger"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -573,13 +742,11 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swShutdown"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -613,13 +780,11 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swRepeat"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -638,7 +803,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="right"
-                        android:text="✉ رسالة SMS عند انقطاع الإنترنت"
+                        android:text="رسالة نصية عند انقطاع الإنترنت"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp" />
 
@@ -648,18 +813,16 @@
                         android:layout_marginTop="3dp"
                         android:gravity="right"
                         android:lineSpacingExtra="2dp"
-                        android:text="رسالة SMS لرقم الأمان تحتوي الوقت ورابط الموقع. كل رسالة تُحتسب على باقتك"
+                        android:text="رسالة نصية لرقم الأمان فيها الوقت ورابط الموقع. كل رسالة تُحتسب على باقتك"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swSms"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -693,13 +856,11 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swBattery"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
 
             <LinearLayout
@@ -719,7 +880,7 @@
                     android:gravity="right"
                     android:lineSpacingExtra="3dp"
                     android:text="إذن الرسائل مقفول بحماية أندرويد"
-                    android:textColor="@color/accent"
+                    android:textColor="@color/gold"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -763,7 +924,7 @@
                 android:gravity="right"
                 android:lineSpacingExtra="2dp"
                 android:text="التحكم عن بُعد: من رقم الأمان ابعت «كاشف موقع» أو «كاشف صورة» أو «كاشف صوت» — التطبيق ينفّذ ويبعتلك تأكيد."
-                android:textColor="@color/accent"
+                android:textColor="@color/gold"
                 android:textSize="12sp" />
 
             <EditText
@@ -788,8 +949,8 @@
                 android:layout_marginTop="8dp"
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
-                android:text="إرسال رسالة SMS تجريبية الآن"
-                android:textColor="@color/accent"
+                android:text="إرسال رسالة نصية تجريبية الآن"
+                android:textColor="@color/gold"
                 android:textSize="13sp" />
 
             <Button
@@ -810,8 +971,8 @@
                 android:layout_marginTop="8dp"
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
-                android:text="✉ تغيير بريد التنبيهات"
-                android:textColor="@color/accent"
+                android:text="تغيير بريد التنبيهات"
+                android:textColor="@color/gold"
                 android:textSize="14sp" />
         </LinearLayout>
         <LinearLayout
@@ -875,13 +1036,11 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swAppLock"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
             <TextView
                 android:id="@+id/txtAppLock"
@@ -963,13 +1122,11 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swAppGate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
 
             <LinearLayout
@@ -1006,13 +1163,11 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swBio"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
         </LinearLayout>
         <LinearLayout
@@ -1059,7 +1214,7 @@
                 android:layout_marginTop="10dp"
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
-                android:text="⏸ إيقاف الحماية مؤقتًا (ساعة)"
+                android:text="إيقاف الحماية مؤقتًا (ساعة)"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
@@ -1215,13 +1370,11 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch
+                <com.moffr77.guardcam.Toggle
                     android:id="@+id/swAutoClean"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:thumbTint="@color/switch_thumb"
-                    android:trackTint="@color/switch_track" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
 
             <LinearLayout
@@ -1273,7 +1426,7 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
-                android:text="🧹 نظّف الآن"
+                android:text="نظّف الآن"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
@@ -1284,8 +1437,8 @@
                 android:layout_marginTop="10dp"
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
-                android:text="⬇ تصدير نسخة احتياطية (ZIP)"
-                android:textColor="@color/accent"
+                android:text="تصدير نسخة احتياطية (ملف مضغوط)"
+                android:textColor="@color/gold"
                 android:textSize="14sp" />
 
             <Button
@@ -1296,7 +1449,7 @@
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
                 android:text="مشاركة آخر نسخة احتياطية"
-                android:textColor="@color/accent"
+                android:textColor="@color/gold"
                 android:textSize="14sp" />
 
             <Button
@@ -1306,8 +1459,8 @@
                 android:layout_marginTop="10dp"
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
-                android:text="⬆ استرجاع نسخة احتياطية"
-                android:textColor="@color/accent"
+                android:text="استرجاع نسخة احتياطية"
+                android:textColor="@color/gold"
                 android:textSize="14sp" />
             <Button
                 android:id="@+id/btnSaveAllPhotos"
@@ -1317,7 +1470,7 @@
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
                 android:text="حفظ كل الصور في المعرض"
-                android:textColor="@color/accent"
+                android:textColor="@color/gold"
                 android:textSize="14sp" />
 
             <Button
@@ -1327,8 +1480,8 @@
                 android:layout_marginTop="10dp"
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
-                android:text="تصدير جدول الأحداث (CSV)"
-                android:textColor="@color/accent"
+                android:text="تصدير جدول الأحداث (ملف جدول)"
+                android:textColor="@color/gold"
                 android:textSize="14sp" />
         </LinearLayout>
         <LinearLayout
@@ -1364,7 +1517,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="right"
                 android:lineSpacingExtra="3dp"
-                android:text="التطبيق بيصوّر صورة بالكاميرا الأمامية ويسجّل الموقع لما حد يحاول يفتح الجهاز بكلمة مرور أو نمط أو PIN غلط، والصور بتوصل على بريدك انت بس. مفيش أي تصوير في أي وقت تاني.\n\nفحص التحديث: التطبيق بيسأل صفحة إصدارات المشروع على GitHub مرة كل ٦ ساعات (قراءة بس) عشان يعرف لو فيه نسخة أحدث — مفيش أي بيانات عنك ولا عن جهازك في الطلب."
+                android:text="التطبيق بيصوّر صورة بالكاميرا الأمامية ويسجّل الموقع لما حد يحاول يفتح الجهاز بكلمة مرور أو نمط أو رقم سري غلط، والصور بتوصل على بريدك انت بس. مفيش أي تصوير في أي وقت تاني.\n\nفحص التحديث: التطبيق بيسأل صفحة إصدارات المشروع على GitHub مرة كل ٦ ساعات (قراءة بس) عشان يعرف لو فيه نسخة أحدث — مفيش أي بيانات عنك ولا عن جهازك في الطلب."
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -1412,8 +1565,8 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
-                android:text="⚡ استثناء من تحسين البطارية"
-                android:textColor="@color/accent"
+                android:text="استثناء من تحسين البطارية"
+                android:textColor="@color/gold"
                 android:textSize="14sp" />
         </LinearLayout>
         <LinearLayout
@@ -1499,7 +1652,7 @@
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
             android:text="▶ كيفية الاستخدام — فيديو الشرح"
-            android:textColor="@color/accent"
+            android:textColor="@color/gold"
             android:textSize="14sp" />
 
         <Button
@@ -1510,7 +1663,7 @@
             android:layout_marginBottom="8dp"
             android:background="@drawable/btn_dark"
             android:stateListAnimator="@null"
-            android:text="🗑 مسح كل السجلات والصور"
+            android:text="مسح كل السجلات والصور"
             android:textColor="@color/red"
             android:textSize="14sp" />
         <Button
@@ -1531,8 +1684,8 @@
             android:layout_marginTop="8dp"
             android:background="@drawable/btn_dark"
             android:stateListAnimator="@null"
-            android:text="⬆ افحص لو فيه نسخة أحدث"
-            android:textColor="@color/accent_light"
+            android:text="افحص لو فيه نسخة أحدث"
+            android:textColor="@color/gold"
             android:textSize="14sp" />
 
         <TextView

@@ -16,7 +16,7 @@
         android:layout_height="40dp"
         android:background="@drawable/chip_icon"
         android:gravity="center"
-        android:textColor="@color/accent"
+        android:textColor="@color/gold"
         android:textSize="17sp" />
 
     <LinearLayout
@@ -41,10 +41,9 @@
             android:textSize="12sp" />
     </LinearLayout>
 
-    <Switch
+    <com.moffr77.guardcam.Toggle
         android:id="@+id/featSwitch"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:thumbTint="@color/switch_thumb"
-        android:trackTint="@color/switch_track" />
+        android:layout_width="52dp"
+        android:layout_height="32dp"
+        android:layout_marginStart="6dp" />
 </LinearLayout>

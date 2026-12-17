@@ -9,6 +9,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -24,15 +25,17 @@ public class NotificationsActivity extends Activity {
         return "لسه مفيش تنبيهات. أول ما يحصل حدث على الجهاز هيظهر هنا على طول.";
     }
 
-    private static String iconFor(String type) {
-        if ("sim".equals(type)) return "📶";
-        if ("motion".equals(type)) return "↔";
-        if ("charger".equals(type)) return "⚡";
-        if ("locate".equals(type)) return "📍";
-        if ("repeat".equals(type)) return "🔁";
-        if ("shutdown".equals(type)) return "⏻";
-        if ("battery".equals(type)) return "🔋";
-        return "🔓";
+    /** أيقونة الحدث من الـdrawables (مفيش أي حرف رمزي على الشاشة). */
+    private static int iconRes(String type) {
+        if ("unlock".equals(type)) return R.drawable.ic_v_lock;
+        if ("sim".equals(type)) return R.drawable.ic_v_sim;
+        if ("motion".equals(type)) return R.drawable.ic_v_motion;
+        if ("charger".equals(type)) return R.drawable.ic_v_bolt;
+        if ("locate".equals(type)) return R.drawable.ic_v_pin;
+        if ("repeat".equals(type)) return R.drawable.ic_v_arrow;
+        if ("shutdown".equals(type)) return R.drawable.ic_v_stop;
+        if ("battery".equals(type)) return R.drawable.ic_v_battery;
+        return R.drawable.ic_v_bell;
     }
 
     private static String titleFor(String type) {
@@ -46,18 +49,37 @@ public class NotificationsActivity extends Activity {
         return "محاولة فتح غير مصرّح بها";
     }
 
+
+    /** وقت الحدث: ١٧/١٢ ٦:٠٠ ص — بالعربي وبص/م عشان مفيش لبس بين الفجر والعصر. */
+    static String whenText(long ts) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(ts);
+        int h24 = c.get(java.util.Calendar.HOUR_OF_DAY);
+        int h12 = h24 % 12;
+        if (h12 == 0) h12 = 12;
+        int m = c.get(java.util.Calendar.MINUTE);
+        String mm = m < 10 ? "0" + m : String.valueOf(m);
+        return Util.ar(c.get(java.util.Calendar.DAY_OF_MONTH)) + "/" + Util.ar(c.get(java.util.Calendar.MONTH) + 1)
+                + "\u00A0" + Util.ar(h12) + ":" + Util.ar(mm) + "\u00A0" + (h24 < 12 ? "ص" : "م");
+    }
+
     private static String detailFor(Attempt a) {
+        java.util.List<String> parts = new java.util.ArrayList<String>();
+        if (a.photoPath != null && a.photoPath.length() > 0) parts.add("صورة الوجه");
+        if (a.photoBackPath != null && a.photoBackPath.length() > 0) parts.add("صورة المحيط");
+        if (a.videoPath != null && a.videoPath.length() > 0) parts.add("فيديو");
+        if (a.audioPath != null && a.audioPath.length() > 0) parts.add("صوت");
+        if (a.hasLoc) parts.add("موقع");
+        if ("sent".equals(a.status)) parts.add("تم الإرسال للبريد");
+        else if ("sms".equals(a.status)) parts.add("أُرسل برسالة نصية");
+        else if ("failed".equals(a.status)) parts.add("الإرسال فشل");
+        else parts.add("جارٍ الإرسال");
+        if (a.battery >= 0) parts.add("البطارية\u00A0" + Util.ar(a.battery) + "\u066A");
         StringBuilder sb = new StringBuilder();
-        if (a.photoPath != null && a.photoPath.length() > 0) sb.append("صورة الوجه ✓ ");
-        if (a.photoBackPath != null && a.photoBackPath.length() > 0) sb.append("صورة المحيط ✓ ");
-        if (a.videoPath != null && a.videoPath.length() > 0) sb.append("فيديو ✓ ");
-        if (a.audioPath != null && a.audioPath.length() > 0) sb.append("صوت ✓ ");
-        if (a.hasLoc) sb.append("موقع ✓ ");
-        if ("sent".equals(a.status)) sb.append("• تم الإرسال للبريد");
-        else if ("sms".equals(a.status)) sb.append("• أُرسل برسالة نصية");
-        else if ("failed".equals(a.status)) sb.append("• الإرسال فشل");
-        else sb.append("• جارٍ الإرسال");
-        if (a.battery >= 0) sb.append(" • البطارية ").append(a.battery).append("%");
+        for (int i = 0; i < parts.size(); i++) {
+            if (i > 0) sb.append("\u00A0\u2022 ");
+            sb.append(parts.get(i));
+        }
         return sb.toString();
     }
 
@@ -92,6 +114,9 @@ public class NotificationsActivity extends Activity {
             public void onClick(View v) { finish(); }
         });
 
+        findViewById(R.id.btnReport).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { shareReport(); }
+        });
         findViewById(R.id.btnFlushNotif).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 android.widget.Toast.makeText(NotificationsActivity.this, "بنحاول نبعت المعلّق…", android.widget.Toast.LENGTH_SHORT).show();
@@ -118,7 +143,7 @@ public class NotificationsActivity extends Activity {
             public void onClick(View v) {
                 new android.app.AlertDialog.Builder(NotificationsActivity.this)
                         .setTitle("امسح الأقدم من أسبوع؟")
-                        .setMessage("هيتم مسح كل حدث أقدم من ٧ أيام وملفاته (صور/فيديو/صوت). اللي اتبعت فعلًا بس — أي حدث لسه مااتبعتش هيفضل.")
+                        .setMessage("هتمسح كل الأحداث الأقدم من أسبوع وملفاتها (صور/فيديو/صوت) — مش هينفع ترجع. متأكد؟")
                         .setPositiveButton("امسح", new android.content.DialogInterface.OnClickListener() {
                             public void onClick(android.content.DialogInterface d, int w) {
                                 final int[] r = Cleanup.olderThan(NotificationsActivity.this, 7);
@@ -135,6 +160,21 @@ public class NotificationsActivity extends Activity {
                         .show();
             }
         });
+    }
+
+
+    /** تصدير تقرير أمني من السجل الحالي. */
+    private void shareReport() {
+        try {
+            String text = SecurityReport.build(AttemptStore.load(this), System.currentTimeMillis());
+            Intent i = new Intent(Intent.ACTION_SEND);
+            i.setType("text/plain");
+            i.putExtra(Intent.EXTRA_SUBJECT, "تقرير أمني — كاشف اللصوص");
+            i.putExtra(Intent.EXTRA_TEXT, text);
+            startActivity(Intent.createChooser(i, "ابعت التقرير"));
+        } catch (Throwable t) {
+            Toast.makeText(this, "مش قادر أجهّز التقرير دلوقتي", Toast.LENGTH_LONG).show();
+        }
     }
 
     private void buildFilters() {
@@ -167,6 +207,27 @@ public class NotificationsActivity extends Activity {
             });
             box.addView(chip);
         }
+
+        // ترتيب السجل في صف لوحده عشان ما يتلخبطش مع الفلاتر
+        LinearLayout sortBox = (LinearLayout) findViewById(R.id.notifSort);
+        if (sortBox == null) return;
+        sortBox.removeAllViews();
+        final Prefs np = new Prefs(this);
+        TextView sort = new TextView(this);
+        sort.setText(np.notifOldest() ? "الأقدم أولًا" : "الأحدث أولًا");
+        sort.setTextSize(12);
+        sort.setGravity(Gravity.CENTER);
+        sort.setPadding(24, 10, 24, 10);
+        sort.setBackgroundResource(R.drawable.chip_off);
+        sort.setTextColor(Color.parseColor("#D4AF37"));
+        sort.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                np.setNotifOldest(!np.notifOldest());
+                buildFilters();
+                rebuild();
+            }
+        });
+        sortBox.addView(sort);
     }
 
     private void rebuild() {
@@ -178,13 +239,21 @@ public class NotificationsActivity extends Activity {
         int dp = (int) getResources().getDisplayMetrics().density;
 
         List<Attempt> all = AttemptStore.load(this);
+        // الترتيب حسب اختيار المستخدم (الأحدث افتراضيًا)
+        final boolean oldest = new Prefs(this).notifOldest();
+        java.util.Collections.sort(all, new java.util.Comparator<Attempt>() {
+            public int compare(Attempt a, Attempt b) {
+                if (a.ts == b.ts) return 0;
+                return oldest ? (a.ts < b.ts ? -1 : 1) : (a.ts > b.ts ? -1 : 1);
+            }
+        });
         TextView sub = (TextView) findViewById(R.id.txtNotifSub);
         if (sub != null) {
             int n = all.size();
             int pending = Queue.pendingCount(this);
             String line = n == 0 ? "كل ما رصده التطبيق، بالوقت والحالة"
                     : ("كل ما رصده التطبيق • " + Util.span(n, "تنبيه واحد", "تنبيهين", "تنبيهات", "تنبيه"));
-            if (n > 0 && pending > 0) line += " • " + pending + " مستني الإرسال";
+            if (n > 0 && pending > 0) line += " • " + Util.ar(pending) + "\u00A0مستني الإرسال";
             sub.setText(line);
         }
 
@@ -192,7 +261,7 @@ public class NotificationsActivity extends Activity {
         if (flush != null) {
             int pend = Queue.pendingCount(this);
             flush.setVisibility(pend > 0 ? View.VISIBLE : View.GONE);
-            if (pend > 0) ((TextView) flush).setText("\u21ea ابعت المعلّق الآن (" + pend + ")");
+            if (pend > 0) ((TextView) flush).setText("ابعت المعلّق الآن (" + Util.ar(pend) + ")");
         }
 
         int shown = 0;
@@ -210,10 +279,12 @@ public class NotificationsActivity extends Activity {
             card.setLayoutParams(lp);
             card.setClickable(true);
 
-            TextView icon = new TextView(this);
-            icon.setText(iconFor(a.type));
-            icon.setTextSize(18);
-            icon.setGravity(Gravity.CENTER);
+            android.widget.ImageView icon = new android.widget.ImageView(this);
+            icon.setImageResource(iconRes(a.type));
+            icon.setColorFilter(android.graphics.Color.parseColor("#D4AF37"));
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(34 * dp, 34 * dp);
+            ilp.topMargin = 2 * dp;
+            icon.setLayoutParams(ilp);
             card.addView(icon);
 
             LinearLayout col = new LinearLayout(this);
@@ -242,7 +313,7 @@ public class NotificationsActivity extends Activity {
             col.addView(detail);
 
             TextView when = new TextView(this);
-            when.setText(fmt.format(new Date(a.ts)));
+            when.setText(whenText(a.ts));
             when.setTextSize(10);
             when.setTextColor(Color.parseColor("#7A6A6E"));
             when.setGravity(Gravity.RIGHT);

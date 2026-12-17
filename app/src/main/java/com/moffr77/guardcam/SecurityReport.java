@@ -1,0 +1,72 @@
+package com.moffr77.guardcam;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/** تقرير أمني نصي من سجل الأحداث — يتشارك كملف نصي أو رسالة. */
+public final class SecurityReport {
+
+    private SecurityReport() { }
+
+    public static String build(List<Attempt> list, long now) {
+        StringBuilder sb = new StringBuilder();
+        SimpleDateFormat day = new SimpleDateFormat("dd/MM/yyyy HH:mm", Util.AR_LOCALE);
+        sb.append("تقرير أمني — كاشف اللصوص\n");
+        sb.append("اتولد في: ").append(day.format(new Date(now))).append('\n');
+        int total = list == null ? 0 : list.size();
+        sb.append("إجمالي الأحداث: ").append(Util.ar(total)).append('\n');
+        if (total == 0) {
+            sb.append("\nمفيش أحداث مسجّلة لحد دلوقتي.\n");
+            return sb.toString();
+        }
+
+        int sent = 0, waiting = 0, withPhoto = 0, withVideo = 0, withAudio = 0, withLoc = 0;
+        long first = Long.MAX_VALUE, last = 0L;
+        java.util.Map<String, Integer> byType = new java.util.LinkedHashMap<String, Integer>();
+        for (int i = 0; i < total; i++) {
+            Attempt a = list.get(i);
+            if (a == null) continue;
+            if ("sent".equals(a.status) || "sms".equals(a.status)) sent++; else waiting++;
+            if (a.photoPath != null && a.photoPath.length() > 0) withPhoto++;
+            if (a.videoPath != null && a.videoPath.length() > 0) withVideo++;
+            if (a.audioPath != null && a.audioPath.length() > 0) withAudio++;
+            if (a.hasLoc) withLoc++;
+            if (a.ts < first) first = a.ts;
+            if (a.ts > last) last = a.ts;
+            String label = AttemptFilter.typeLabel(a.type);
+            Integer c = byType.get(label);
+            byType.put(label, c == null ? 1 : c + 1);
+        }
+        sb.append("اتبعتت: ").append(Util.ar(sent)).append(" • لسه: ").append(Util.ar(waiting)).append('\n');
+        sb.append("صور: ").append(Util.ar(withPhoto))
+          .append(" • فيديو: ").append(Util.ar(withVideo))
+          .append(" • صوت: ").append(Util.ar(withAudio))
+          .append(" • بموقع: ").append(Util.ar(withLoc)).append('\n');
+        if (first != Long.MAX_VALUE) {
+            sb.append("من ").append(day.format(new Date(first)))
+              .append(" إلى ").append(day.format(new Date(last))).append('\n');
+        }
+        sb.append("\nحسب النوع:\n");
+        for (java.util.Map.Entry<String, Integer> e : byType.entrySet()) {
+            sb.append("• ").append(e.getKey()).append(": ").append(Util.ar(e.getValue())).append('\n');
+        }
+
+        sb.append("\nآخر الأحداث:\n");
+        int shown = 0;
+        for (int i = 0; i < total && shown < 15; i++) {
+            Attempt a = list.get(i);
+            if (a == null) continue;
+            sb.append("• ").append(day.format(new Date(a.ts)))
+              .append(" — ").append(AttemptFilter.typeLabel(a.type))
+              .append(" — ").append(AttemptFilter.statusLabel(a.status));
+            if (a.address != null && a.address.length() > 0) sb.append(" — ").append(a.address);
+            sb.append('\n');
+            shown++;
+        }
+        if (total > shown) sb.append("و").append(Util.ar(total - shown)).append(" حدث قبل كده.\n");
+        sb.append("\nالتقرير ده من تطبيق كاشف اللصوص على الجهاز نفسه.\n");
+        return sb.toString();
+    }
+}

@@ -5,7 +5,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Switch;
+
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- درع بتحذير: الحماية مفعّلة بس الخدمة واقفة -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M54,6 L94,21 L94,54 C94,78 77,96 54,102 C31,96 14,78 14,54 L14,21 Z"
+        android:fillColor="#1A1710" android:strokeColor="#D4AF37" android:strokeWidth="3" />
+    <path android:pathData="M50,26 L58,26 L58,64 L50,64 Z" android:fillColor="#D4AF37" />
+    <path android:pathData="M50,72 L58,72 L58,80 L50,80 Z" android:fillColor="#D4AF37" />
+</vector>

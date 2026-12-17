@@ -20,9 +20,9 @@ public class Batch45Test {
     public void pendingTitleUsesArabicAgreement() {
         assertEquals("فيه حدث واحد مستني الإرسال", Util.pendingTitle(1));
         assertEquals("فيه حدثين مستنيين الإرسال", Util.pendingTitle(2));
-        assertEquals("فيه 3 أحداث مستنية الإرسال", Util.pendingTitle(3));
-        assertEquals("فيه 10 أحداث مستنية الإرسال", Util.pendingTitle(10));
-        assertEquals("فيه 11 حدث مستني الإرسال", Util.pendingTitle(11));
+        assertEquals("فيه ٣ أحداث مستنية الإرسال", Util.pendingTitle(3));
+        assertEquals("فيه ١٠ أحداث مستنية الإرسال", Util.pendingTitle(10));
+        assertEquals("فيه ١١ حدث مستني الإرسال", Util.pendingTitle(11));
         assertEquals("مفيش حاجة معلّقة", Util.pendingTitle(0));
     }
 

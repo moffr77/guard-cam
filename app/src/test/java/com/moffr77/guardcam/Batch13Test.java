@@ -44,10 +44,14 @@ public class Batch13Test {
         GuardService.RUNNING = false;
 
         Activity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        // من ١٧ ديسمبر: الحالة بتتقال في الكارت الكبير (بالتفاصيل والزرار)،
+        // والباند المكرر بيتشال عشان الشاشة متقولش نفس الحاجة بلونين.
         android.widget.TextView b = (android.widget.TextView) a.findViewById(R.id.bannerPaused);
         assertNotNull(b);
-        assertEquals("البانر ظاهر", android.view.View.VISIBLE, b.getVisibility());
-        assertTrue("بيقول إن الخدمة مش شغالة", b.getText().toString().contains("مش شغالة"));
+        assertEquals("مفيش بانر مكرر", android.view.View.GONE, b.getVisibility());
+        android.widget.TextView status = (android.widget.TextView) a.findViewById(R.id.txtStatus);
+        assertTrue("الكارت بيقول إن الخدمة مش شغالة: " + status.getText(),
+                status.getText().toString().contains("مش شغالة"));
 
         p.setEnabled(false);
     }

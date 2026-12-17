@@ -97,6 +97,13 @@ public class Prefs {
     public String notifFilter() { return sp.getString("notifFilter", "all"); }
     public void setNotifFilter(String v) { sp.edit().putString("notifFilter", v == null ? "all" : v).apply(); }
 
+    /** ترتيب سجل الأحداث: الأقدم الأول ولا الأحدث الأول. */
+    public boolean notifOldest() { return sp.getBoolean("notifOldest", false); }
+    public void setNotifOldest(boolean v) { sp.edit().putBoolean("notifOldest", v).apply(); }
+
+    public boolean galleryLock() { return sp.getBoolean("galleryLock", false); }
+    public void setGalleryLock(boolean v) { sp.edit().putBoolean("galleryLock", v).apply(); }
+
     public String lastFilter() { return sp.getString("lastFilter", "all"); }
     public void setLastFilter(String v) { sp.edit().putString("lastFilter", v == null ? "all" : v).apply(); }
 
@@ -168,6 +175,19 @@ public class Prefs {
     public void setAudio(boolean v) { sp.edit().putBoolean("audio", v).apply(); }
 
     /** تصوير الكاميرا الأمامية وقت الحدث. */
+    public int photoQuality() { return sp.getInt("photoQuality", 0); }
+    public void setPhotoQuality(int v) { sp.edit().putInt("photoQuality", v < 0 ? 0 : (v > 2 ? 2 : v)).apply(); }
+
+    /** أقصى عدد صور أمامية لكل حدث: ١ إلى ٣. */
+    public int maxPhotos() { return sp.getInt("maxPhotos", 1); }
+    public void setMaxPhotos(int v) { sp.edit().putInt("maxPhotos", Math.max(1, Math.min(3, v))).apply(); }
+
+    public int videoQuality() { return sp.getInt("videoQuality", 1); }
+    public void setVideoQuality(int v) { sp.edit().putInt("videoQuality", v < 0 ? 0 : (v > 2 ? 2 : v)).apply(); }
+
+    public boolean frontCamera() { return sp.getBoolean("frontCamera", true); }
+    public void setFrontCamera(boolean v) { sp.edit().putBoolean("frontCamera", v).apply(); }
+
     public boolean photo() { return sp.getBoolean("photo", true); }
     public void setPhoto(boolean v) { sp.edit().putBoolean("photo", v).apply(); }
 

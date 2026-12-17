@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Switch;
+
 import android.widget.TextView;
 
 import org.junit.Test;
@@ -35,7 +35,7 @@ public class FeatureToggleTest {
         assertEquals("عدد كروت الميزات", 8, grid.getChildCount());
         for (int i = 0; i < grid.getChildCount(); i++) {
             View card = grid.getChildAt(i);
-            Switch sw = (Switch) card.findViewById(R.id.featSwitch);
+            Toggle sw = (Toggle) card.findViewById(R.id.featSwitch);
             TextView name = (TextView) card.findViewById(R.id.featName);
             assertNotNull("كارت " + i + " لازم يكون فيه مفتاح", sw);
             assertNotNull(name);
@@ -51,7 +51,7 @@ public class FeatureToggleTest {
 
         Activity a = Robolectric.buildActivity(MainActivity.class).setup().get();
         ViewGroup grid = grid(a);
-        Switch video = (Switch) grid.getChildAt(0).findViewById(R.id.featSwitch);
+        Toggle video = (Toggle) grid.getChildAt(0).findViewById(R.id.featSwitch);
         assertTrue("المفتاح بيبدأ شغال", video.isChecked());
 
         video.setChecked(false);
@@ -59,7 +59,7 @@ public class FeatureToggleTest {
 
         // اقفل الشاشة وافتحها من جديد
         Activity a2 = Robolectric.buildActivity(MainActivity.class).setup().get();
-        Switch video2 = (Switch) grid(a2).getChildAt(0).findViewById(R.id.featSwitch);
+        Toggle video2 = (Toggle) grid(a2).getChildAt(0).findViewById(R.id.featSwitch);
         assertFalse("لازم يفضل مقفول بعد إعادة الفتح", video2.isChecked());
     }
 
@@ -69,7 +69,7 @@ public class FeatureToggleTest {
         new Prefs(ctx).setMotion(true);
         Activity a = Robolectric.buildActivity(MainActivity.class).setup().get();
         View card = grid(a).getChildAt(5); // كشف الحركة
-        Switch sw = (Switch) card.findViewById(R.id.featSwitch);
+        Toggle sw = (Toggle) card.findViewById(R.id.featSwitch);
         assertTrue(sw.isChecked());
         card.performClick();
         assertFalse("الضغط على الكارت نفسه لازم يقلب المفتاح", new Prefs(ctx).motion());

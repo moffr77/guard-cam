@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="قبل ما نبدأ"
-            android:textColor="@color/accent"
+            android:textColor="@color/gold"
             android:textSize="24sp"
             android:textStyle="bold" />
 
@@ -69,7 +69,7 @@
             android:layout_marginTop="22dp"
             android:background="@drawable/btn_primary"
             android:text="أوافق على التصوير عند محاولة الفتح الخاطئ"
-            android:textColor="@color/text_primary"
+            android:textColor="#0B0B0E"
             android:textSize="15sp"
             android:textStyle="bold" />
 

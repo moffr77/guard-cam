@@ -12,6 +12,8 @@ public class Attempt {
     public String address = "";
     public String photoPath = "";
     public String photoBackPath = "";
+    public String photoPath2 = "";
+    public String photoPath3 = "";
     public int battery = -1;
     public String wifi = "";
     public String videoPath = "";
@@ -23,6 +25,16 @@ public class Attempt {
     public int retries = 0;
     public long nextAt = 0L;
     public String error = "";
+
+    /** كل صور الحدث بالترتيب (الأمامية المتعددة + صورة المحيط). */
+    public java.util.List<String> allPhotos() {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        if (photoPath != null && photoPath.length() > 0) out.add(photoPath);
+        if (photoPath2 != null && photoPath2.length() > 0) out.add(photoPath2);
+        if (photoPath3 != null && photoPath3.length() > 0) out.add(photoPath3);
+        if (photoBackPath != null && photoBackPath.length() > 0) out.add(photoBackPath);
+        return out;
+    }
 
     public JSONObject toJson() {
         JSONObject o = new JSONObject();
@@ -37,6 +49,8 @@ public class Attempt {
             o.put("address", address);
             o.put("photo", photoPath);
             o.put("photoBack", photoBackPath);
+            o.put("photo2", photoPath2);
+            o.put("photo3", photoPath3);
             o.put("battery", battery);
             o.put("wifi", wifi);
             o.put("video", videoPath);
@@ -64,6 +78,8 @@ public class Attempt {
         a.address = o.optString("address", "");
         a.photoPath = o.optString("photo", "");
         a.photoBackPath = o.optString("photoBack", "");
+        a.photoPath2 = o.optString("photo2", "");
+        a.photoPath3 = o.optString("photo3", "");
         a.battery = o.optInt("battery", -1);
         a.wifi = o.optString("wifi", "");
         a.videoPath = o.optString("video", "");

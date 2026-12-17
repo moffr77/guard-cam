@@ -359,6 +359,66 @@ public class MainActivity extends Activity {
         } catch (Throwable t) { return false; }
     }
 
+
+    /** أرقام لوحة التحكم: المحاولات والصور والفيديوهات ومستوى الأمان. */
+    private void updateDashboard() {
+        try {
+            java.util.List<Attempt> all = AttemptStore.load(this);
+            int attempts = all.size(), photos = 0, videos = 0;
+            for (int i = 0; i < all.size(); i++) {
+                Attempt a = all.get(i);
+                if (a == null) continue;
+                if ((a.photoPath != null && a.photoPath.length() > 0)
+                        || (a.photoBackPath != null && a.photoBackPath.length() > 0)) photos++;
+                if (a.videoPath != null && a.videoPath.length() > 0) videos++;
+            }
+            setDashNumber(R.id.txtDashAttempts, attempts);
+            setDashNumber(R.id.txtDashPhotos, photos);
+            setDashNumber(R.id.txtDashVideos, videos);
+            TextView level = (TextView) findViewById(R.id.txtDashLevel);
+            String lvl = securityLevel();
+            if (level != null) level.setText(lvl);
+            ImageView lvlIcon = (ImageView) findViewById(R.id.imgDashLevel);
+            if (lvlIcon != null) {
+                int res = "قوي".equals(lvl) ? R.drawable.ic_v_check
+                        : ("جيد".equals(lvl) ? R.drawable.ic_v_shield
+                        : ("ناقص".equals(lvl) ? R.drawable.ic_v_warning : R.drawable.ic_v_stop));
+                lvlIcon.setImageResource(res);
+            }
+        } catch (Throwable t) { }
+    }
+
+    private void setDashNumber(int id, int n) {
+        TextView t = (TextView) findViewById(id);
+        if (t != null) t.setText(Util.ar(n));
+        // التسمية بتتغير مع العدد: «١ محاولة» مش «١ محاولات»
+        if (id == R.id.txtDashAttempts) setDashLabel(R.id.txtDashAttemptsLabel,
+                Util.span(n, "محاولة", "محاولتين", "محاولات", "محاولة"));
+        else if (id == R.id.txtDashPhotos) setDashLabel(R.id.txtDashPhotosLabel,
+                Util.span(n, "صورة", "صورتين", "صور", "صورة"));
+        else if (id == R.id.txtDashVideos) setDashLabel(R.id.txtDashVideosLabel,
+                Util.span(n, "فيديو", "فيديوين", "فيديوهات", "فيديو"));
+    }
+
+    private void setDashLabel(int id, String text) {
+        TextView t = (TextView) findViewById(id);
+        if (t != null) t.setText(text);
+    }
+
+    /** مستوى الأمان: بيعد الأساسيات اللي شغالة فعلًا، مش تقدير. */
+    String securityLevel() {
+        if (!prefs.enabled()) return "متوقف";
+        int score = 0;
+        if (has(Manifest.permission.CAMERA)) score++;
+        if (!Util.notifBlocked(this)) score++;
+        if (Util.batteryExempt(this)) score++;
+        String ep = prefs.endpoint();
+        if (ep != null && ep.toLowerCase(java.util.Locale.US).startsWith("https://")) score++;
+        if (score >= 4) return "قوي";
+        if (score == 3) return "جيد";
+        return "ناقص";
+    }
+
     private boolean has(String perm) {
         return checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED;
     }
@@ -418,13 +478,20 @@ public class MainActivity extends Activity {
             bannerSetup.setVisibility(View.GONE);
         }
 
-        boolean on = prefs.enabled() && ready();
+        updateDashboard();
+
+        // مصدر واحد للحقيقة: الخدمة شغالة فعلًا ولا لأ (مش مجرد إن المفتاح متفعّل)
+        boolean enabled = prefs.enabled();
+        boolean running = enabled && GuardService.RUNNING;
+        boolean needsStart = enabled && !GuardService.RUNNING;
+        boolean on = running;
         if (imgShield != null) {
-            imgShield.setImageResource(on ? R.drawable.shield_ok : R.drawable.shield_off);
+            imgShield.setImageResource(running ? R.drawable.shield_ok
+                    : (needsStart ? R.drawable.shield_warn : R.drawable.shield_off));
         }
         if (txtStatBattery != null) {
             int bat = Device.batteryPct(this);
-            txtStatBattery.setText(bat >= 0 ? (bat + "%") : "غير متاح");
+            txtStatBattery.setText(bat >= 0 ? (Util.ar(bat) + "%") : "غير متاح");
         }
         if (txtStatWifi != null) txtStatWifi.setText(Device.wifiName(this));
         if (txtStatLast != null || txtStatLoc != null) {
@@ -444,24 +511,44 @@ public class MainActivity extends Activity {
             if (txtStatLoc != null) {
                 long lts = prefs.lastLocTs();
                 if (lts <= 0) txtStatLoc.setText("غير متاح");
-                else {
-                    String addr = prefs.lastAddr();
-                    txtStatLoc.setText(addr != null && addr.length() > 0 ? "دقة عالية" : "متاح");
-                }
+                else txtStatLoc.setText(Util.ago(lts));
             }
         }
         if (txtPill != null) {
-            txtPill.setText(on ? "● نشِط الآن" : "● غير نشِط");
-            txtPill.setTextColor(Color.parseColor(on ? "#E8C86A" : "#9A97A6"));
+            txtPill.setText(running ? "● نشِطة" : "● متوقفة");
+            txtPill.setTextColor(Color.parseColor(running ? "#4ED07A" : "#9A97A6"));
         }
-        if (on) {
-            txtStatus.setText("الحماية مُفعّلة");
-            txtStatus.setTextColor(Color.parseColor("#F7F2F3"));
+        // زرار أساسي واحد بس: الدهبي بيروح للحاجة اللي المستخدم محتاج يعملها دلوقتي
+        Button bLog = (Button) findViewById(R.id.btnFullLog);
+        Button bToggle = (Button) findViewById(R.id.btnToggle);
+        if (bLog != null && bToggle != null) {
+            if (running) {
+                bLog.setBackgroundResource(R.drawable.btn_primary);
+                bLog.setTextColor(Color.parseColor("#0B0B0E"));
+                bToggle.setBackgroundResource(R.drawable.btn_dark);
+                bToggle.setTextColor(Color.parseColor("#D4AF37"));
+            } else {
+                bToggle.setBackgroundResource(R.drawable.btn_primary);
+                bToggle.setTextColor(Color.parseColor("#0B0B0E"));
+                bLog.setBackgroundResource(R.drawable.btn_dark);
+                bLog.setTextColor(Color.parseColor("#D4AF37"));
+            }
+        }
+
+        if (running) {
+            txtStatus.setText("الحماية شغالة");
+            txtStatus.setTextColor(Color.parseColor("#4ED07A"));
             txtStatusSub.setText(uptimeLine(prefs, mail, AttemptStore.lastSentAt(this)));
             btnToggle.setText("إيقاف الحماية");
+        } else if (needsStart) {
+            // المفتاح متفعّل بس الخدمة واقفة — لازم نقولها صريحة
+            txtStatus.setText("الحماية متوقفة — الخدمة مش شغالة");
+            txtStatus.setTextColor(Color.parseColor("#D4AF37"));
+            txtStatusSub.setText("اضغط «تشغيل الحماية» عشان الخدمة ترجع تشتغل وتصوّر من جديد");
+            btnToggle.setText("تشغيل الحماية");
         } else {
             txtStatus.setText("الحماية غير مُفعّلة");
-            txtStatus.setTextColor(Color.parseColor("#FF6B78"));
+            txtStatus.setTextColor(Color.parseColor("#9A97A6"));
             if (mail == null || mail.length() == 0) txtStatusSub.setText("أكمل الإعداد الأولي: البريد الإلكتروني وكلمة المرور");
             else if (!adminActive()) txtStatusSub.setText("يلزم تفعيل صلاحية مدير الجهاز أولاً");
             else if (!cameraOk() || !locOk()) txtStatusSub.setText("ينقص إذن الكاميرا أو الموقع");
@@ -510,49 +597,49 @@ public class MainActivity extends Activity {
         featureGrid.removeAllViews();
         LayoutInflater inf = LayoutInflater.from(this);
 
-        addFeature(inf, "▶", "فيديو المحاولة", prefs.video(),
+        addFeature(inf, "video", "فيديو المحاولة", prefs.video(),
                 prefs.video() ? ("مُفعّلة • " + videoLabel(prefs.videoSeconds())) : "متوقفة — اضغط للتفعيل",
                 Manifest.permission.CAMERA, new FeatureSetter() {
                     public void set(boolean on) { prefs.setVideo(on); }
                 });
 
-        addFeature(inf, "♪", "تسجيل الصوت", prefs.audio(),
+        addFeature(inf, "mic", "تسجيل الصوت", prefs.audio(),
                 prefs.audio() ? (micOk() ? "مُفعّلة" : "يلزم إذن الميكروفون") : "متوقفة — اضغط للتفعيل",
                 Manifest.permission.RECORD_AUDIO, new FeatureSetter() {
                     public void set(boolean on) { prefs.setAudio(on); }
                 });
 
-        addFeature(inf, "◎", "تصوير المحاولة", prefs.photo(),
+        addFeature(inf, "camera", "تصوير المحاولة", prefs.photo(),
                 prefs.photo() ? (cameraOk() ? "مُفعّلة" : "يلزم إذن الكاميرا") : "متوقفة — اضغط للتفعيل",
                 Manifest.permission.CAMERA, new FeatureSetter() {
                     public void set(boolean on) { prefs.setPhoto(on); }
                 });
 
-        addFeature(inf, "⌖", "تسجيل الموقع", prefs.location(),
+        addFeature(inf, "location", "تسجيل الموقع", prefs.location(),
                 prefs.location() ? (locOk() ? "مُفعّلة" : "يلزم إذن الموقع") : "متوقفة — اضغط للتفعيل",
                 Manifest.permission.ACCESS_FINE_LOCATION, new FeatureSetter() {
                     public void set(boolean on) { prefs.setLocation(on); }
                 });
 
-        addFeature(inf, "▣", "تغيير الشريحة", prefs.sim(),
+        addFeature(inf, "sim", "تغيير الشريحة", prefs.sim(),
                 prefs.sim() ? (phoneOk() ? "مُفعّلة" : "يلزم إذن حالة الشريحة") : "متوقفة — اضغط للتفعيل",
                 Manifest.permission.READ_PHONE_STATE, new FeatureSetter() {
                     public void set(boolean on) { prefs.setSim(on); }
                 });
 
-        addFeature(inf, "⇄", "كشف الحركة", prefs.motion(),
+        addFeature(inf, "motion", "كشف الحركة", prefs.motion(),
                 prefs.motion() ? "مُفعّلة — يُنبّه عند تحرّك الجهاز أثناء القفل" : "متوقفة — اضغط للتفعيل",
                 null, new FeatureSetter() {
                     public void set(boolean on) { prefs.setMotion(on); }
                 });
 
-        addFeature(inf, "✉", "رسالة نصية", prefs.smsFallback(),
+        addFeature(inf, "sms", "رسالة نصية", prefs.smsFallback(),
                 prefs.smsFallback() ? (has(Manifest.permission.SEND_SMS) ? "مُفعّلة" : "يلزم إذن الرسائل") : "متوقفة — اضغط للتفعيل",
                 Manifest.permission.SEND_SMS, new FeatureSetter() {
                     public void set(boolean on) { prefs.setSmsFallback(on); }
                 });
 
-        addFeature(inf, "⚡", "فصل الشاحن", prefs.chargerAlert(),
+        addFeature(inf, "bolt", "فصل الشاحن", prefs.chargerAlert(),
                 prefs.chargerAlert() ? "مُفعّلة — تنبيه فور فصل الشاحن" : "متوقفة — اضغط للتفعيل",
                 null, new FeatureSetter() {
                     public void set(boolean on) { prefs.setChargerAlert(on); }
@@ -565,22 +652,31 @@ public class MainActivity extends Activity {
         final View cell = inf.inflate(R.layout.row_feature, featureGrid, false);
         cell.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        ((TextView) cell.findViewById(R.id.featIcon)).setText(icon);
+        TextView featIcon = (TextView) cell.findViewById(R.id.featIcon);
+        int iconRes = Util.iconFor(icon);
+        if (iconRes != 0) {
+            featIcon.setText("");
+            featIcon.setCompoundDrawablesWithIntrinsicBounds(iconRes, 0, 0, 0);
+            featIcon.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(
+                    Color.parseColor("#D4AF37")));
+        } else {
+            featIcon.setText(icon.matches(".*[A-Za-z].*") ? icon : "");
+        }
         ((TextView) cell.findViewById(R.id.featName)).setText(name);
         final TextView state = (TextView) cell.findViewById(R.id.featState);
         boolean needsPerm = on && perm != null && !has(perm);
         if (!on) {
-            state.setText("✕ " + sub);
-            state.setTextColor(Color.parseColor("#E5484D"));
+            state.setText(sub);
+            state.setTextColor(Color.parseColor("#B9B9C6"));
         } else if (needsPerm) {
-            state.setText("⚠ " + sub);
+            state.setText(sub);
             state.setTextColor(Color.parseColor("#E8C86A"));
         } else {
-            state.setText("✓ " + sub);
-            state.setTextColor(Color.parseColor("#4ED07A"));
+            state.setText(sub);
+            state.setTextColor(Color.parseColor("#D4AF37"));
         }
 
-        final Switch sw = (Switch) cell.findViewById(R.id.featSwitch);
+        final Toggle sw = (Toggle) cell.findViewById(R.id.featSwitch);
         binding = true;
         sw.setChecked(on);
         binding = false;
@@ -598,8 +694,8 @@ public class MainActivity extends Activity {
                     return;
                 }
                 setter.set(checked);
-                state.setText(checked ? "✓ مُفعّلة" : "✕ متوقفة");
-                state.setTextColor(Color.parseColor(checked ? "#4ED07A" : "#E5484D"));
+                state.setText(checked ? "مُفعّلة" : "متوقفة");
+                state.setTextColor(Color.parseColor(checked ? "#D4AF37" : "#B9B9C6"));
                 featureGrid.post(new Runnable() {
                     public void run() { refresh(); }
                 });
@@ -663,11 +759,11 @@ public class MainActivity extends Activity {
         t.setText(title);
         d.setText(desc);
         if (ok) {
-            icon.setText("✓");
+            icon.setText("●");
             icon.setTextColor(Color.parseColor("#4ED07A"));
             b.setVisibility(View.GONE);
         } else {
-            icon.setText("⚠");
+            icon.setText("●");
             icon.setTextColor(Color.parseColor("#E8C86A"));
             b.setVisibility(View.VISIBLE);
             b.setOnClickListener(click);
@@ -717,7 +813,9 @@ public class MainActivity extends Activity {
             Prefs p = new Prefs(this);
             if (p.paused()) {
                 b.setVisibility(View.VISIBLE);
-                b.setText("\u23f8 الحماية موقوفة مؤقتًا — فاضل " + Util.duration(p.pauseMinutesLeft()) + ". اضغط للرجوع الآن.");
+                b.setBackgroundResource(R.drawable.card_warn);
+                b.setTextColor(Color.parseColor("#D4AF37"));
+                b.setText("الحماية موقوفة مؤقتًا — فاضل " + Util.duration(p.pauseMinutesLeft()) + ". اضغط للرجوع الآن.");
                 b.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         new Prefs(MainActivity.this).resumeNow();
@@ -725,21 +823,10 @@ public class MainActivity extends Activity {
                     }
                 });
             } else if (p.enabled() && !GuardService.RUNNING) {
-                b.setVisibility(View.VISIBLE);
-                b.setText("\u26a0 الحماية مفعّلة بس الخدمة مش شغالة. اضغط للتشغيل.");
-                b.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) {
-                        try {
-                            Intent svc = new Intent(MainActivity.this, GuardService.class);
-                            svc.setAction(GuardService.ACTION_START);
-                            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
-                            else startService(svc);
-                            Toast.makeText(MainActivity.this, "بنجهّز الحماية…", Toast.LENGTH_SHORT).show();
-                        } catch (Throwable t) {
-                            Toast.makeText(MainActivity.this, "مش قادر أشغّل الخدمة دلوقتي", Toast.LENGTH_LONG).show();
-                        }
-                    }
-                });
+                // الكارت الكبير فوق بيقول نفس الحالة بالتفصيل وفيه زرار التشغيل،
+                // فمفيش داعي لتكرارها في بانر تاني بلون مختلف.
+                b.setVisibility(View.GONE);
+                b.setOnClickListener(null);
             } else {
                 b.setVisibility(View.GONE);
                 b.setOnClickListener(null);
@@ -759,7 +846,7 @@ public class MainActivity extends Activity {
             if (!show) return;
             b.setText(p.paused()
                     ? ("\u25b6 رجوع فورًا — فاضل " + Util.duration(p.pauseMinutesLeft()))
-                    : ("\u23f8 إيقاف مؤقت (" + Util.duration(p.pauseMinutes()) + ")"));
+                    : ("إيقاف مؤقت (" + Util.duration(p.pauseMinutes()) + ")"));
         } catch (Throwable t) { }
     }
 
@@ -771,13 +858,17 @@ public class MainActivity extends Activity {
             boolean on = p.enabled() && !p.paused();
             if (on && Util.notifBlocked(this)) {
                 bb.setVisibility(View.VISIBLE);
-                bb.setText("\u26a0 الإشعارات مقفولة — التنبيهات مش هتوصلك. اضغط للسماح.");
+                bb.setBackgroundResource(R.drawable.card_warn);
+                bb.setTextColor(Color.parseColor("#D4AF37"));
+                bb.setText("الإشعارات مقفولة — التنبيهات مش هتوصلك. اضغط للسماح.");
                 bb.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) { Util.openNotifSettings(MainActivity.this); }
                 });
             } else if (on && !Util.batteryExempt(this)) {
                 bb.setVisibility(View.VISIBLE);
-                bb.setText("\u26a0 النظام ممكن يوقف الحماية لتوفير البطارية. اضغط للسماح بالتشغيل الدائم.");
+                bb.setBackgroundResource(R.drawable.card_warn);
+                bb.setTextColor(Color.parseColor("#D4AF37"));
+                bb.setText("النظام ممكن يوقف الحماية لتوفير البطارية. اضغط للسماح بالتشغيل الدائم.");
                 bb.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         if (Util.requestBatteryExemption(MainActivity.this)) {
@@ -790,7 +881,7 @@ public class MainActivity extends Activity {
             } else if (on && UpdateCheck.isNewer(p.updateTag(), BuildConfig.VERSION_NAME)
                     && p.updateUrl().length() > 0) {
                 bb.setVisibility(View.VISIBLE);
-                bb.setText("\u2b06 فيه نسخة أحدث " + p.updateTag() + " — اضغط للتحميل");
+                bb.setText("فيه نسخة أحدث " + p.updateTag() + " — اضغط للتحميل");
                 bb.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         try {
@@ -893,7 +984,7 @@ public class MainActivity extends Activity {
         if (count != null) {
             boolean filtered = (query != null && query.trim().length() > 0) || !"all".equals(filter);
             count.setVisibility(filtered && !shown.isEmpty() ? View.VISIBLE : View.GONE);
-            if (!shown.isEmpty()) count.setText(shown.size() + " نتيجة");
+            if (!shown.isEmpty()) count.setText(Util.ar(shown.size()) + " نتيجة");
         }
         if (shown.isEmpty()) {
             txtEmpty.setVisibility(View.VISIBLE);

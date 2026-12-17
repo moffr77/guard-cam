@@ -145,10 +145,10 @@ public class DiagnosticActivity extends Activity {
             r.mark.setText("•");
             r.mark.setTextColor(getResources().getColor(R.color.text_secondary));
         } else if (state) {
-            r.mark.setText("✓");
+            r.mark.setText("");
             r.mark.setTextColor(0xFF3FB950);
         } else {
-            r.mark.setText("✗");
+            r.mark.setText("");
             r.mark.setTextColor(0xFFE05353);
         }
         recount();
@@ -189,7 +189,7 @@ public class DiagnosticActivity extends Activity {
         }
         String mediaErr = prefs.mediaError();
         if (mediaErr != null && mediaErr.length() > 0) {
-            addRow("♪ آخر خطأ تسجيل", mediaErr, Boolean.FALSE, null, null);
+            addRow("آخر خطأ تسجيل", mediaErr, Boolean.FALSE, null, null);
         }
         addRow("▣ توكن الجهاز",
                 prefs.tokenVerified()
@@ -199,10 +199,10 @@ public class DiagnosticActivity extends Activity {
 
         statusStart = rows.size();
         addRow("◎ صلاحية الكاميرا", "تلتقط صورة لمن يفتح الجهاز بالكاميرا الأمامية", has(Manifest.permission.CAMERA), null, null);
-        addRow("♪ صلاحية المايك", "تسجّل الصوت أثناء المحاولات", has(Manifest.permission.RECORD_AUDIO), null, null);
+        addRow("صلاحية المايك", "تسجّل الصوت أثناء المحاولات", has(Manifest.permission.RECORD_AUDIO), null, null);
         addRow("⌖ صلاحية الموقع", "ترفع موقع الجهاز عند وقوع الحدث",
                 has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION), null, null);
-        addRow("✉ صلاحية الإشعارات", "الإشعار الذي يصلك عند وقوع الحدث", Boolean.TRUE, "إعدادات الإشعارات", new View.OnClickListener() {
+        addRow("صلاحية الإشعارات", "الإشعار الذي يصلك عند وقوع الحدث", Boolean.TRUE, "إعدادات الإشعارات", new View.OnClickListener() {
             public void onClick(View v) { Util.openNotifSettings(DiagnosticActivity.this); }
         });
         addRow("▣ صلاحية الشريحة", "لمعرفة تغيّر الشريحة", has(Manifest.permission.READ_PHONE_STATE), null, null);
@@ -225,7 +225,7 @@ public class DiagnosticActivity extends Activity {
                 }
             }
         });
-        addRow("✉ رسالة نصية عند انقطاع الإنترنت",
+        addRow("رسالة نصية عند انقطاع الإنترنت",
                 prefs.smsFallback()
                         ? (SmsFallback.canSend(this) ? "مفعّل ورقم الأمان مسجّل" : "مفعّل لكن الرقم أو الصلاحية ناقصة")
                         : "مقفل (اختياري) — يُفعَّل من الإعدادات",
@@ -234,22 +234,22 @@ public class DiagnosticActivity extends Activity {
         addRow("◎ تجربة الكاميرا", "تلتقط صورة فعلية الآن", null, "تجربة الكاميرا", new View.OnClickListener() {
             public void onClick(View v) { testCamera(); }
         });
-        addRow("♪ تجربة المايك", "تسجّل ٣ ثوانٍ ثم تُشغّلها لك", null, "تجربة الميكروفون", new View.OnClickListener() {
+        addRow("تجربة المايك", "تسجّل ٣ ثوانٍ ثم تُشغّلها لك", null, "تجربة الميكروفون", new View.OnClickListener() {
             public void onClick(View v) { testMic(); }
         });
         addRow("⌖ تجربة الموقع", "تجلب قراءة حقيقية وتذكر مصدرها", null, "تجربة الموقع", new View.OnClickListener() {
             public void onClick(View v) { testLocation(); }
         });
-        addRow("✉ تجربة السيرفر", "تتحقق من استجابة خادم الإرسال", null, "اختبار الخادم", new View.OnClickListener() {
+        addRow("تجربة السيرفر", "تتحقق من استجابة خادم الإرسال", null, "اختبار الخادم", new View.OnClickListener() {
             public void onClick(View v) { testServer(); }
         });
-        addRow("➤ تجربة الإرسال الكامل", "يرسل بريداً تجريبياً مع صورة إن التُقطت", null, "إرسال تجربة", new View.OnClickListener() {
+        addRow("تجربة الإرسال الكامل", "يرسل بريداً تجريبياً مع صورة إن التُقطت", null, "إرسال تجربة", new View.OnClickListener() {
             public void onClick(View v) { testSend(); }
         });
-        addRow("✉ شكل الإيميل اللي بيوصلك", "معاينة حقيقية لشكل التنبيه على المتصفح — من غير ما يتبعت أي إيميل", null, "اعرض المعاينة", new View.OnClickListener() {
+        addRow("شكل الإيميل اللي بيوصلك", "معاينة حقيقية لشكل التنبيه على المتصفح — من غير ما يتبعت أي إيميل", null, "اعرض المعاينة", new View.OnClickListener() {
             public void onClick(View v) { openPreview(); }
         });
-        addRow("✉ تجربة الإشعار", "يتأكد إن التنبيه بيظهر على الجهاز فعلًا", null, "ابعت إشعار تجريبي", new View.OnClickListener() {
+        addRow("تجربة الإشعار", "يتأكد إن التنبيه بيظهر على الجهاز فعلًا", null, "ابعت إشعار تجريبي", new View.OnClickListener() {
             public void onClick(View v) {
                 boolean ok = Util.postTestNotification(DiagnosticActivity.this);
                 Toast.makeText(DiagnosticActivity.this,
@@ -286,7 +286,7 @@ public class DiagnosticActivity extends Activity {
                 }).start();
             }
         });
-        addRow("⚙ إعدادات التطبيق", "الصلاحيات والإشعارات والتخزين من شاشة النظام", null, "افتح الإعدادات", new View.OnClickListener() {
+        addRow("إعدادات التطبيق", "الصلاحيات والإشعارات والتخزين من شاشة النظام", null, "افتح الإعدادات", new View.OnClickListener() {
             public void onClick(View v) {
                 try {
                     Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -302,7 +302,7 @@ public class DiagnosticActivity extends Activity {
         addRow("▤ التخزين", "عدد الأحداث وحجم الملفات على الجهاز", null, null, null);
         addRow("⇄ الشبكة", "نوع الاتصال الحالي", null, null, null);
         addRow("◈ إصدار التطبيق", "الإصدار المثبّت على الجهاز", null, null, null);
-        addRow("\u2b06 فحص التحديث", "آخر مرة التطبيق سأل عن نسخة أحدث", null, null, null);
+        addRow("فحص التحديث", "آخر مرة التطبيق سأل عن نسخة أحدث", null, null, null);
 
         refreshStates();
     }
@@ -455,7 +455,7 @@ public class DiagnosticActivity extends Activity {
             long bytes = 0;
             File[] files = dir.listFiles();
             if (files != null) for (int i = 0; i < files.length; i++) bytes += files[i].length();
-            String base = list.size() + " حدث محفوظ • " + String.format(Locale.US, "%.1f", bytes / 1048576.0) + " ميجا";
+            String base = Util.ar(list.size()) + " حدث محفوظ • " + Util.ar(String.format(Locale.US, "%.1f", bytes / 1048576.0)) + " ميجا";
             long sentAt = AttemptStore.lastSentAt(this);
             base += sentAt > 0L ? (" • آخر إرسال ناجح " + Util.ago(sentAt)) : " • لسه مفيش إرسال ناجح";
             long freeBytes = 0L;

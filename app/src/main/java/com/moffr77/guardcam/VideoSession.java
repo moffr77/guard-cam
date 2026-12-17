@@ -38,6 +38,19 @@ public class VideoSession {
         return start(ctx, out, true);
     }
 
+    /** مقاس وبِترِيت الفيديو حسب الجودة: ٠ عالية ٧٢٠p، ١ متوسطة ٤٨٠p، ٢ موفّرة ٣٦٠p. */
+    public static int[] profileFor(int level) {
+        if (level <= 0) return new int[] { 1280, 720, 900000 };
+        if (level >= 2) return new int[] { 480, 360, 220000 };
+        return new int[] { 640, 480, 320000 };
+    }
+
+    public static String label(int level) {
+        if (level <= 0) return "عالية";
+        if (level >= 2) return "موفّرة";
+        return "متوسطة";
+    }
+
     /** withAudio=false = فيديو صامت (من غير مسار صوت). */
     public synchronized File start(Context ctx, File out, boolean withAudio) throws Exception {
         CameraManager cm = (CameraManager) ctx.getSystemService(Context.CAMERA_SERVICE);
@@ -55,17 +68,19 @@ public class VideoSession {
         thread.start();
         final Handler handler = new Handler(thread.getLooper());
 
+        int[] prof = profileFor(new Prefs(ctx).videoQuality());
+        final int vw = prof[0], vh = prof[1], vBitrate = prof[2];
         texture = new SurfaceTexture(10);
-        texture.setDefaultBufferSize(640, 480);
+        texture.setDefaultBufferSize(vw, vh);
         dummySurface = new Surface(texture);
 
         recorder = new MediaRecorder();
         if (withAudio) recorder.setAudioSource(MediaRecorder.AudioSource.CAMCORDER);
         recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
         recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
-        recorder.setVideoEncodingBitRate(320000);
+        recorder.setVideoEncodingBitRate(vBitrate);
         recorder.setVideoFrameRate(20);
-        recorder.setVideoSize(640, 480);
+        recorder.setVideoSize(vw, vh);
         recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
         if (withAudio) {
             recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);

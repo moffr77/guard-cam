@@ -5,7 +5,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.view.View;
-import android.widget.Switch;
+
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -73,7 +73,7 @@ public class BioRenderTest {
         Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
         View row = a.findViewById(R.id.rowBio);
         if (row != null) row.setVisibility(View.VISIBLE);
-        Switch sw = (Switch) a.findViewById(R.id.swBio);
+        Toggle sw = (Toggle) a.findViewById(R.id.swBio);
         if (sw != null) sw.setChecked(true);
         Bitmap full = draw(a, 8000);
         View card = row == null ? null : (View) row.getParent();

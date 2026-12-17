@@ -15,7 +15,7 @@
         android:contentDescription="شعار التطبيق"
         android:padding="16dp"
         android:scaleType="centerInside"
-        android:src="@mipmap/ic_launcher" />
+        android:src="@drawable/ic_logo_shield" />
 
     <TextView
         android:id="@+id/txtLockApp"
@@ -25,7 +25,7 @@
         android:gravity="center"
         android:letterSpacing="0.02"
         android:text="التطبيق مقفل"
-        android:textColor="@color/accent"
+        android:textColor="@color/gold"
         android:textSize="20sp"
         android:textStyle="bold" />
 
@@ -58,7 +58,7 @@
         android:background="@drawable/btn_outline"
         android:stateListAnimator="@null"
         android:text="فتح بالبصمة"
-        android:textColor="@color/accent_light"
+        android:textColor="@color/gold"
         android:textSize="14sp"
         android:visibility="gone" />
 

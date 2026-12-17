@@ -54,6 +54,6 @@
         android:paddingTop="5dp"
         android:paddingEnd="10dp"
         android:paddingBottom="5dp"
-        android:textColor="@color/accent"
+        android:textColor="@color/gold"
         android:textSize="10sp" />
 </LinearLayout>

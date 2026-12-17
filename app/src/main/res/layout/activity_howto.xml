@@ -81,7 +81,7 @@
             android:layout_marginTop="6dp"
             android:background="@drawable/btn_dark"
             android:stateListAnimator="@null"
-            android:text="⛶ ملء الشاشة"
+            android:text="ملء الشاشة"
             android:textColor="@color/text_primary"
             android:textSize="13sp" />
     </LinearLayout>

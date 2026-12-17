@@ -549,21 +549,36 @@ public class GuardService extends Service implements SensorEventListener {
                             }
                         } else {
                             // ١) الكاميرا الأمامية: وش المتطفل
-                            byte[] front = shoot(9000);
-                            if (front != null) {
-                                File f = new File(dir, a.id + ".jpg");
-                                writeFile(f, Light.boost(front));
-                                a.photoPath = f.getAbsolutePath();
-                                a.error = "";
+                            if (!Rules.frontCamera(prefs)) {
+                                a.error = "الكاميرا الأمامية متوقفة من الإعدادات";
                             } else {
-                                a.error = "الكاميرا الأمامية: " + lastShootError;
+                                byte[] front = shoot(9000);
+                                if (front != null) {
+                                    File f = new File(dir, a.id + ".jpg");
+                                    writeFile(f, ImageQuality.apply(Light.boost(front), prefs.photoQuality()));
+                                    a.photoPath = f.getAbsolutePath();
+                                    a.error = "";
+                                    // لقطات زيادة (٢ أو ٣ صور لكل حدث) — كل واحدة بعد وقفة قصيرة
+                                    int want = prefs.maxPhotos();
+                                    for (int n = 2; n <= want; n++) {
+                                        try { Thread.sleep(700); } catch (Throwable t) { }
+                                        byte[] more = shoot(6000);
+                                        if (more == null) break;
+                                        File extra = new File(dir, a.id + "-" + n + ".jpg");
+                                        writeFile(extra, ImageQuality.apply(Light.boost(more), prefs.photoQuality()));
+                                        if (n == 2) a.photoPath2 = extra.getAbsolutePath();
+                                        else a.photoPath3 = extra.getAbsolutePath();
+                                    }
+                                } else {
+                                    a.error = "الكاميرا الأمامية: " + lastShootError;
+                                }
                             }
                             // ٢) الكاميرا الخلفية: المكان المحيط
                             if (Rules.backCamera(prefs)) {
                                 byte[] back = shootBack(9000);
                                 if (back != null) {
                                     File f2 = new File(dir, a.id + "-back.jpg");
-                                    writeFile(f2, Light.boost(back));
+                                    writeFile(f2, ImageQuality.apply(Light.boost(back), prefs.photoQuality()));
                                     a.photoBackPath = f2.getAbsolutePath();
                                 } else if (a.error.length() == 0) {
                                     a.error = "الكاميرا الخلفية: " + lastShootError;
@@ -915,7 +930,7 @@ public class GuardService extends Service implements SensorEventListener {
             Notification.Builder b = Build.VERSION.SDK_INT >= 26
                     ? new Notification.Builder(this, CHANNEL_ID)
                     : new Notification.Builder(this);
-            b.setContentTitle(count + " محاولات في آخر ١٠ دقايق")
+            b.setContentTitle(Util.ar(count) + " محاولات في آخر ١٠ دقايق")
                 .setContentText("افتح السجل تشوف التفاصيل")
                 .setSmallIcon(R.drawable.ic_notif)
                 .setContentIntent(pi)

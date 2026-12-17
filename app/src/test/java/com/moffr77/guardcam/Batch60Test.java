@@ -36,7 +36,8 @@ public class Batch60Test {
         Activity b = Robolectric.buildActivity(NotificationsActivity.class).setup().get();
         View btn2 = b.findViewById(R.id.btnFlushNotif);
         assertTrue("ظاهر وفيه معلّق", btn2.getVisibility() == View.VISIBLE);
-        assertTrue("بيقول العدد", ((android.widget.Button) btn2).getText().toString().contains("1"));
+        String t = ((android.widget.Button) btn2).getText().toString();
+        assertTrue("بيقول العدد بالأرقام العربية: " + t, t.contains("\u0661") && !t.matches(".*[0-9].*"));
         AttemptStore.clear(RuntimeEnvironment.getApplication());
     }
 }

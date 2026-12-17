@@ -3,7 +3,7 @@ package com.moffr77.guardcam;
 import android.app.Activity;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
-import android.widget.Switch;
+
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -69,11 +69,11 @@ public class DefaultsTest {
                 R.id.swVideo, R.id.swMotion, R.id.swCharger,
                 R.id.swShutdown, R.id.swRepeat, R.id.swSms, R.id.swAutoStart };
         for (int id : featureSwitches) {
-            Switch sw = (Switch) a.findViewById(id);
+            Toggle sw = (Toggle) a.findViewById(id);
             assertTrue("المفتاح لازم يبدأ مفتوح: " + id, sw != null && sw.isChecked());
         }
         // الاتنين دول أمنيين ومحتاجين كلمة مرور، فبيبدأوا مقفولين بقصد
-        assertEquals("قفل التطبيقات", false, ((Switch) a.findViewById(R.id.swAppLock)).isChecked());
+        assertEquals("قفل التطبيقات", false, ((Toggle) a.findViewById(R.id.swAppLock)).isChecked());
         assertTrue("سطر الشفافية", ((android.widget.TextView) a.findViewById(R.id.txtTransparency)).getText().toString().contains("الكاميرا الأمامية"));
     }
 
@@ -88,8 +88,8 @@ public class DefaultsTest {
         int n = 0;
         for (int i = 0; i < g.getChildCount(); i++) {
             Object c = g.getChildAt(i);
-            if (c instanceof Switch) {
-                if (((Switch) c).isChecked() == checked) n++;
+            if (c instanceof Toggle) {
+                if (((Toggle) c).isChecked() == checked) n++;
             } else if (c instanceof ViewGroup) {
                 n += walk((ViewGroup) c, checked);
             }

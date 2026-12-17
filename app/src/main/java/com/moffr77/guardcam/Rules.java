@@ -23,6 +23,7 @@ public final class Rules {
     public static boolean video(Prefs p) { return p.enabled() && !p.paused() && p.video(); }
     public static boolean photo(Prefs p) { return p.enabled() && !p.paused() && p.photo(); }
     public static boolean backCamera(Prefs p) { return p.enabled() && !p.paused() && p.photo() && p.backCamera(); }
+    public static boolean frontCamera(Prefs p) { return p.enabled() && !p.paused() && p.photo() && p.frontCamera(); }
     public static boolean clipMode(Prefs p) { return p.enabled() && !p.paused() && p.photo() && p.clipMode(); }
     public static boolean ambientAudio(Prefs p) { return p.enabled() && !p.paused() && p.audio() && p.ambientAudio(); }
     public static boolean location(Prefs p) { return p.enabled() && !p.paused() && p.location(); }

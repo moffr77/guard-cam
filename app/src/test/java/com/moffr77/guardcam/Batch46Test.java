@@ -52,7 +52,11 @@ public class Batch46Test {
         Activity a = Robolectric.buildActivity(NotificationsActivity.class).setup().get();
         LinearLayout filters = (LinearLayout) a.findViewById(R.id.notifFilters);
         assertNotNull(filters);
-        assertEquals("3 شرائح", 3, filters.getChildCount());
+        assertEquals("3 شرائح فرز", 3, filters.getChildCount());
+        LinearLayout sortBox = (LinearLayout) a.findViewById(R.id.notifSort);
+        assertNotNull(sortBox);
+        assertEquals("شريحة ترتيب واحدة", 1, sortBox.getChildCount());
+        assertEquals("الأحدث أولًا", ((android.widget.TextView) sortBox.getChildAt(0)).getText().toString());
         LinearLayout list = (LinearLayout) a.findViewById(R.id.notifList);
         assertEquals("الحدث ظاهر", 1, list.getChildCount());
         AttemptStore.clear(RuntimeEnvironment.getApplication());

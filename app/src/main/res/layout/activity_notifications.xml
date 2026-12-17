@@ -29,7 +29,7 @@
                 android:contentDescription="شعار التطبيق"
                 android:padding="6dp"
                 android:scaleType="centerInside"
-                android:src="@mipmap/ic_launcher" />
+                android:src="@drawable/ic_logo_shield" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -55,7 +55,7 @@
                     android:layout_marginTop="2dp"
                     android:gravity="right"
                     android:text="كل ما رصده التطبيق، بالوقت والحالة"
-                    android:textColor="@color/accent"
+                    android:textColor="@color/gold"
                     android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
@@ -71,6 +71,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:id="@+id/notifSort"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="start"
             android:orientation="horizontal" />
 
         <LinearLayout
@@ -101,32 +109,46 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/btn_dark"
             android:stateListAnimator="@null"
-            android:text="\u21ea ابعت المعلّق الآن"
-            android:textColor="@color/accent_light"
+            android:text="ابعت المعلّق الآن"
+            android:textColor="@color/gold"
             android:textSize="13sp"
             android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnReport"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_outline"
+            android:stateListAnimator="@null"
+            android:text="تصدير تقرير أمني"
+            android:textColor="@color/gold"
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/btnCleanOld"
             android:layout_width="match_parent"
             android:layout_height="46dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/btn_dark"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/btn_danger"
+            android:drawableStart="@drawable/ic_v_trash"
+            android:drawableTint="@color/accent"
+            android:drawablePadding="8dp"
             android:stateListAnimator="@null"
-            android:text="\ud83e\uddf9 امسح الأقدم من أسبوع"
-            android:textColor="@color/text_secondary"
+            android:text="امسح الأقدم من أسبوع"
+            android:textColor="@color/accent"
             android:textSize="13sp" />
 
         <Button
             android:id="@+id/btnNotifBack"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/btn_dark"
+            android:layout_height="44dp"
+            android:layout_marginTop="18dp"
+            android:background="@android:color/transparent"
             android:stateListAnimator="@null"
             android:text="رجوع"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp" />
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
 
         
     </LinearLayout>

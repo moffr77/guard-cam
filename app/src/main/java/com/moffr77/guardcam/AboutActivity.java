@@ -104,7 +104,7 @@ public class AboutActivity extends Activity {
         for (Attempt x : list) bytes += size(x.photoPath) + size(x.photoBackPath)
                 + size(x.videoPath) + size(x.audioPath);
         double mb = bytes / (1024.0 * 1024.0);
-        return list.size() + " حدث • " + String.format(java.util.Locale.US, "%.1f", mb) + " ميجابايت على الجهاز";
+        return Util.ar(list.size()) + " حدث • " + Util.ar(String.format(java.util.Locale.US, "%.1f", mb)) + " ميجابايت على الجهاز";
     }
 
     private static long size(String path) {

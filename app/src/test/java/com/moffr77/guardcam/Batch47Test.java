@@ -27,6 +27,8 @@ public class Batch47Test {
         LinearLayout filters = (LinearLayout) a.findViewById(R.id.notifFilters);
         assertNotNull(filters);
         assertEquals(3, filters.getChildCount());
+        LinearLayout sortBox = (LinearLayout) a.findViewById(R.id.notifSort);
+        assertEquals("الأحدث أولًا", ((android.widget.TextView) sortBox.getChildAt(0)).getText().toString());
         p.setNotifFilter("all");
     }
 }

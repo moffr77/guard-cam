@@ -9,6 +9,115 @@
 
     <LinearLayout
         android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/galleryGate"
+        android:layout_gravity="center_vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingStart="18dp"
+        android:paddingTop="42dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="26dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/chip_icon"
+            android:contentDescription="قفل"
+            android:padding="16dp"
+            android:src="@drawable/ic_v_lock"
+            android:tint="@color/gold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:text="المعرض مقفول"
+            android:textColor="@color/gold"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="افتح بالبصمة أو بكلمة المرور عشان تشوف الصور والفيديوهات"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnGateBio"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/btn_primary"
+            android:stateListAnimator="@null"
+            android:text="افتح بالبصمة"
+            android:textColor="#0B0B0E"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="start"
+            android:text="كلمة المرور"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/edGatePass"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/field_inset"
+            android:drawableStart="@drawable/ic_v_lock"
+            android:drawablePadding="10dp"
+            android:drawableTint="#7A6A6E"
+            android:gravity="center_vertical|start"
+            android:inputType="textPassword"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/btnGatePass"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_primary"
+            android:stateListAnimator="@null"
+            android:text="فتح بكلمة المرور"
+            android:textColor="#0B0B0E"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnGateBack"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="10dp"
+            android:background="@android:color/transparent"
+            android:stateListAnimator="@null"
+            android:text="رجوع"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/galleryBody"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingStart="18dp"
@@ -22,6 +131,20 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <TextView
+                android:id="@+id/chipGalleryLock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/chip_off"
+                android:paddingStart="18dp"
+                android:paddingTop="9dp"
+                android:paddingEnd="18dp"
+                android:paddingBottom="9dp"
+                android:text="قفل المعرض"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
             <ImageView
                 android:layout_width="46dp"
                 android:layout_height="46dp"
@@ -29,7 +152,7 @@
                 android:contentDescription="شعار التطبيق"
                 android:padding="8dp"
                 android:scaleType="centerInside"
-                android:src="@mipmap/ic_launcher" />
+                android:src="@drawable/ic_logo_shield" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -44,7 +167,7 @@
                     android:gravity="right"
                     android:letterSpacing="0.04"
                     android:text="الألبوم"
-                    android:textColor="@color/accent"
+                    android:textColor="@color/gold"
                     android:textSize="21sp"
                     android:textStyle="bold" />
 
@@ -65,6 +188,13 @@
             android:layout_height="1dp"
             android:layout_marginTop="16dp"
             android:background="@drawable/divider" />
+
+        <LinearLayout
+            android:id="@+id/galleryFilters"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal" />
 
         <LinearLayout
             android:id="@+id/grid"
@@ -105,5 +235,6 @@
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
+    </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -29,7 +29,7 @@
                 android:contentDescription="شعار التطبيق"
                 android:padding="8dp"
                 android:scaleType="centerInside"
-                android:src="@mipmap/ic_launcher" />
+                android:src="@drawable/ic_logo_shield" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -44,7 +44,7 @@
                     android:gravity="right"
                     android:letterSpacing="0.04"
                     android:text="تفاصيل المحاولة"
-                    android:textColor="@color/accent"
+                    android:textColor="@color/gold"
                     android:textSize="21sp"
                     android:textStyle="bold" />
 
@@ -109,7 +109,7 @@
                     android:background="@drawable/btn_outline"
                     android:stateListAnimator="@null"
                     android:text="مشاركة"
-                    android:textColor="@color/accent"
+                    android:textColor="@color/gold"
                     android:textSize="13sp" />
 
                 <Button
@@ -170,7 +170,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="right"
                 android:lineSpacingExtra="2dp"
-                android:textColor="@color/accent"
+                android:textColor="@color/gold"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -182,7 +182,7 @@
             android:layout_marginTop="12dp"
             android:background="@drawable/btn_dark"
             android:stateListAnimator="@null"
-            android:text="🗺 عرض صورة الخريطة (يتصل بخدمة خرائط خارجية)"
+            android:text="عرض صورة الخريطة (يتصل بخدمة خرائط خارجية)"
             android:textColor="@color/text_primary"
             android:textSize="13sp" />
 
@@ -204,7 +204,7 @@
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
             android:text="فتح المكان في الخرائط"
-            android:textColor="@color/accent"
+            android:textColor="@color/gold"
             android:textSize="13sp" />
 
         <!-- الوسائط والإجراءات -->
@@ -226,7 +226,7 @@
             android:layout_marginTop="8dp"
             android:background="@drawable/btn_dark"
             android:stateListAnimator="@null"
-            android:text="♪ تشغيل التسجيل الصوتي"
+            android:text="تشغيل التسجيل الصوتي"
             android:textColor="@color/text_primary"
             android:textSize="13sp" />
 
@@ -238,7 +238,7 @@
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
             android:text="إعادة الإرسال"
-            android:textColor="@color/accent"
+            android:textColor="@color/gold"
             android:textSize="13sp" />
 
         <Button
@@ -249,7 +249,7 @@
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
             android:text="مشاركة الحدث كنص"
-            android:textColor="@color/accent"
+            android:textColor="@color/gold"
             android:textSize="14sp" />
 
         <Button
@@ -260,7 +260,7 @@
             android:layout_marginBottom="6dp"
             android:background="@drawable/btn_dark"
             android:stateListAnimator="@null"
-            android:text="🗑 حذف المحاولة"
+            android:text="حذف المحاولة"
             android:textColor="@color/red"
             android:textSize="13sp" />
         <Button

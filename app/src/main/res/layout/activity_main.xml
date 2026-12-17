@@ -30,7 +30,7 @@
                 android:contentDescription="شعار التطبيق"
                 android:padding="6dp"
                 android:scaleType="centerInside"
-                android:src="@mipmap/ic_launcher" />
+                android:src="@drawable/ic_logo_shield" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -55,7 +55,7 @@
                     android:layout_marginTop="2dp"
                     android:gravity="right"
                     android:text="حماية ذكية.. أمان بلا حدود"
-                    android:textColor="@color/accent"
+                    android:textColor="@color/gold"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -75,10 +75,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/card_alert"
+            android:background="@drawable/card_warn"
             android:padding="14dp"
             android:text="لم يكتمل الإعداد: البريد الإلكتروني وكلمة المرور"
-            android:textColor="@color/accent_light"
+            android:textColor="@color/gold"
             android:textSize="13sp"
             android:visibility="gone" />
 
@@ -87,10 +87,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/card_alert"
+            android:background="@drawable/card_warn"
             android:padding="14dp"
             android:text="الحماية موقوفة مؤقتًا"
-            android:textColor="@color/accent_light"
+            android:textColor="@color/gold"
             android:textSize="13sp"
             android:visibility="gone" />
 
@@ -99,10 +99,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/card_alert"
+            android:background="@drawable/card_warn"
             android:padding="14dp"
-            android:text="النظام ممكن يوقف الحماية لتوفير البطارية — اضغط للسماح بالتشغيل الدائم"
-            android:textColor="@color/accent_light"
+            android:text="النظام ممكن يوقف الحماية لتوفير البطارية  اضغط للسماح بالتشغيل الدائم"
+            android:textColor="@color/gold"
             android:textSize="13sp"
             android:visibility="gone" />
 
@@ -113,9 +113,167 @@
             android:layout_marginTop="12dp"
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
-            android:text="📊 إحصائيات المحاولات"
-            android:textColor="@color/accent"
+            android:text="إحصائيات المحاولات"
+            android:textColor="@color/gold"
             android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/card"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="10dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginBottom="4dp"
+                    android:alpha="0.9"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_v_shield"
+                    android:tint="@color/gold" />
+
+                <TextView
+                    android:id="@+id/txtDashAttempts"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="٠"
+                    android:textColor="@color/text_primary"
+                    android:textSize="25sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtDashAttemptsLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="محاولة"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/card"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="10dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginBottom="4dp"
+                    android:alpha="0.9"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_v_photo"
+                    android:tint="@color/gold" />
+
+                <TextView
+                    android:id="@+id/txtDashPhotos"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="٠"
+                    android:textColor="@color/text_primary"
+                    android:textSize="25sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtDashPhotosLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="صورة"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/card"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="10dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginBottom="4dp"
+                    android:alpha="0.9"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_v_video"
+                    android:tint="@color/gold" />
+
+                <TextView
+                    android:id="@+id/txtDashVideos"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="٠"
+                    android:textColor="@color/text_primary"
+                    android:textSize="25sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtDashVideosLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="فيديو"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/card"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="10dp">
+
+                <ImageView
+                    android:id="@+id/imgDashLevel"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginBottom="4dp"
+                    android:alpha="0.95"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_v_warning"
+                    android:tint="@color/gold" />
+
+                <TextView
+                    android:id="@+id/txtDashLevel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="مستوى الأمان"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/cardHero"
@@ -168,7 +326,7 @@
                 android:paddingTop="6dp"
                 android:paddingEnd="12dp"
                 android:paddingBottom="6dp"
-                android:text="● غير نشِط"
+                android:text="غير نشِط"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
 
@@ -307,7 +465,7 @@
                 android:background="@drawable/btn_primary"
                 android:stateListAnimator="@null"
                 android:text="فتح السجل الكامل"
-                android:textColor="@color/on_accent"
+                android:textColor="#0B0B0E"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -330,8 +488,8 @@
                 android:layout_marginTop="8dp"
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
-                android:text="⏸ إيقاف مؤقت (ساعة)"
-                android:textColor="@color/accent_light"
+                android:text="إيقاف مؤقت (ساعة)"
+                android:textColor="@color/gold"
                 android:textSize="14sp"
                 android:visibility="gone" />
 
@@ -349,8 +507,8 @@
                     android:layout_weight="1"
                     android:background="@drawable/btn_outline"
                     android:stateListAnimator="@null"
-                    android:text="⌖ تحديد موقع الجهاز الآن"
-                    android:textColor="@color/accent"
+                    android:text="تحديد موقع الجهاز الآن"
+                    android:textColor="@color/gold"
                     android:textSize="13sp" />
 
                 <Button
@@ -361,7 +519,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/btn_dark"
                     android:stateListAnimator="@null"
-                    android:text="▶ تجربة التقاط صورة الآن"
+                    android:text="تجربة التقاط صورة الآن"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -381,7 +539,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
-                android:text="▦ كل الميزات"
+                android:text="كل الميزات"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp" />
 
@@ -394,7 +552,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
-                android:text="⌖ الخريطة"
+                android:text="الخريطة"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp" />
 
@@ -419,8 +577,8 @@
                 android:layout_weight="1"
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
-                android:text="▶ الشرح"
-                android:textColor="@color/accent"
+                android:text="الشرح"
+                android:textColor="@color/gold"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -429,12 +587,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/card_alert"
+            android:background="@drawable/card_warn"
             android:gravity="center"
             android:lineSpacingExtra="3dp"
             android:padding="14dp"
-            android:text="صورتك حلوة يا معلم 😎 — الصور اتحفظت واتبعتت"
-            android:textColor="@color/accent_light"
+            android:text="صورتك حلوة يا معلم  الصور اتحفظت واتبعتت"
+            android:textColor="@color/gold"
             android:textSize="13sp"
             android:visibility="gone" />
 
@@ -463,7 +621,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="حالة كل ميزة — يمكن تفعيلها أو إيقافها في أي وقت" />
+            android:text="حالة كل ميزة  يمكن تفعيلها أو إيقافها في أي وقت" />
 
         <LinearLayout
             android:id="@+id/featureGrid"
@@ -484,8 +642,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.03"
-                android:text="⌖ آخر موقع معروف"
-                android:textColor="@color/accent"
+                android:text="آخر موقع معروف"
+                android:textColor="@color/gold"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -540,7 +698,7 @@
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
                 android:text="منح كل الصلاحيات المطلوبة"
-                android:textColor="@color/accent"
+                android:textColor="@color/gold"
                 android:textSize="14sp" />
 
             <LinearLayout
@@ -577,7 +735,7 @@
                 android:layout_height="wrap_content"
                 android:padding="6dp"
                 android:text="إرسال المعلّق"
-                android:textColor="@color/accent"
+                android:textColor="@color/gold"
                 android:textSize="12sp"
                 android:visibility="gone" />
 
@@ -596,7 +754,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="كل حدث مُسجَّل — اضغط على أي حدث لعرض التفاصيل" />
+            android:text="كل حدث مُسجَّل  اضغط على أي حدث لعرض التفاصيل" />
 
         <EditText
             android:id="@+id/edSearch"
@@ -645,7 +803,7 @@
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
             android:text="عرض المزيد"
-            android:textColor="@color/accent"
+            android:textColor="@color/gold"
             android:textSize="14sp"
             android:visibility="gone" />
 
@@ -669,8 +827,8 @@
             android:layout_marginTop="18dp"
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
-            android:text="فحص شامل — التأكد من عمل كل الميزات"
-            android:textColor="@color/accent"
+            android:text="فحص شامل  التأكد من عمل كل الميزات"
+            android:textColor="@color/gold"
             android:textSize="14sp" />
 
         <TextView
@@ -681,7 +839,7 @@
             android:background="@drawable/card"
             android:lineSpacingExtra="2dp"
             android:padding="12dp"
-            android:text="الفحص التلقائي: لم يُنفَّذ بعد — اضغط هنا لفتح الفحص الشامل"
+            android:text="الفحص التلقائي: لم يُنفَّذ بعد  اضغط هنا لفتح الفحص الشامل"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -700,7 +858,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
-                android:text="▤ الألبوم (صور وفيديو)"
+                android:text="الألبوم (صور وفيديو)"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -713,7 +871,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
-                android:text="↓ تصدير السجل"
+                android:text="تصدير السجل"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -725,8 +883,8 @@
                 android:layout_weight="1"
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
-                android:text="⚙ الإعدادات"
-                android:textColor="@color/accent"
+                android:text="الإعدادات"
+                android:textColor="@color/gold"
                 android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>

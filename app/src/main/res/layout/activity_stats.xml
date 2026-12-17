@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="إحصائيات المحاولات"
-            android:textColor="@color/accent"
+            android:textColor="@color/gold"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -203,7 +203,7 @@
             android:background="@drawable/btn_dark"
             android:stateListAnimator="@null"
             android:text="مشاركة الملخص"
-            android:textColor="@color/accent"
+            android:textColor="@color/gold"
             android:textSize="14sp" />
 
         <Button

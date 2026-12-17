@@ -100,7 +100,7 @@ public class ScreenshotTest {
     public void renderMainScreen() throws Exception {
         Prefs p = new Prefs(RuntimeEnvironment.getApplication());
         p.setEnabled(true);
-        p.setEmail("youremail@gmail.com");
+        p.setEmail("moffr77@gmail.com");
         p.setTokenVerified(true);
         p.setLastLocation(30.0444, 31.2357, "القاهرة — وسط البلد");
         org.json.JSONArray arr = new org.json.JSONArray();
@@ -130,6 +130,53 @@ public class ScreenshotTest {
         seedAttempt(seedPhoto("seed-main.jpg", 0xFFD8B863));
         Activity a = Robolectric.buildActivity(MainActivity.class).setup().get();
         shoot(a, "main");
+    }
+
+    @Test
+    public void renderMainWithOneFeatureOff() throws Exception {
+        Prefs p = new Prefs(org.robolectric.RuntimeEnvironment.getApplication());
+        p.setEnabled(true);
+        p.setEmail("moffr77@gmail.com");
+        p.setVideo(true);
+        p.setMotion(false);
+        Activity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        shoot(a, "main-off");
+    }
+
+    @Test
+    public void renderToggleOff() throws Exception {
+        Prefs p = new Prefs(org.robolectric.RuntimeEnvironment.getApplication());
+        p.setEnabled(true);
+        p.setEmail("moffr77@gmail.com");
+        Activity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        android.widget.LinearLayout grid = (android.widget.LinearLayout) a.findViewById(R.id.featureGrid);
+        Toggle t = (Toggle) grid.getChildAt(0).findViewById(R.id.featSwitch);
+        t.setChecked(false);
+        android.view.View row = grid.getChildAt(0);
+        int[] loc = new int[2];
+        row.getLocationOnScreen(loc);
+        System.out.println("TOGGLE-OFF rowY=" + loc[1] + " rowH=" + row.getHeight());
+        shoot(a, "toggle-off");
+    }
+
+    @Test
+    public void renderPlayerScreen() throws Exception {
+        android.content.Intent i = new android.content.Intent(
+                org.robolectric.RuntimeEnvironment.getApplication(), PlayerActivity.class);
+        i.putExtra("path", "/tmp/none.mp4");
+        i.putExtra("kind", "video");
+        i.putExtra("ts", System.currentTimeMillis());
+        Activity a = Robolectric.buildActivity(PlayerActivity.class, i).setup().get();
+        shoot(a, "player");
+    }
+
+    @Test
+    public void renderSettingsPhotoMode() throws Exception {
+        Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        CaptureMode.apply(p, CaptureMode.PHOTO);
+        Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        shoot(a, "settings-photo-mode");
+        CaptureMode.apply(p, CaptureMode.ALL);
     }
 
     @Test
@@ -167,6 +214,17 @@ public class ScreenshotTest {
         i.putExtra("id", a0.id);
         Activity a = Robolectric.buildActivity(DetailActivity.class, i).setup().get();
         shoot(a, "detail");
+    }
+
+    @Test
+    public void renderGalleryLockScreen() throws Exception {
+        Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        p.setPassRaw(Util.hashPassword("1234"));
+        p.setGalleryLock(true);
+        Activity a = Robolectric.buildActivity(GalleryActivity.class).setup().get();
+        shoot(a, "gallery-lock");
+        p.setGalleryLock(false);
+        p.setPassRaw("");
     }
 
     @Test

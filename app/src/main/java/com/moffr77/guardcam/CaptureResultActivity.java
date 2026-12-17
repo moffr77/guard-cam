@@ -69,7 +69,7 @@ public class CaptureResultActivity extends Activity {
             boolean sent = "sent".equals(a.status);
             state.setText(sent ? "تم حفظ الصور وإرسالها بنجاح" : ("تم حفظ الصور — " + Queue.statusText(a)));
             if (hasPhoto) {
-                praise.setText("صورتك حلوة يا معلم 😎");
+                praise.setText("صورتك حلوة يا معلم");
                 praise.setVisibility(View.VISIBLE);
             }
         }

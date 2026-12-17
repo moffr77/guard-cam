@@ -99,6 +99,8 @@ public final class AttemptStore {
     public static void deleteFiles(Attempt a) {
         try { if (a.photoPath != null && a.photoPath.length() > 0) new File(a.photoPath).delete(); } catch (Throwable t) { }
         try { if (a.photoBackPath != null && a.photoBackPath.length() > 0) new File(a.photoBackPath).delete(); } catch (Throwable t) { }
+        try { if (a.photoPath2 != null && a.photoPath2.length() > 0) new File(a.photoPath2).delete(); } catch (Throwable t) { }
+        try { if (a.photoPath3 != null && a.photoPath3.length() > 0) new File(a.photoPath3).delete(); } catch (Throwable t) { }
         try { if (a.videoPath != null && a.videoPath.length() > 0) new File(a.videoPath).delete(); } catch (Throwable t) { }
         try { if (a.audioPath != null && a.audioPath.length() > 0) new File(a.audioPath).delete(); } catch (Throwable t) { }
     }
