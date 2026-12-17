@@ -63,6 +63,7 @@ public class Batch84Test {
         long now = System.currentTimeMillis();
         for (int i = 0; i < n; i++) {
             Attempt a = make("b84-" + i, now - i * 60000L, i % 2 == 0 ? "unlock" : "power");
+            a.status = i == 0 ? "sent" : (i == 1 ? "failed" : "pending");
             AttemptStore.add(RuntimeEnvironment.getApplication(), a);
             list.add(a);
         }

@@ -37,20 +37,26 @@ public final class SecurityReport {
         SimpleDateFormat day = new SimpleDateFormat("dd/MM/yyyy HH:mm", Util.AR_LOCALE);
         sb.append("تقرير أمني — كاشف اللصوص\n");
         sb.append("اتولد في: ").append(day.format(new Date(now))).append('\n');
-        int total = list == null ? 0 : list.size();
+        int total = 0;
+        if (list != null) for (int i = 0; i < list.size(); i++) if (list.get(i) != null) total++;
         sb.append("إجمالي الأحداث: ").append(Util.ar(total)).append('\n');
         if (total == 0) {
+            sb.append("اتبعتت: \u0660 • لسه: \u0660 • فشلت: \u0660\n");
             sb.append("\nمفيش أحداث مسجّلة لحد دلوقتي.\n");
             return sb.toString();
         }
 
-        int sent = 0, waiting = 0, withPhoto = 0, withVideo = 0, withAudio = 0, withLoc = 0, noLoc = 0;
+        int sent = 0, waiting = 0, failed = 0, other = 0;
+        int withPhoto = 0, withVideo = 0, withAudio = 0, withLoc = 0, noLoc = 0;
         long first = Long.MAX_VALUE, last = 0L;
         java.util.Map<String, Integer> byType = new java.util.LinkedHashMap<String, Integer>();
         for (int i = 0; i < total; i++) {
             Attempt a = list.get(i);
             if (a == null) continue;
-            if ("sent".equals(a.status) || "sms".equals(a.status)) sent++; else waiting++;
+            if ("sent".equals(a.status) || "sms".equals(a.status)) sent++;
+            else if ("pending".equals(a.status)) waiting++;
+            else if ("failed".equals(a.status)) failed++;
+            else other++;
             if (a.photoPath != null && a.photoPath.length() > 0) withPhoto++;
             if (a.videoPath != null && a.videoPath.length() > 0) withVideo++;
             if (a.audioPath != null && a.audioPath.length() > 0) withAudio++;
@@ -62,7 +68,15 @@ public final class SecurityReport {
             Integer c = byType.get(label);
             byType.put(label, c == null ? 1 : c + 1);
         }
-        sb.append("اتبعتت: ").append(Util.ar(sent)).append(" • لسه: ").append(Util.ar(waiting)).append('\n');
+        sb.append("اتبعتت: ").append(Util.ar(sent))
+          .append(" • لسه: ").append(Util.ar(waiting))
+          .append(" • فشلت: ").append(Util.ar(failed)).append('\n');
+        if (other > 0) sb.append("حالة غير معروفة: ").append(Util.ar(other)).append('\n');
+        if (failed > 0) {
+            sb.append("تحذير: ")
+              .append(Util.span(failed, "حدث واحد مابعتش", "حدثين مابعتوش", "أحداث مابعتتش", "حدث مابعتش"))
+              .append(" — راجع السجل\n");
+        }
         sb.append("صور: ").append(Util.ar(withPhoto))
           .append(" • فيديو: ").append(Util.ar(withVideo))
           .append(" • صوت: ").append(Util.ar(withAudio))

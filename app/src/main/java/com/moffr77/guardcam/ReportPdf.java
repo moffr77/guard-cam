@@ -8,7 +8,11 @@ import android.graphics.Typeface;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextDirectionHeuristics;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextPaint;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -49,8 +53,9 @@ public class ReportPdf {
         body.setTextSize(12f);
         body.setColor(0xFF1A1A1F);
         int width = W - MARGIN * 2;
+        CharSequence styled = colorWarnings(text);
         StaticLayout layout = StaticLayout.Builder
-                .obtain(text, 0, text.length(), body, width)
+                .obtain(styled, 0, styled.length(), body, width)
                 .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                 .setTextDirection(TextDirectionHeuristics.RTL)
                 .setLineSpacing(4f, 1f)
@@ -227,5 +232,21 @@ public class ReportPdf {
         }
         d.end();
         return o.toByteArray();
+    }
+
+    /** سطور «تحذير:» بتتلوّن كهرماني عشان تبان في وسط التقرير. */
+    private static CharSequence colorWarnings(String text) {
+        SpannableString sp = new SpannableString(text);
+        int at = 0;
+        while (true) {
+            int i = text.indexOf("تحذير:", at);
+            if (i < 0) break;
+            int end = text.indexOf('\n', i);
+            if (end < 0) end = text.length();
+            sp.setSpan(new ForegroundColorSpan(0xFFB8860B), i, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sp.setSpan(new StyleSpan(Typeface.BOLD), i, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            at = end;
+        }
+        return sp;
     }
 }
