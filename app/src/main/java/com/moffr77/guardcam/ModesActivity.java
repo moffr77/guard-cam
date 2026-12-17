@@ -39,15 +39,14 @@ public class ModesActivity extends Activity {
         render();
     }
 
-    /** صف لكل يوم: «مفيش» أو وضع + من–إلى. */
+    /** صف لكل يوم: شارة واحدة بتقلب مفيش → أساسي → مشدّد → موفّر. */
     private void renderSchedule() {
         scheduleRows.removeAllViews();
-        final int nowMin = Schedule.minutesOf(java.util.Calendar.getInstance());
-        scheduleNote.setText("كل يوم تقدر تحدد وضع وفترة. الفترة اللي بتعدّي نص الليل (زي ١٠ م لـ ٦ ص) بتتحسب على اليوم اللي بدأت فيه.");
+        scheduleNote.setText("دوس على الشارة بدل الحالة. الأيام اللي مش متظبطة بتشتغل على الأساسي.");
 
         for (int d = 0; d < 7; d++) {
             final int day = d;
-            int mode = prefs.schMode(day);
+            final int mode = prefs.schMode(day);
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
             card.setBackgroundResource(R.drawable.card);
@@ -69,27 +68,23 @@ public class ModesActivity extends Activity {
             name.setTypeface(name.getTypeface(), android.graphics.Typeface.BOLD);
             top.addView(name, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-            if (mode < 0) {
-                TextView off = chip("مفيش", false);
-                off.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) { Schedule.enable(prefs, day); render(); }
-                });
-                top.addView(off);
-                card.addView(top);
-            } else {
-                TextView modeChip = chip(ProtectionModes.label(mode), true);
-                modeChip.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) {
-                        int cur = prefs.schMode(day);
-                        int next = cur == ProtectionModes.BASIC ? ProtectionModes.STRICT
-                                : (cur == ProtectionModes.STRICT ? ProtectionModes.SAVER : ProtectionModes.BASIC);
-                        prefs.setSchMode(day, next);
-                        render();
-                    }
-                });
-                top.addView(modeChip);
-                card.addView(top);
+            TextView badge = badge(mode >= 0 ? ProtectionModes.label(mode) : "مفيش", mode >= 0);
+            badge.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    int cur = prefs.schMode(day);
+                    int next = cur < 0 ? ProtectionModes.BASIC
+                            : (cur == ProtectionModes.BASIC ? ProtectionModes.STRICT
+                            : (cur == ProtectionModes.STRICT ? ProtectionModes.SAVER : Schedule.NONE));
+                    if (next < 0) Schedule.disable(prefs, day);
+                    else if (cur < 0) Schedule.enable(prefs, day);
+                    else prefs.setSchMode(day, next);
+                    render();
+                }
+            });
+            top.addView(badge);
+            card.addView(top);
 
+            if (mode >= 0) {
                 LinearLayout times = new LinearLayout(this);
                 times.setOrientation(LinearLayout.HORIZONTAL);
                 LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
@@ -110,33 +105,38 @@ public class ModesActivity extends Activity {
                 to.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) { pickTime(day, false); }
                 });
-                LinearLayout.LayoutParams tlp2 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-                tlp2.setMarginEnd(6);
-                to.setLayoutParams(tlp2);
+                to.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
                 times.addView(to);
 
-                TextView clear = chip("مفيش", false);
-                clear.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) { Schedule.disable(prefs, day); render(); }
-                });
-                times.addView(clear);
                 card.addView(times);
+            }
 
-                // سطر صغير يقول الفترة دي بتغطي إيه النهارده
-                if (day == Schedule.dayIndex(java.util.Calendar.getInstance())) {
-                    TextView hint = new TextView(this);
-                    hint.setTextSize(11);
-                    hint.setTextColor(0xFFD4AF37);
-                    hint.setText("النهارده");
-                    LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                    hlp.topMargin = (int) (6 * getResources().getDisplayMetrics().density);
-                    hint.setLayoutParams(hlp);
-                    card.addView(hint);
-                }
+            if (day == Schedule.dayIndex(java.util.Calendar.getInstance())) {
+                TextView hint = new TextView(this);
+                hint.setTextSize(11);
+                hint.setTextColor(0xFFD4AF37);
+                hint.setText("النهارده");
+                LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                hlp.topMargin = (int) (6 * getResources().getDisplayMetrics().density);
+                hint.setLayoutParams(hlp);
+                card.addView(hint);
             }
             scheduleRows.addView(card);
         }
+    }
+
+    /** شارة الوضع: حبّة مدوّرة، مش دايرة. */
+    private TextView badge(String text, boolean on) {
+        TextView v = new TextView(this);
+        v.setText(text);
+        v.setTextSize(13);
+        v.setGravity(Gravity.CENTER);
+        int px = (int) (12 * getResources().getDisplayMetrics().density);
+        v.setPadding(px, 6, px, 6);
+        v.setBackgroundResource(on ? R.drawable.chip_on : R.drawable.chip_off);
+        v.setTextColor(on ? Color.parseColor("#1A0303") : Color.parseColor("#B0A4A4"));
+        return v;
     }
 
     private TextView chip(String text, boolean on) {

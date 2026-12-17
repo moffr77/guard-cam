@@ -158,21 +158,47 @@ public class Batch96Test {
         assertNoDeadButtons(act.getWindow().getDecorView());
     }
 
-    @Test public void tappingNoEnablesTheDayAndTappingModeCycles() {
+    @Test public void badgeCyclesThroughAllFourStates() {
         Activity act = Robolectric.buildActivity(ModesActivity.class).create().start().resume().get();
-        ViewGroup rows = act.findViewById(R.id.scheduleRows);
-        ViewGroup sat = (ViewGroup) rows.getChildAt(0);
-        View no = ((ViewGroup) sat.getChildAt(0)).getChildAt(1);
-        no.performClick();
+        assertEquals(Schedule.NONE, prefs().schMode(0));
+        ViewGroup row = (ViewGroup) ((ViewGroup) act.findViewById(R.id.scheduleRows)).getChildAt(0);
+        assertEquals("اليوم مفيش: سطر واحد بس", 1, row.getChildCount());
+        TextView badge = (TextView) ((ViewGroup) row.getChildAt(0)).getChildAt(1);
+        assertEquals("مفيش", badge.getText().toString());
+        badge.performClick();
         assertEquals(ProtectionModes.BASIC, prefs().schMode(0));
-        // بعد التفعيل الصف بقى فيه شريحة الوضع
-        ViewGroup sat2 = (ViewGroup) ((ViewGroup) act.findViewById(R.id.scheduleRows)).getChildAt(0);
-        ViewGroup top2 = (ViewGroup) sat2.getChildAt(0);
-        View modeChip = top2.getChildAt(1);
-        modeChip.performClick();
+        row = (ViewGroup) ((ViewGroup) act.findViewById(R.id.scheduleRows)).getChildAt(0);
+        // بقى فيه سطر تاني للوقت
+        assertTrue("لازم تظهر خانات الوقت", row.getChildCount() >= 2);
+        badge = (TextView) ((ViewGroup) row.getChildAt(0)).getChildAt(1);
+        assertEquals("أساسي", badge.getText().toString());
+        badge.performClick();
         assertEquals(ProtectionModes.STRICT, prefs().schMode(0));
-        modeChip.performClick();
+        badge = (TextView) ((ViewGroup) ((ViewGroup) ((ViewGroup) act.findViewById(R.id.scheduleRows)).getChildAt(0)).getChildAt(0)).getChildAt(1);
+        badge.performClick();
         assertEquals(ProtectionModes.SAVER, prefs().schMode(0));
+        badge = (TextView) ((ViewGroup) ((ViewGroup) ((ViewGroup) act.findViewById(R.id.scheduleRows)).getChildAt(0)).getChildAt(0)).getChildAt(1);
+        badge.performClick();
+        assertEquals("الدورة بترجع لـ«مفيش»", Schedule.NONE, prefs().schMode(0));
+    }
+
+    @Test public void unsetDaysFallBackToBasicAndNothingIsWritten() {
+        Prefs p = prefs();
+        p.setEnabled(true);
+        p.setVideo(false);
+        p.setModeManual(-1);
+        // السبت ١٠ م → ٦ ص مشدّد
+        p.setSchMode(0, ProtectionModes.STRICT);
+        p.setSchStart(0, 22 * 60);
+        p.setSchEnd(0, 6 * 60);
+
+        // ساعة محاكاة: السبت ١٠:٠٥ م
+        assertEquals(ProtectionModes.STRICT, ProtectionModes.active(p, at(0, 22, 5)));
+        // ساعة محاكاة: السبت ٩:٠٠ ص → مفيش جدولة → الأساسي
+        assertEquals(ProtectionModes.BASIC, ProtectionModes.active(p, at(0, 9, 0)));
+        // ومفيش أي كتابة في إعدادات المستخدم
+        assertEquals(-1, p.modeManual());
+        assertFalse("الفيديو المخزّن ممنوع يتغيّر", p.video());
     }
 
     @Test public void scheduleSurvivesAcrossDayBoundaryInStatusLine() {
