@@ -941,7 +941,7 @@ public class GuardService extends Service implements SensorEventListener {
                     return;
                 }
             }
-            SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.US);
+            SimpleDateFormat f = new SimpleDateFormat("HH:mm", Util.AR_LOCALE);
             String when = f.format(new Date(a.ts));
             String place = a.address == null || a.address.length() == 0
                     ? (a.hasLoc ? String.format(Locale.US, "%.5f, %.5f", a.lat, a.lon) : "مكان غير معروف")

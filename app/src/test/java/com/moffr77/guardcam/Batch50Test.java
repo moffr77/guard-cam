@@ -57,7 +57,8 @@ public class Batch50Test {
         list.add(a);
         Stats s = Stats.of(list, System.currentTimeMillis());
         String txt = StatsActivity.summary(s);
-        assertTrue("فيه النهاردة: " + txt, txt.contains("النهاردة: 1"));
+        assertTrue("فيه النهاردة: " + txt, txt.contains("النهاردة: ١"));
+        assertFalse("مفيش أرقام إنجليزية في الملخص: " + txt, txt.matches(".*[0-9].*"));
         assertFalse(txt.contains("null"));
     }
 }

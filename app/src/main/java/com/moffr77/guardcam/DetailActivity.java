@@ -75,7 +75,7 @@ public class DetailActivity extends Activity {
         Button btnResend = (Button) findViewById(R.id.btnResend);
         Button btnDelete = (Button) findViewById(R.id.btnDelete);
 
-        SimpleDateFormat fmt = new SimpleDateFormat("EEEE dd/MM/yyyy  HH:mm:ss", Locale.US);
+        SimpleDateFormat fmt = new SimpleDateFormat("EEEE dd/MM/yyyy  HH:mm:ss", Util.AR_LOCALE);
         time.setText(MainActivity.typeLabel(attempt.type) + "\n" + fmt.format(new Date(attempt.ts)));
         if (attempt.note != null && attempt.note.length() > 0) {
             place.setText(attempt.note);

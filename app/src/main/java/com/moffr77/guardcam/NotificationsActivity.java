@@ -174,7 +174,7 @@ public class NotificationsActivity extends Activity {
         TextView empty = (TextView) findViewById(R.id.txtNotifEmpty);
         if (list == null || empty == null) return;
         list.removeAllViews();
-        SimpleDateFormat fmt = new SimpleDateFormat("dd/MM  HH:mm", Locale.US);
+        SimpleDateFormat fmt = new SimpleDateFormat("dd/MM  HH:mm", Util.AR_LOCALE);
         int dp = (int) getResources().getDisplayMetrics().density;
 
         List<Attempt> all = AttemptStore.load(this);

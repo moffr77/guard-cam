@@ -436,10 +436,10 @@ public class SettingsActivity extends Activity {
                 if (("sent".equals(a.status) || "sms".equals(a.status)) && a.ts > lastSent) lastSent = a.ts;
             }
             String backup = p.lastBackupAt() > 0
-                    ? new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.US).format(new java.util.Date(p.lastBackupAt()))
+                    ? new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", Util.AR_LOCALE).format(new java.util.Date(p.lastBackupAt()))
                     : "مفيش نسخة احتياطية بعد";
             String sent = lastSent > 0
-                    ? new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.US).format(new java.util.Date(lastSent))
+                    ? new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", Util.AR_LOCALE).format(new java.util.Date(lastSent))
                     : "مفيش إرسال ناجح بعد";
             t.setText(list.size() + " حدث • " + String.format(java.util.Locale.US, "%.1f", bytes / (1024.0 * 1024.0))
                     + " ميجابايت\nآخر نسخة احتياطية: " + backup + "\nآخر إرسال ناجح: " + sent);

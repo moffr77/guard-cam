@@ -10,6 +10,26 @@ import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
 public final class Util {
+
+    /** لوكيل عربي: بيطلّع الأرقام والتواريخ بالأرقام العربية ٠١٢٣٤٥٦٧٨٩. */
+    public static final java.util.Locale AR_LOCALE = new java.util.Locale("ar", "EG");
+
+    /** بيحوّل أي أرقام إنجليزية في النص لأرقام عربية. */
+    public static String ar(String s) {
+        if (s == null) return "";
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= '0' && c <= '9') b.append((char) ('\u0660' + (c - '0')));
+            else b.append(c);
+        }
+        return b.toString();
+    }
+
+    public static String ar(long n) {
+        return ar(String.valueOf(n));
+    }
+
     private Util() { }
 
     public static boolean validEmail(String e) {

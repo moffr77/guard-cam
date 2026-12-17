@@ -31,6 +31,7 @@ public final class AttemptFilter {
             char c = t.charAt(i);
             if (c >= 0x064B && c <= 0x0652) continue; // التشكيل
             if (c == 0x0640) continue;                // التطويل
+            if (c >= '\u0660' && c <= '\u0669') c = (char) ('0' + (c - '\u0660')); // أرقام عربية → إنجليزية للبحث
             if (c == 'أ' || c == 'إ' || c == 'آ' || c == 'ٱ') c = 'ا';
             else if (c == 'ى') c = 'ي';
             else if (c == 'ة') c = 'ه';
@@ -62,7 +63,7 @@ public final class AttemptFilter {
 
     public static String dateText(long ts) {
         try {
-            return new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date(ts));
+            return new SimpleDateFormat("yyyy-MM-dd HH:mm", Util.AR_LOCALE).format(new Date(ts));
         } catch (Throwable t) {
             return "";
         }

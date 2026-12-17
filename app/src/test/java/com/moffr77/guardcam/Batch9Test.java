@@ -33,9 +33,9 @@ public class Batch9Test {
 
         Stats s = Stats.of(list, now);
         String txt = StatsActivity.summary(s);
-        assertTrue(txt.contains("كل الأحداث: 1"));
-        assertTrue(txt.contains("آخر ٧ أيام: 1"));
-        assertTrue(txt.contains("اتبعتت: 1"));
+        assertTrue(txt.contains("كل الأحداث: ١"));
+        assertTrue(txt.contains("آخر ٧ أيام: ١"));
+        assertTrue(txt.contains("اتبعتت: ١"));
         assertTrue("فيها سطر المتوسط", txt.contains("المتوسط اليومي"));
     }
 

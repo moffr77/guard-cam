@@ -24,18 +24,18 @@ public class StatsActivity extends Activity {
         List<Attempt> list = AttemptStore.load(this);
         Stats s = Stats.of(list, System.currentTimeMillis());
 
-        ((TextView) findViewById(R.id.txtStatTotal)).setText(String.valueOf(s.total));
-        ((TextView) findViewById(R.id.txtStatMonth)).setText(String.valueOf(s.thisMonth));
-        ((TextView) findViewById(R.id.txtStatWeek)).setText(String.valueOf(s.last7));
-        ((TextView) findViewById(R.id.txtStatSent)).setText("اتبعتت: " + s.sent);
-        ((TextView) findViewById(R.id.txtStatWaiting)).setText("مش متبعتة: " + s.waiting);
-        ((TextView) findViewById(R.id.txtStatPrev)).setText("الشهر اللي فات: " + s.prevMonth
-                + " • المتوسط اليومي: " + String.format(java.util.Locale.US, "%.1f", s.perDay));
-        ((TextView) findViewById(R.id.txtStatToday)).setText("النهاردة: " + s.days[6]
-                + " • آخر ٧ أيام: " + s.last7);
+        ((TextView) findViewById(R.id.txtStatTotal)).setText(Util.ar(s.total));
+        ((TextView) findViewById(R.id.txtStatMonth)).setText(Util.ar(s.thisMonth));
+        ((TextView) findViewById(R.id.txtStatWeek)).setText(Util.ar(s.last7));
+        ((TextView) findViewById(R.id.txtStatSent)).setText("اتبعتت: " + Util.ar(s.sent));
+        ((TextView) findViewById(R.id.txtStatWaiting)).setText("مش متبعتة: " + Util.ar(s.waiting));
+        ((TextView) findViewById(R.id.txtStatPrev)).setText("الشهر اللي فات: " + Util.ar(s.prevMonth)
+                + " • المتوسط اليومي: " + Util.ar(String.format(java.util.Locale.US, "%.1f", s.perDay)));
+        ((TextView) findViewById(R.id.txtStatToday)).setText("النهاردة: " + Util.ar(s.days[6])
+                + " • آخر ٧ أيام: " + Util.ar(s.last7));
         ((TextView) findViewById(R.id.txtStatHour)).setText(s.busiestHour < 0
                 ? "مفيش ساعة أغلب من غيرها لسه"
-                : "أكتر ساعة فيها محاولات: " + two(s.busiestHour) + ":00");
+                : "أكتر ساعة فيها محاولات: " + Util.ar(two(s.busiestHour)) + ":00");
 
         if (s.total == 0) {
             TextView hour = (TextView) findViewById(R.id.txtStatHour);
@@ -63,16 +63,17 @@ public class StatsActivity extends Activity {
 
     /** ملخص نصي للمشاركة. */
     public static String summary(Stats s) {
-        String hour = s.busiestHour < 0 ? "مفيش" : String.format(java.util.Locale.US, "%02d:00", s.busiestHour);
+        String hour = s.busiestHour < 0 ? "مفيش"
+                : Util.ar(String.format(java.util.Locale.US, "%02d:00", s.busiestHour));
         return "إحصائيات كاشف اللصوص\n"
-                + "كل الأحداث: " + s.total + "\n"
-                + "هذا الشهر: " + s.thisMonth + "\n"
-                + "الشهر اللي فات: " + s.prevMonth + "\n"
-                + "النهاردة: " + s.days[6] + "\n"
-                + "آخر ٧ أيام: " + s.last7 + "\n"
-                + "المتوسط اليومي: " + String.format(java.util.Locale.US, "%.1f", s.perDay) + "\n"
+                + "كل الأحداث: " + Util.ar(s.total) + "\n"
+                + "هذا الشهر: " + Util.ar(s.thisMonth) + "\n"
+                + "الشهر اللي فات: " + Util.ar(s.prevMonth) + "\n"
+                + "النهاردة: " + Util.ar(s.days[6]) + "\n"
+                + "آخر ٧ أيام: " + Util.ar(s.last7) + "\n"
+                + "المتوسط اليومي: " + Util.ar(String.format(java.util.Locale.US, "%.1f", s.perDay)) + "\n"
                 + "أكتر ساعة: " + hour + "\n"
-                + "اتبعتت: " + s.sent + " • في الانتظار: " + s.waiting;
+                + "اتبعتت: " + Util.ar(s.sent) + " • في الانتظار: " + Util.ar(s.waiting);
     }
 
     private void buildBars(Stats s) {
@@ -112,7 +113,7 @@ public class StatsActivity extends Activity {
             col.addView(t);
 
             TextView n = new TextView(this);
-            n.setText(String.valueOf(s.days[i]));
+            n.setText(Util.ar(s.days[i]));
             n.setTextSize(9);
             n.setTextColor(Color.parseColor("#F7F2F3"));
             n.setGravity(Gravity.CENTER);

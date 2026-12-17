@@ -97,7 +97,7 @@ public class GalleryActivity extends Activity {
             countLine.setText(sb.toString());
         }
 
-        SimpleDateFormat fmt = new SimpleDateFormat("dd/MM HH:mm", Locale.US);
+        SimpleDateFormat fmt = new SimpleDateFormat("dd/MM HH:mm", Util.AR_LOCALE);
         LinearLayout row = null;
         LayoutInflater inf = LayoutInflater.from(this);
         for (int i = 0; i < cells.size(); i++) {

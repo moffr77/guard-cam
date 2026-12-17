@@ -471,7 +471,7 @@ public class MainActivity extends Activity {
 
         long ts = prefs.lastLocTs();
         if (ts > 0) {
-            SimpleDateFormat f = new SimpleDateFormat("dd/MM HH:mm", Locale.US);
+            SimpleDateFormat f = new SimpleDateFormat("dd/MM HH:mm", Util.AR_LOCALE);
             String addr = prefs.lastAddr();
             String where = addr != null && addr.length() > 0 ? addr
                     : String.format(Locale.US, "%.5f, %.5f", prefs.lastLat(), prefs.lastLon());
@@ -687,7 +687,7 @@ public class MainActivity extends Activity {
         boolean yesterday = today.get(java.util.Calendar.YEAR) == day.get(java.util.Calendar.YEAR)
                 && today.get(java.util.Calendar.DAY_OF_YEAR) == day.get(java.util.Calendar.DAY_OF_YEAR);
         if (yesterday) return "أمس";
-        return new SimpleDateFormat("dd/MM/yyyy", Locale.US).format(new java.util.Date(ts));
+        return new SimpleDateFormat("dd/MM/yyyy", Util.AR_LOCALE).format(new java.util.Date(ts));
     }
 
     /** «التنبيهات تصل إلى بريدك • شغالة من ٣ ساعات». */
@@ -918,7 +918,7 @@ public class MainActivity extends Activity {
         }
         txtEmpty.setVisibility(View.GONE);
         LayoutInflater inf = LayoutInflater.from(this);
-        SimpleDateFormat fmt = new SimpleDateFormat("dd/MM  HH:mm", Locale.US);
+        SimpleDateFormat fmt = new SimpleDateFormat("dd/MM  HH:mm", Util.AR_LOCALE);
         String lastGroup = "";
         for (int i = 0; i < shown.size(); i++) {
             final Attempt a = shown.get(i);
