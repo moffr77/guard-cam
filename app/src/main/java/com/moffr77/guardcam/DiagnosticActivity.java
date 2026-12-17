@@ -101,7 +101,8 @@ public class DiagnosticActivity extends Activity {
         top.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView mark = new TextView(this);
-        mark.setTextSize(17);
+        mark.setTextSize(12);
+        mark.setPadding(dp(8), 0, 0, 0);
         top.addView(mark);
         card.addView(top);
 
@@ -141,14 +142,15 @@ public class DiagnosticActivity extends Activity {
 
     private void paint(Row r, Boolean state) {
         r.state = state;
+        // مؤشر حالة مقروء في كل صف: كلمة ملوّنة، مش نقطة
+        r.mark.setTextSize(12);
         if (state == null) {
-            r.mark.setText("•");
-            r.mark.setTextColor(getResources().getColor(R.color.text_secondary));
-        } else if (state) {
             r.mark.setText("");
+        } else if (state) {
+            r.mark.setText("تمام");
             r.mark.setTextColor(0xFF3FB950);
         } else {
-            r.mark.setText("");
+            r.mark.setText("محتاج ضبط");
             r.mark.setTextColor(0xFFE05353);
         }
         recount();
@@ -163,10 +165,10 @@ public class DiagnosticActivity extends Activity {
             else bad++;
         }
         if (bad == 0) {
-            summary.setText("كل الفحوصات سليمة (" + ok + " فحص)");
+            summary.setText("كل الفحوصات سليمة (" + Util.ar(ok) + " فحص)");
             summary.setTextColor(0xFF3FB950);
         } else {
-            summary.setText("فيه " + bad + " بند بحاجة إلى ضبط من " + (ok + bad) + " فحص");
+            summary.setText("فيه " + Util.ar(bad) + " بنود محتاجة ضبط من أصل " + Util.ar(ok + bad));
             summary.setTextColor(0xFFE05353);
         }
     }
@@ -179,7 +181,7 @@ public class DiagnosticActivity extends Activity {
         // نتايج الفحص التلقائي اللي اشتغل أول ما التطبيق فتح
         List<AutoCheck.Item> auto = AutoCheck.last(this);
         if (!auto.isEmpty()) {
-            addRow("◷ الفحص التلقائي", "نُفِّذ تلقائياً عند فتح التطبيق — النتائج أدناه", null, "أعد الفحص التلقائي", new View.OnClickListener() {
+            addRow("الفحص التلقائي", "نُفِّذ تلقائياً عند فتح التطبيق — النتائج أدناه", null, "أعد الفحص التلقائي", new View.OnClickListener() {
                 public void onClick(View v) { rerunAutoCheck(); }
             });
             for (int i = 0; i < auto.size(); i++) {
@@ -191,23 +193,23 @@ public class DiagnosticActivity extends Activity {
         if (mediaErr != null && mediaErr.length() > 0) {
             addRow("آخر خطأ تسجيل", mediaErr, Boolean.FALSE, null, null);
         }
-        addRow("▣ توكن الجهاز",
+        addRow("توكن الجهاز",
                 prefs.tokenVerified()
                         ? ("مؤكَّد على " + prefs.tokenEmail() + " — تُرسَل الأحداث إليه فقط")
                         : "لم يُؤكَّد بعد — من الإعدادات ← الإعداد الأولي، أدخل رمز التأكيد",
                 prefs.tokenVerified() ? Boolean.TRUE : null, null, null);
 
         statusStart = rows.size();
-        addRow("◎ صلاحية الكاميرا", "تلتقط صورة لمن يفتح الجهاز بالكاميرا الأمامية", has(Manifest.permission.CAMERA), null, null);
+        addRow("صلاحية الكاميرا", "تلتقط صورة لمن يفتح الجهاز بالكاميرا الأمامية", has(Manifest.permission.CAMERA), null, null);
         addRow("صلاحية المايك", "تسجّل الصوت أثناء المحاولات", has(Manifest.permission.RECORD_AUDIO), null, null);
-        addRow("⌖ صلاحية الموقع", "ترفع موقع الجهاز عند وقوع الحدث",
+        addRow("صلاحية الموقع", "ترفع موقع الجهاز عند وقوع الحدث",
                 has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION), null, null);
         addRow("صلاحية الإشعارات", "الإشعار الذي يصلك عند وقوع الحدث", Boolean.TRUE, "إعدادات الإشعارات", new View.OnClickListener() {
             public void onClick(View v) { Util.openNotifSettings(DiagnosticActivity.this); }
         });
-        addRow("▣ صلاحية الشريحة", "لمعرفة تغيّر الشريحة", has(Manifest.permission.READ_PHONE_STATE), null, null);
-        addRow("◈ صلاحية مدير الجهاز", "لمعرفة المحاولات الخاطئة ومنع إلغاء التثبيت", adminActive(), null, null);
-        addRow("▶ الخدمة تعمل", "خدمة الحماية في الخلفية", serviceRunning(), "شغّل الحرس الآن", new View.OnClickListener() {
+        addRow("صلاحية الشريحة", "لمعرفة تغيّر الشريحة", has(Manifest.permission.READ_PHONE_STATE), null, null);
+        addRow("صلاحية مدير الجهاز", "لمعرفة المحاولات الخاطئة ومنع إلغاء التثبيت", adminActive(), null, null);
+        addRow("الخدمة تعمل", "خدمة الحماية في الخلفية", serviceRunning(), "شغّل الحرس الآن", new View.OnClickListener() {
             public void onClick(View v) {
                 boolean started = Watchdog.runNow(DiagnosticActivity.this);
                 Toast.makeText(DiagnosticActivity.this,
@@ -216,7 +218,7 @@ public class DiagnosticActivity extends Activity {
                 refreshStates();
             }
         });
-        addRow("◷ استثناء البطارية", "لمنع النظام من إيقاف الخدمة", batteryOk(), "السماح بالتشغيل الدائم", new View.OnClickListener() {
+        addRow("استثناء البطارية", "لمنع النظام من إيقاف الخدمة", batteryOk(), "السماح بالتشغيل الدائم", new View.OnClickListener() {
             public void onClick(View v) {
                 if (Util.requestBatteryExemption(DiagnosticActivity.this)) {
                     Toast.makeText(DiagnosticActivity.this, "من الشاشة اللي فتحت: اختار «السماح» وارجع هنا تاني", Toast.LENGTH_LONG).show();
@@ -231,13 +233,13 @@ public class DiagnosticActivity extends Activity {
                         : "مقفل (اختياري) — يُفعَّل من الإعدادات",
                 prefs.smsFallback() ? Boolean.valueOf(SmsFallback.canSend(this)) : null, null, null);
 
-        addRow("◎ تجربة الكاميرا", "تلتقط صورة فعلية الآن", null, "تجربة الكاميرا", new View.OnClickListener() {
+        addRow("تجربة الكاميرا", "تلتقط صورة فعلية الآن", null, "تجربة الكاميرا", new View.OnClickListener() {
             public void onClick(View v) { testCamera(); }
         });
         addRow("تجربة المايك", "تسجّل ٣ ثوانٍ ثم تُشغّلها لك", null, "تجربة الميكروفون", new View.OnClickListener() {
             public void onClick(View v) { testMic(); }
         });
-        addRow("⌖ تجربة الموقع", "تجلب قراءة حقيقية وتذكر مصدرها", null, "تجربة الموقع", new View.OnClickListener() {
+        addRow("تجربة الموقع", "تجلب قراءة حقيقية وتذكر مصدرها", null, "تجربة الموقع", new View.OnClickListener() {
             public void onClick(View v) { testLocation(); }
         });
         addRow("تجربة السيرفر", "تتحقق من استجابة خادم الإرسال", null, "اختبار الخادم", new View.OnClickListener() {
@@ -298,10 +300,10 @@ public class DiagnosticActivity extends Activity {
             }
         });
         tailStart = rows.size();
-        addRow("▣ بيانات الشريحة", "المشغّل والرقم الذي يقرأه التطبيق", null, null, null);
-        addRow("▤ التخزين", "عدد الأحداث وحجم الملفات على الجهاز", null, null, null);
-        addRow("⇄ الشبكة", "نوع الاتصال الحالي", null, null, null);
-        addRow("◈ إصدار التطبيق", "الإصدار المثبّت على الجهاز", null, null, null);
+        addRow("بيانات الشريحة", "المشغّل والرقم الذي يقرأه التطبيق", null, null, null);
+        addRow("التخزين", "عدد الأحداث وحجم الملفات على الجهاز", null, null, null);
+        addRow("الشبكة", "نوع الاتصال الحالي", null, null, null);
+        addRow("إصدار التطبيق", "الإصدار المثبّت على الجهاز", null, null, null);
         addRow("فحص التحديث", "آخر مرة التطبيق سأل عن نسخة أحدث", null, null, null);
 
         refreshStates();

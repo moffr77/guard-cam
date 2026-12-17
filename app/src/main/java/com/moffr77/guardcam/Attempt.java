@@ -23,6 +23,7 @@ public class Attempt {
     public long locAgeMs = 0L;
     public boolean sms = false;
     public String status = "pending"; // pending | sent | failed | sms
+    public int mode = -1;             // وضع الحماية وقت الحدث (٠/١/٢) أو -١ لو مش معروف
     public int retries = 0;
     public long nextAt = 0L;
     public String error = "";
@@ -60,6 +61,7 @@ public class Attempt {
             o.put("locSource", locSource);
             o.put("locAgeMs", locAgeMs);
             o.put("sms", sms);
+            o.put("mode", mode);
             o.put("status", status);
             o.put("retries", retries);
             o.put("nextAt", nextAt);
@@ -91,6 +93,7 @@ public class Attempt {
         a.locAgeMs = o.optLong("locAgeMs", 0L);
         a.sms = o.optBoolean("sms", false);
         a.status = o.optString("status", "pending");
+        a.mode = o.optInt("mode", -1);
         a.retries = o.optInt("retries", 0);
         a.nextAt = o.optLong("nextAt", 0L);
         a.error = o.optString("error", "");

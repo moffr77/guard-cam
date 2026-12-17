@@ -1762,6 +1762,17 @@
         </LinearLayout>
 
         <Button
+            android:id="@+id/btnModes"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_outline"
+            android:stateListAnimator="@null"
+            android:text="أوضاع الحماية — أساسي / مشدّد / موفّر"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
+        <Button
             android:id="@+id/btnReports"
             android:layout_width="match_parent"
             android:layout_height="50dp"

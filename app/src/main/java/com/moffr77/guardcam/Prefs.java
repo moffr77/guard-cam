@@ -98,6 +98,10 @@ public class Prefs {
     public int notifMode() { return sp.getInt("notifMode", 0); }
     public void setNotifMode(int v) { sp.edit().putInt("notifMode", v < 0 ? 0 : (v > 2 ? 2 : v)).apply(); }
 
+    /** الوضع اليدوي: -١ = حسب الجدولة، وإلا رقم الوضع. */
+    public int modeManual() { return sp.getInt("modeManual", -1); }
+    public void setModeManual(int v) { sp.edit().putInt("modeManual", v < 0 ? -1 : v).apply(); }
+
     public String notifFilter() { return sp.getString("notifFilter", "all"); }
     public void setNotifFilter(String v) { sp.edit().putString("notifFilter", v == null ? "all" : v).apply(); }
 

@@ -181,7 +181,7 @@ public class NotificationsActivity extends Activity {
             long now = System.currentTimeMillis();
             int days = new Prefs(this).reportDays();
             Prefs pf = new Prefs(this);
-            String protection = SecurityReport.protectionLine(pf.enabled(), pf.paused(), pf.enabledAt(), now);
+            String protection = SecurityReport.protectionLine(pf.enabled(), pf.paused(), pf.enabledAt(), now, modeText(pf));
             String text = SecurityReport.build(list, now, days, protection);
             Intent i = new Intent(Intent.ACTION_SEND);
             i.putExtra(Intent.EXTRA_SUBJECT, "تقرير أمني — كاشف اللصوص");
@@ -408,4 +408,14 @@ public class NotificationsActivity extends Activity {
             empty.setOnClickListener(null);
         }
     }
+
+    /** وصف الوضع الشغال زي ما بيظهر في التقرير. */
+    private String modeText(Prefs p) {
+        int m = ProtectionModes.active(p);
+        String src = ProtectionModes.source(p);
+        if (m == ProtectionModes.STRICT) return "الوضع: مشدّد (" + src + ") — صور أمامية وخلفية ولحد ٣ صور";
+        if (m == ProtectionModes.SAVER) return "الوضع: موفّر (" + src + ") — بدون فيديو ولا صوت، جودة أقل، موقع تقريبي";
+        return "الوضع: أساسي (" + src + ")";
+    }
+
 }

@@ -86,7 +86,7 @@ public class ReportsActivity extends Activity {
     private void refresh() {
         List<Attempt> list = AttemptStore.load(this);
         long now = System.currentTimeMillis();
-        String protection = SecurityReport.protectionLine(prefs.enabled(), prefs.paused(), prefs.enabledAt(), now);
+        String protection = SecurityReport.protectionLine(prefs.enabled(), prefs.paused(), prefs.enabledAt(), now, modeText(prefs));
         String text = SecurityReport.build(list, now, prefs.reportDays(), protection);
         StringBuilder sb = new StringBuilder();
         String[] lines = text.split("\n");
@@ -102,7 +102,7 @@ public class ReportsActivity extends Activity {
             List<Attempt> list = AttemptStore.load(this);
             long now = System.currentTimeMillis();
             int days = prefs.reportDays();
-            String protection = SecurityReport.protectionLine(prefs.enabled(), prefs.paused(), prefs.enabledAt(), now);
+            String protection = SecurityReport.protectionLine(prefs.enabled(), prefs.paused(), prefs.enabledAt(), now, modeText(prefs));
             String text = SecurityReport.build(list, now, days, protection);
             Intent i = new Intent(Intent.ACTION_SEND);
             i.putExtra(Intent.EXTRA_SUBJECT, "تقرير أمني — كاشف اللصوص");
@@ -124,4 +124,14 @@ public class ReportsActivity extends Activity {
             Toast.makeText(this, "مش قادر أجهّز التقرير دلوقتي", Toast.LENGTH_LONG).show();
         }
     }
+
+    /** وصف الوضع الشغال زي ما بيظهر في التقرير. */
+    private String modeText(Prefs p) {
+        int m = ProtectionModes.active(p);
+        String src = ProtectionModes.source(p);
+        if (m == ProtectionModes.STRICT) return "الوضع: مشدّد (" + src + ") — صور أمامية وخلفية ولحد ٣ صور";
+        if (m == ProtectionModes.SAVER) return "الوضع: موفّر (" + src + ") — بدون فيديو ولا صوت، جودة أقل، موقع تقريبي";
+        return "الوضع: أساسي (" + src + ")";
+    }
+
 }

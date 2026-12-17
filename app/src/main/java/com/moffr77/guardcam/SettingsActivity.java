@@ -335,6 +335,11 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        findViewById(R.id.btnModes).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new android.content.Intent(SettingsActivity.this, ModesActivity.class));
+            }
+        });
         findViewById(R.id.btnReports).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 startActivity(new android.content.Intent(SettingsActivity.this, ReportsActivity.class));

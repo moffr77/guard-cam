@@ -508,6 +508,7 @@ public class GuardService extends Service implements SensorEventListener {
                 try {
                     Prefs prefs = new Prefs(GuardService.this);
                     Attempt a = new Attempt();
+                    a.mode = ProtectionModes.active(prefs);
                     a.id = "a" + System.currentTimeMillis();
                     a.ts = System.currentTimeMillis();
                     a.type = kind;
@@ -555,17 +556,17 @@ public class GuardService extends Service implements SensorEventListener {
                                 byte[] front = shoot(9000);
                                 if (front != null) {
                                     File f = new File(dir, a.id + ".jpg");
-                                    writeFile(f, ImageQuality.apply(Light.boost(front), prefs.photoQuality()));
+                                    writeFile(f, ImageQuality.apply(Light.boost(front), Rules.photoQuality(prefs)));
                                     a.photoPath = f.getAbsolutePath();
                                     a.error = "";
                                     // لقطات زيادة (٢ أو ٣ صور لكل حدث) — كل واحدة بعد وقفة قصيرة
-                                    int want = prefs.maxPhotos();
+                                    int want = Rules.maxPhotos(prefs);
                                     for (int n = 2; n <= want; n++) {
                                         try { Thread.sleep(700); } catch (Throwable t) { }
                                         byte[] more = shoot(6000);
                                         if (more == null) break;
                                         File extra = new File(dir, a.id + "-" + n + ".jpg");
-                                        writeFile(extra, ImageQuality.apply(Light.boost(more), prefs.photoQuality()));
+                                        writeFile(extra, ImageQuality.apply(Light.boost(more), Rules.photoQuality(prefs)));
                                         if (n == 2) a.photoPath2 = extra.getAbsolutePath();
                                         else a.photoPath3 = extra.getAbsolutePath();
                                     }
@@ -578,7 +579,7 @@ public class GuardService extends Service implements SensorEventListener {
                                 byte[] back = shootBack(9000);
                                 if (back != null) {
                                     File f2 = new File(dir, a.id + "-back.jpg");
-                                    writeFile(f2, ImageQuality.apply(Light.boost(back), prefs.photoQuality()));
+                                    writeFile(f2, ImageQuality.apply(Light.boost(back), Rules.photoQuality(prefs)));
                                     a.photoBackPath = f2.getAbsolutePath();
                                 } else if (a.error.length() == 0) {
                                     a.error = "الكاميرا الخلفية: " + lastShootError;
@@ -1072,6 +1073,7 @@ public class GuardService extends Service implements SensorEventListener {
         try {
             Prefs prefs = new Prefs(this);
             Attempt a = new Attempt();
+            a.mode = ProtectionModes.active(prefs);
             a.id = "a" + System.currentTimeMillis();
             a.ts = System.currentTimeMillis();
             a.type = "shutdown";

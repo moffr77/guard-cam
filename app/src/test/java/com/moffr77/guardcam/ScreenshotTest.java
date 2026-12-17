@@ -186,6 +186,12 @@ public class ScreenshotTest {
     }
 
     @Test
+    public void renderModesScreen() throws Exception {
+        Activity a = Robolectric.buildActivity(ModesActivity.class).setup().get();
+        shoot(a, "modes");
+    }
+
+    @Test
     public void renderDiagnosticScreen() throws Exception {
         Activity a = Robolectric.buildActivity(DiagnosticActivity.class).setup().get();
         shoot(a, "diagnostic");
@@ -541,6 +547,20 @@ public class ScreenshotTest {
         }
         shoot(a, "trusted-devices");
         Pairing.setTransport(null);
+    }
+
+    @Test
+    public void renderDiagnosticQueueRow() throws Exception {
+        Attempt at = new Attempt();
+        at.id = "shot-q-1"; at.ts = System.currentTimeMillis(); at.type = "unlock"; at.status = "pending";
+        AttemptStore.add(RuntimeEnvironment.getApplication(), at);
+        Activity a = Robolectric.buildActivity(DiagnosticActivity.class).setup().get();
+        for (int i = 0; i < 30; i++) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            Thread.sleep(10);
+        }
+        shoot(a, "diagnostic-queue");
+        AttemptStore.clear(RuntimeEnvironment.getApplication());
     }
 
     @Test

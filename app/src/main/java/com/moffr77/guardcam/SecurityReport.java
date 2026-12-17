@@ -19,6 +19,13 @@ public final class SecurityReport {
         return "آخر " + Util.ar(days) + " يوم";
     }
 
+    /** سطر حالة الحماية وقت التقرير + الوضع الشغال. */
+    public static String protectionLine(boolean enabled, boolean paused, long since, long now, String modeText) {
+        String base = protectionLine(enabled, paused, since, now);
+        if (modeText == null || modeText.length() == 0) return base;
+        return base + " — " + modeText;
+    }
+
     /** سطر حالة الحماية وقت التقرير. */
     public static String protectionLine(boolean enabled, boolean paused, long since, long now) {
         SimpleDateFormat f = new SimpleDateFormat("dd/MM/yyyy HH:mm", Util.AR_LOCALE);
@@ -114,6 +121,20 @@ public final class SecurityReport {
             sb.append("• ").append(e.getKey()).append(": ").append(Util.ar(e.getValue())).append('\n');
         }
 
+        java.util.Map<String, Integer> byMode = new java.util.LinkedHashMap<String, Integer>();
+        for (int i = 0; i < total; i++) {
+            Attempt a = list.get(i);
+            if (a == null || a.mode < 0) continue;
+            String lbl = ProtectionModes.label(a.mode);
+            Integer c = byMode.get(lbl);
+            byMode.put(lbl, c == null ? 1 : c + 1);
+        }
+        if (!byMode.isEmpty()) {
+            sb.append("\nحسب الوضع:\n");
+            for (java.util.Map.Entry<String, Integer> e : byMode.entrySet()) {
+                sb.append("• ").append(e.getKey()).append(": ").append(Util.ar(e.getValue())).append('\n');
+            }
+        }
         sb.append(busiestHours(list, total, now));
         sb.append("\nآخر الأحداث:\n");
         int shown = 0;

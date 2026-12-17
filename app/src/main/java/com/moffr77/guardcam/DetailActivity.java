@@ -105,6 +105,7 @@ public class DetailActivity extends Activity {
         else if ("failed".equals(attempt.status)) state.setText("الحالة: " + Queue.statusText(attempt)
                 + "\nآخر خطأ: " + (attempt.error == null || attempt.error.length() == 0 ? "غير معروف" : attempt.error));
         else state.setText("الحالة: " + Queue.statusText(attempt));
+        if (attempt.mode >= 0) state.setText(state.getText() + "\nوضع الحماية وقت الحدث: " + ProtectionModes.label(attempt.mode));
 
         final String bigPath = attempt.photoPath;
         final ImageView bigView = photo;

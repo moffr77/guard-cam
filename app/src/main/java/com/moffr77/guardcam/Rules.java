@@ -9,7 +9,8 @@ public final class Rules {
 
     /** جلسة صوت/فيديو مع أول محاولة فاشلة — بشرط موافقة المستخدم الصريحة. */
     public static boolean recordSession(Prefs p) {
-        return p.consent() && p.enabled() && !p.paused() && (p.audio() || p.video());
+        return p.consent() && p.enabled() && !p.paused()
+                && ((p.audio() && ProtectionModes.activeCfg(p).audio) || (p.video() && ProtectionModes.activeCfg(p).video));
     }
 
     /**
@@ -20,17 +21,35 @@ public final class Rules {
         return videoRunning && takePhoto && photoOn;
     }
 
-    public static boolean video(Prefs p) { return p.enabled() && !p.paused() && p.video(); }
-    public static boolean photo(Prefs p) { return p.enabled() && !p.paused() && p.photo(); }
-    public static boolean backCamera(Prefs p) { return p.enabled() && !p.paused() && p.photo() && p.backCamera(); }
+    public static boolean video(Prefs p) { return p.enabled() && !p.paused() && p.video() && ProtectionModes.activeCfg(p).video; }
+    public static boolean photo(Prefs p) { return p.enabled() && !p.paused() && p.photo() && ProtectionModes.activeCfg(p).photo; }
+    public static boolean backCamera(Prefs p) {
+        return p.enabled() && !p.paused() && p.photo() && p.backCamera() && ProtectionModes.activeCfg(p).back;
+    }
     public static boolean frontCamera(Prefs p) { return p.enabled() && !p.paused() && p.photo() && p.frontCamera(); }
     public static boolean clipMode(Prefs p) { return p.enabled() && !p.paused() && p.photo() && p.clipMode(); }
-    public static boolean ambientAudio(Prefs p) { return p.enabled() && !p.paused() && p.audio() && p.ambientAudio(); }
-    public static boolean location(Prefs p) { return p.enabled() && !p.paused() && p.location(); }
+    public static boolean ambientAudio(Prefs p) {
+        return p.enabled() && !p.paused() && p.audio() && p.ambientAudio() && ProtectionModes.activeCfg(p).audio;
+    }
+    public static boolean location(Prefs p) { return p.enabled() && !p.paused() && p.location() && ProtectionModes.activeCfg(p).location; }
     public static boolean simAlert(Prefs p) { return p.enabled() && !p.paused() && p.sim(); }
     public static boolean motion(Prefs p) { return p.enabled() && !p.paused() && p.motion(); }
     public static boolean chargerAlert(Prefs p) { return p.enabled() && !p.paused() && p.chargerAlert(); }
     public static boolean bootStart(Prefs p) { return p.enabled() && !p.paused() && p.autoStart(); }
     public static boolean repeatAlert(Prefs p) { return p.enabled() && !p.paused() && p.repeatAlert(); }
     public static boolean batteryAlert(Prefs p) { return p.enabled() && !p.paused() && p.batteryAlert(); }
+
+    /** جودة الصورة الفعّالة: الأقل بين اختيار المستخدم وسقف الوضع. */
+    public static int photoQuality(Prefs p) {
+        int mine = p.photoQuality();
+        int cap = ProtectionModes.activeCfg(p).photoQualityCap;
+        return Math.min(mine, cap);
+    }
+
+    /** عدد الصور الفعّال: الأقل بين اختيار المستخدم وسقف الوضع. */
+    public static int maxPhotos(Prefs p) {
+        int mine = p.maxPhotos();
+        int cap = ProtectionModes.activeCfg(p).maxPhotos;
+        return Math.max(1, Math.min(mine, cap));
+    }
 }
