@@ -22,6 +22,8 @@ public class PrivacyActivity extends Activity {
         setContentView(R.layout.activity_privacy);
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
+        if (BuildConfig.STORE_EDITION) storeEditionTexts();
+
         findViewById(R.id.btnPrivacyBack).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }
         });
@@ -37,6 +39,31 @@ public class PrivacyActivity extends Activity {
         findViewById(R.id.btnPrivacyWipe).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { confirmWipe(); }
         });
+    }
+
+
+    /** نسخة المتجر: النصوص بتقول صريح إن قفل التطبيقات والتحكم بالرسائل مش جزء منها. */
+    private void storeEditionTexts() {
+        TextView note = (TextView) findViewById(R.id.txtPrivacyEditionNote);
+        if (note != null) {
+            note.setText("دي نسخة المتجر. قفل التطبيقات (إمكانية الوصول) والتحكم بالرسائل مش جزء منها — موجودين في النسخة الكاملة اللي على صفحة إصدارات المشروع.");
+            note.setVisibility(View.VISIBLE);
+        }
+        TextView notDoing = (TextView) findViewById(R.id.txtPrivacyNotDoing);
+        if (notDoing != null) {
+            notDoing.setText("• مفيش قراءة لصورك ولا ملفاتك ولا جهات اتصالك.\n"
+                    + "• مفيش استقبال ولا قراءة رسائل نصية في النسخة دي (التحكم بالرسائل موجود في النسخة الكاملة بس).\n"
+                    + "• مفيش إعلانات، ومفيش تتبّع، ومفيش أي مكتبة إعلانات أو تحليلات جوه التطبيق.\n"
+                    + "• الكاميرا والمايك مبيشتغلوش غير في الحالات المكتوبة فوق، أو في اختبار من شاشة الفحص وانت اللي بتدوسه.");
+        }
+        TextView lockTitle = (TextView) findViewById(R.id.txtAppLockTitle);
+        if (lockTitle != null) lockTitle.setText("قفل التطبيقات — مش في النسخة دي");
+        TextView lockBody = (TextView) findViewById(R.id.txtAppLockBody);
+        if (lockBody != null) {
+            lockBody.setText("• نسخة المتجر مفيش فيها قفل تطبيقات، ومفيش فيها خدمة إمكانية الوصول أصلًا.\n"
+                    + "• اللي بيحمي التطبيق نفسه هنا: قفل التطبيق بكلمة المرور/البصمة اللي في الإعدادات، وده شغال.\n"
+                    + "• لو عايز قفل تطبيقات تانية، ده في النسخة الكاملة.");
+        }
     }
 
     @Override

@@ -19,17 +19,37 @@ public final class SecurityReport {
         return "آخر " + Util.ar(days) + " يوم";
     }
 
+    /** سطر حالة الحماية وقت التقرير. */
+    public static String protectionLine(boolean enabled, boolean paused, long since, long now) {
+        SimpleDateFormat f = new SimpleDateFormat("dd/MM/yyyy HH:mm", Util.AR_LOCALE);
+        if (!enabled) return "حالة الحماية وقت التقرير: مقفولة — مفيش رصد بيحصل";
+        if (paused) return "حالة الحماية وقت التقرير: متوقفة مؤقتًا — الرصد واقف لحد ما ترجع";
+        String from = since > 0 ? " (مفعّلة من " + f.format(new Date(since)) + ")" : "";
+        return "حالة الحماية وقت التقرير: شغالة" + from;
+    }
+
     /** نفس التقرير بس لفترة محددة (٠ = كل الوقت). */
     public static String build(List<Attempt> list, long now, int days) {
-        if (days <= 0) return build(list, now);
+        return build(list, now, days, null);
+    }
+
+    /** نفس التقرير + سطر حالة الحماية لو اتبعت. */
+    public static String build(List<Attempt> list, long now, int days, String protection) {
+        if (days <= 0) {
+            String base = build(list, now);
+            if (protection == null || protection.length() == 0) return base;
+            return base.replaceFirst("تقرير أمني — كاشف اللصوص\n",
+                    "تقرير أمني — كاشف اللصوص\n" + protection + "\n");
+        }
         java.util.List<Attempt> filtered = new java.util.ArrayList<Attempt>();
         long cutoff = now - days * 24L * 60L * 60L * 1000L;
         if (list != null) {
             for (Attempt a : list) if (a != null && a.ts >= cutoff) filtered.add(a);
         }
         String body = build(filtered, now);
-        return body.replaceFirst("تقرير أمني — كاشف اللصوص\n",
-                "تقرير أمني — كاشف اللصوص\nالفترة: " + periodLabel(days) + "\n");
+        String head = "تقرير أمني — كاشف اللصوص\nالفترة: " + periodLabel(days) + "\n";
+        if (protection != null && protection.length() > 0) head += protection + "\n";
+        return body.replaceFirst("تقرير أمني — كاشف اللصوص\n", head);
     }
 
     public static String build(List<Attempt> list, long now) {

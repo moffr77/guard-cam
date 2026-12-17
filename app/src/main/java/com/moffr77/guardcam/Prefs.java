@@ -94,6 +94,10 @@ public class Prefs {
     public void setAppGate(boolean v) { sp.edit().putBoolean("appGate", v).apply(); }
 
     /** آخر فلتر وبحث استخدمهم المستخدم. */
+    /** نوع تنبيهات التطبيق: ٠ صوت، ١ اهتزاز، ٢ صامت. */
+    public int notifMode() { return sp.getInt("notifMode", 0); }
+    public void setNotifMode(int v) { sp.edit().putInt("notifMode", v < 0 ? 0 : (v > 2 ? 2 : v)).apply(); }
+
     public String notifFilter() { return sp.getString("notifFilter", "all"); }
     public void setNotifFilter(String v) { sp.edit().putString("notifFilter", v == null ? "all" : v).apply(); }
 

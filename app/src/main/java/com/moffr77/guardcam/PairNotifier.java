@@ -50,11 +50,8 @@ public final class PairNotifier {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return false;
-            if (Build.VERSION.SDK_INT >= 26) {
-                NotificationChannel ch = new NotificationChannel(CHANNEL, "أجهزة موثوقة", NotificationManager.IMPORTANCE_DEFAULT);
-                ch.setDescription("تنبيهات المحاولات اللي بتحصل على الأجهزة المرتبطة");
-                nm.createNotificationChannel(ch);
-            }
+            int mode = new Prefs(c).notifMode();
+            String chId = NotifChannels.ensure(c, CHANNEL, "أجهزة موثوقة", mode);
             Intent open = new Intent(c, NotificationsActivity.class);
             open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;
@@ -62,8 +59,9 @@ public final class PairNotifier {
             PendingIntent pi = PendingIntent.getActivity(c, ID, open, flags);
 
             Notification.Builder b = Build.VERSION.SDK_INT >= 26
-                    ? new Notification.Builder(c, CHANNEL)
+                    ? new Notification.Builder(c, chId)
                     : new Notification.Builder(c);
+            NotifChannels.applyDefaults(b, mode);
             b.setSmallIcon(R.drawable.ic_notif)
                     .setContentTitle("كاشف اللصوص")
                     .setContentText(text(times, System.currentTimeMillis()))

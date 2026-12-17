@@ -99,6 +99,11 @@ public class NoDeadButtonsTest {
     }
 
     @Test
+    public void reportsHasNoDeadButtons() {
+        check("التقارير", Robolectric.buildActivity(ReportsActivity.class).setup().get());
+    }
+
+    @Test
     public void privacyHasNoDeadButtons() {
         check("الخصوصية", Robolectric.buildActivity(PrivacyActivity.class).setup().get());
     }

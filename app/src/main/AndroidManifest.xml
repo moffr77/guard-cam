@@ -107,6 +107,11 @@
             android:screenOrientation="portrait" />
 
         <activity
+            android:name=".ReportsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
             android:name=".TrustedDevicesActivity"
             android:exported="false"
             android:screenOrientation="portrait" />

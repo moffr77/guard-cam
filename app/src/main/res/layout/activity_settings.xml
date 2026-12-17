@@ -1729,6 +1729,49 @@
             android:text="مسح كل السجلات والصور"
             android:textColor="@color/red"
             android:textSize="14sp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="نوع التنبيه"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="صوت التنبيهات اللي التطبيق بيطلعها (تنبيه الحدث وتنبيهات الأجهزة المرتبطة)."
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:id="@+id/notifModeChips"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnReports"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_outline"
+            android:stateListAnimator="@null"
+            android:text="التقارير — ملخص وتصدير"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
         <Button
             android:id="@+id/btnTrusted"
             android:layout_width="match_parent"

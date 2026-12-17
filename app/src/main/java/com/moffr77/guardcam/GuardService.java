@@ -989,7 +989,10 @@ public class GuardService extends Service implements SensorEventListener {
             Intent log = new Intent(this, NotificationsActivity.class);
             log.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             PendingIntent logPi = PendingIntent.getActivity(this, 5, log, pendingFlags());
-            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
+            int mode = new Prefs(this).notifMode();
+            String alertCh = NotifChannels.ensure(this, CHANNEL_ID, "كاشف اللصوص", mode);
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, alertCh) : new Notification.Builder(this);
+            NotifChannels.applyDefaults(b, mode);
             b.setContentTitle(title)
                 .setContentText(place)
                 .setSmallIcon(R.drawable.ic_notif)

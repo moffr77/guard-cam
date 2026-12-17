@@ -180,7 +180,9 @@ public class NotificationsActivity extends Activity {
             java.util.List<Attempt> list = AttemptStore.load(this);
             long now = System.currentTimeMillis();
             int days = new Prefs(this).reportDays();
-            String text = SecurityReport.build(list, now, days);
+            Prefs pf = new Prefs(this);
+            String protection = SecurityReport.protectionLine(pf.enabled(), pf.paused(), pf.enabledAt(), now);
+            String text = SecurityReport.build(list, now, days, protection);
             Intent i = new Intent(Intent.ACTION_SEND);
             i.putExtra(Intent.EXTRA_SUBJECT, "تقرير أمني — كاشف اللصوص");
             i.putExtra(Intent.EXTRA_TEXT, text);

@@ -544,6 +544,24 @@ public class ScreenshotTest {
     }
 
     @Test
+    public void renderReportsScreen() throws Exception {
+        Attempt at = new Attempt();
+        at.id = "shot-rep-1"; at.ts = System.currentTimeMillis(); at.type = "unlock"; at.status = "sent";
+        AttemptStore.add(RuntimeEnvironment.getApplication(), at);
+        Attempt b = new Attempt();
+        b.id = "shot-rep-2"; b.ts = System.currentTimeMillis() - 7200_000L; b.type = "power"; b.status = "failed";
+        AttemptStore.add(RuntimeEnvironment.getApplication(), b);
+        Activity a = Robolectric.buildActivity(ReportsActivity.class).setup().get();
+        shoot(a, "reports");
+        AttemptStore.clear(RuntimeEnvironment.getApplication());
+    }
+
+    @Test
+    public void renderNotifModeCard() throws Exception {
+        shootSection(R.id.notifModeChips, "settings-notifmode");
+    }
+
+    @Test
     public void renderPrivacyScreen() throws Exception {
         Activity a = Robolectric.buildActivity(PrivacyActivity.class).setup().get();
         shoot(a, "privacy");

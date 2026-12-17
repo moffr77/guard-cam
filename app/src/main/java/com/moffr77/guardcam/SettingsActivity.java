@@ -114,6 +114,7 @@ public class SettingsActivity extends Activity {
         buildMaxPhotos();
         buildAutoClean();
         buildStorageCap();
+        buildNotifMode();
         wireFrontCamera();
         buildThresholds();
 
@@ -334,6 +335,11 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        findViewById(R.id.btnReports).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new android.content.Intent(SettingsActivity.this, ReportsActivity.class));
+            }
+        });
         findViewById(R.id.btnTrusted).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 startActivity(new android.content.Intent(SettingsActivity.this, TrustedDevicesActivity.class));
@@ -666,6 +672,39 @@ public class SettingsActivity extends Activity {
     }
 
     /** حد مساحة الأدلة: مش محدود / ٢٠٠ ميجا / ٥٠٠ ميجا / جيجا. */
+
+    /** نوع التنبيه: صوت / اهتزاز / صامت — بيطبّق على تنبيه الحدث وتنبيهات الأجهزة المرتبطة. */
+    private void buildNotifMode() {
+        LinearLayout box = (LinearLayout) findViewById(R.id.notifModeChips);
+        if (box == null) return;
+        box.removeAllViews();
+        final int[] values = new int[] { NotifChannels.SOUND, NotifChannels.VIBRATE, NotifChannels.SILENT };
+        int current = prefs.notifMode();
+        for (int i = 0; i < values.length; i++) {
+            final int mode = values[i];
+            TextView chip = new TextView(this);
+            chip.setText(NotifChannels.label(mode));
+            chip.setTextSize(12);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setPadding(2, 12, 2, 12);
+            chip.setSingleLine(true);
+            boolean active = current == mode;
+            chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
+            chip.setTextColor(active ? android.graphics.Color.parseColor("#1A0303")
+                    : android.graphics.Color.parseColor("#B0A4A4"));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMarginEnd(6);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    prefs.setNotifMode(mode);
+                    buildNotifMode();
+                }
+            });
+            box.addView(chip);
+        }
+    }
+
     private void buildStorageCap() {
         if (storageCapChips == null) return;
         storageCapChips.removeAllViews();

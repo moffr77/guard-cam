@@ -45,6 +45,18 @@
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
+        <TextView
+            android:id="@+id/txtPrivacyEditionNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/card"
+            android:lineSpacingExtra="3dp"
+            android:padding="14dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -88,6 +100,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/txtPrivacyNotDoing"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -132,6 +145,7 @@
             android:padding="16dp">
 
             <TextView
+                android:id="@+id/txtAppLockTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="قفل التطبيقات (إمكانية الوصول)"
@@ -144,6 +158,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:lineSpacingExtra="4dp"
+                android:id="@+id/txtAppLockBody"
                 android:text="• الخدمة دي بتشتغل بس لو انت فعّلت قفل تطبيقات معينة.\n• بتعرف اسم التطبيق اللي فتحته عشان تقفله — مش بتقرأ محتوى الشاشة، ومش بتسجّل كتابتك، ومش بتشوف رسايلك.\n• تقدر تقفلها في أي وقت من إعدادات النظام ← إمكانية الوصول."
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
