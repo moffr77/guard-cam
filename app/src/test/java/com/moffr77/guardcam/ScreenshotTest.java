@@ -339,6 +339,55 @@ public class ScreenshotTest {
         fos.close();
     }
 
+    /** الديالوج في سياقه: شاشة كاملة + تعتيم + الديالوج في نصها بارتفاعه الطبيعي (wrap_content). */
+    @Test
+    public void renderWipeDialogInContext() throws Exception {
+        File dir = Store.attemptsDir(RuntimeEnvironment.getApplication());
+        dir.mkdirs();
+        File photo = new File(dir, "shot-ctx.jpg");
+        FileOutputStream o = new FileOutputStream(photo);
+        o.write(new byte[] { 1, 2, 3 });
+        o.close();
+        Attempt at = new Attempt();
+        at.id = "shot-ctx";
+        at.ts = System.currentTimeMillis();
+        at.type = "unlock";
+        at.status = "sent";
+        at.photoPath = photo.getAbsolutePath();
+        AttemptStore.add(RuntimeEnvironment.getApplication(), at);
+
+        Activity a = Robolectric.buildActivity(PrivacyActivity.class).setup().get();
+        android.view.View root = a.getWindow().getDecorView();
+        root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(2400, android.view.View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 1080, 2400);
+
+        a.findViewById(R.id.btnPrivacyWipe).performClick();
+        android.app.AlertDialog d = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+
+        Bitmap bmp = Bitmap.createBitmap(1080, 2400, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        root.draw(c);
+        c.drawColor(0xB3000000);   // تعتيم زي اللي النظام بيعمله
+
+        android.view.View dv = d.getWindow().getDecorView();
+        dv.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.AT_MOST),
+                android.view.View.MeasureSpec.makeMeasureSpec(2400, android.view.View.MeasureSpec.AT_MOST));
+        int dw = dv.getMeasuredWidth(), dh = dv.getMeasuredHeight();
+        System.out.println("DIALOG-NATURAL " + dw + "x" + dh);
+        dv.layout(0, 0, dw, dh);
+        c.save();
+        c.translate((1080 - dw) / 2f, (2400 - dh) / 2f);
+        dv.draw(c);
+        c.restore();
+
+        File keep = new File("/tmp/shots/wipe-dialog-in-context.png");
+        FileOutputStream fos = new FileOutputStream(keep);
+        bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
+        fos.close();
+        AttemptStore.clear(RuntimeEnvironment.getApplication());
+    }
+
     @Test
     public void renderBackupPasswordDialog() throws Exception {
         Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
