@@ -209,4 +209,31 @@ public class NoDeadButtonsTest {
             for (int i = 0; i < g.getChildCount(); i++) findInert(g.getChildAt(i), out);
         }
     }
+
+    /** كل زرار ظاهر على الشاشات دي بيتداس عليه فعلًا — وممنوع أي كراش. */
+    @Test
+    public void tappingEveryVisibleButtonDoesNotCrash() {
+        List<Activity> screens = new ArrayList<Activity>();
+        screens.add(Robolectric.buildActivity(SettingsActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(NotificationsActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(StatsActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(AboutActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(HowToActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(FeaturesActivity.class).setup().get());
+        screens.add(Robolectric.buildActivity(DiagnosticActivity.class).setup().get());
+        for (Activity a : screens) {
+            List<View> buttons = new ArrayList<View>();
+            collect(a.getWindow().getDecorView(), new ArrayList<String>(), buttons);
+            for (View b : buttons) {
+                if (b.getVisibility() != View.VISIBLE || !b.isEnabled()) continue;
+                String label = b instanceof Button ? String.valueOf(((Button) b).getText()) : "ImageButton";
+                try {
+                    b.performClick();
+                } catch (Throwable t) {
+                    throw new AssertionError(a.getClass().getSimpleName() + " / " + label
+                            + " كراش عند الضغط: " + t, t);
+                }
+            }
+        }
+    }
 }

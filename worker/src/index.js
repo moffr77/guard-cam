@@ -32,6 +32,15 @@ export default {
     if (request.method === "POST" && path === "/diag") {
       return storeDiag(request, env);
     }
+    if (request.method === "GET" && path === "/preview") {
+      const sample = {
+        kind: "unlock", time: Date.now(), battery: 34, wifi: "اتصال واي فاي",
+        address: "شارع الجمهورية، المنصورة", note: "محاولة فتح بكلمة سر غلط ٣ مرات",
+        lat: 31.0379, lon: 31.3815, smsFallback: false,
+      };
+      return new Response(htmlFor("unlock", sample, 2, ""),
+        { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+    }
     if (request.method === "GET" && path === "/whoami") {
       return whoami(request, env);
     }
@@ -77,6 +86,19 @@ export default {
     if (!(await underDailyCap(env, "to-d:" + to, 30))) {
       return json({ ok: false, error: "too many messages to this recipient (day)" }, 429);
     }
+    // معاينة شكل الإيميل من غير إرسال: نفس الـHTML اللي بيتبعت بالظبط.
+    if (data.dry === true) {
+      let n = 0;
+      if (typeof data.photo === "string" && data.photo.length > 100) n++;
+      if (typeof data.photoBack === "string" && data.photoBack.length > 100) n++;
+      if (typeof data.audio === "string" && data.audio.length > 100) n++;
+      if (typeof data.video === "string" && data.video.length > 100) n++;
+      const dryUrl = typeof data.videoUrl === "string" && /^https:\/\//.test(data.videoUrl) ? data.videoUrl : "";
+      const dryKind = typeof data.kind === "string" ? data.kind.slice(0, 40) : "unlock";
+      return new Response(htmlFor(dryKind, data, n, dryUrl),
+        { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+    }
+
     await remember(env, "to:" + to);
     if (!(await underDailyCap(env, "mail", DAILY_MAIL_CAP))) {
       return json({ ok: false, error: "daily mail cap reached" }, 429);
@@ -371,6 +393,20 @@ function subjectFor(kind, ms) {
   return `كاشف اللصوص — محاولة فتح خاطئة (${when})`;
 }
 
+function ar(n) {
+  return String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+}
+
+function attachLine(n) {
+  if (!n) return "";
+  let count;
+  if (n === 1) count = "مرفق واحد";
+  else if (n === 2) count = "مرفقين";
+  else if (n >= 3 && n <= 10) count = ar(n) + " مرفقات";
+  else count = ar(n) + " مرفق";
+  return "في " + count + " مع الرسالة (صورة الوجه + صورة المكان + الصوت/الفيديو).";
+}
+
 function htmlFor(kind, data, attachmentCount, videoUrl) {
   const when = formatTime(data.time);
   const place = data.address || (data.lat != null ? `${data.lat}, ${data.lon}` : "مكان غير معروف");
@@ -390,16 +426,16 @@ function htmlFor(kind, data, attachmentCount, videoUrl) {
     ["الوقت", when],
     ["المكان", place],
     ["الإحداثيات", data.lat != null ? `${data.lat}, ${data.lon}` : "غير متاحة"],
-    ["الجهاز", `${data.device || ""} — أندرويد ${data.android || ""}`],
+    ["الجهاز", `${data.device || ""} — أندرويد ${data.android ? ar(data.android) : ""}`],
   ];
   if (data.locSource) {
-    const age = data.locAgeMin ? ` (قديم ${data.locAgeMin} دقيقة)` : "";
+    const age = data.locAgeMin ? ` (قديم ${ar(data.locAgeMin)} دقيقة)` : "";
     rows.push(["مصدر الموقع", `${data.locSource}${age}`]);
   }
   if (data.network) rows.push(["الشبكة", data.network]);
-  if (typeof data.battery === "number" && data.battery >= 0) rows.push(["البطارية", `${data.battery}%`]);
+  if (typeof data.battery === "number" && data.battery >= 0) rows.push(["البطارية", `${ar(data.battery)}%`]);
   if (data.wifi) rows.push(["واي فاي", data.wifi]);
-  if (data.smsFallback) rows.push(["SMS", "اتبعت SMS كمان لرقم الأمان"]);
+  if (data.smsFallback) rows.push(["رسالة نصية", "اتبعت رسالة نصية كمان لرقم الأمان"]);
   if (data.note) rows.push(["ملاحظة", data.note]);
 
   return `<!doctype html><html dir="rtl" lang="ar"><body style="margin:0;background:#0a0a0a;padding:24px;font-family:Arial,Helvetica,sans-serif">
@@ -410,8 +446,8 @@ function htmlFor(kind, data, attachmentCount, videoUrl) {
       ${rows.map(([k, v]) => `<tr><td style="padding:6px 0;color:#a8a29a;width:90px">${esc(k)}</td><td style="padding:6px 0">${esc(v)}</td></tr>`).join("")}
     </table>
     ${maps ? `<p style="margin:14px 0 0"><a href="${maps}" style="color:#d4af37;font-size:13px">افتح المكان في خرائط جوجل</a></p>` : ""}
-    ${attachmentCount ? `<p style="margin:10px 0 0;color:#a8a29a;font-size:12px">في ${attachmentCount} مرفق مع الرسالة (صورة الوجه + صورة المكان + الصوت/الفيديو).</p>` : ""}
-    ${videoUrl ? `<p style="margin:10px 0 0"><a href="${videoUrl}" style="color:#d4af37;font-size:13px">تحميل فيديو المحاولة (mp4)</a></p>` : ""}
+    ${attachmentCount ? `<p style="margin:10px 0 0;color:#a8a29a;font-size:12px">${attachLine(attachmentCount)}</p>` : ""}
+    ${videoUrl ? `<p style="margin:10px 0 0"><a href="${videoUrl}" style="color:#d4af37;font-size:13px">تحميل فيديو المحاولة</a></p>` : ""}
     <p style="margin:16px 0 0;color:#6f6a63;font-size:11px">الرسالة دي جاية من تطبيق كاشف اللصوص على تليفونك.</p>
   </div>
 </body></html>`;
