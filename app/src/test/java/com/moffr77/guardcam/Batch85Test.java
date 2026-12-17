@@ -77,7 +77,7 @@ public class Batch85Test {
         String t = SecurityReport.build(l, System.currentTimeMillis());
         assertEquals(1, after(t, "فشلت:"));
         assertTrue("لازم تحذير:\n" + t, t.contains("تحذير:"));
-        assertTrue(t.contains("حدث واحد مابعتش — راجع السجل"));
+        assertTrue(t.contains("حدث واحد مابعتش، راجع السجل"));
     }
 
     @Test

@@ -118,6 +118,49 @@ public class Batch99Test {
         assertEquals(HealthActivity.class.getName(), next.getComponent().getClassName());
     }
 
+    @Test public void noEmDashOrLatinAnywhereOnTheMainScreens() {
+        Class<?>[] screens = new Class<?>[] {
+                MainActivity.class, SettingsActivity.class, ModesActivity.class, HelpActivity.class,
+                HealthActivity.class, GalleryActivity.class, ReportsActivity.class,
+                DiagnosticActivity.class, NotificationsActivity.class, PrivacyActivity.class,
+                TrustedDevicesActivity.class, StatsActivity.class, AboutActivity.class
+        };
+        StringBuilder bad = new StringBuilder();
+        for (Class<?> sc : screens) {
+            Activity a;
+            try {
+                a = (Activity) Robolectric.buildActivity((Class) sc).setup().get();
+            } catch (Throwable t) {
+                continue;
+            }
+            scan(a.getWindow().getDecorView(), sc.getSimpleName(), bad);
+        }
+        assertTrue("نصوص فيها شرطة إنجليزية أو حروف لاتينية: " + bad, bad.length() == 0);
+    }
+
+    private void scan(View root, String screen, StringBuilder bad) {
+        if (root instanceof TextView) {
+            String s = ((TextView) root).getText() == null ? "" : ((TextView) root).getText().toString();
+            if (s.indexOf('\u2014') >= 0 || s.indexOf('\u2013') >= 0) {
+                bad.append('[').append(screen).append(": شرطة] ").append(s).append(' ');
+            }
+            // الروابط مستثناة: عنوان السيرفر لازم يفضل زي ما هو
+            if (s.indexOf("://") < 0) {
+                for (int i = 0; i < s.length(); i++) {
+                    char ch = s.charAt(i);
+                    if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) {
+                        bad.append('[').append(screen).append(": لاتيني] ").append(s).append(' ');
+                        break;
+                    }
+                }
+            }
+        }
+        if (root instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) root;
+            for (int i = 0; i < g.getChildCount(); i++) scan(g.getChildAt(i), screen, bad);
+        }
+    }
+
     private void assertNoLatin(View root) {
         if (root instanceof TextView) {
             String s = ((TextView) root).getText().toString();

@@ -156,7 +156,7 @@ public class ModesActivity extends Activity {
         boolean manual = prefs.modeManual() >= 0;
 
         now.setText("الوضع الشغال دلوقتي: " + ProtectionModes.label(active)
-                + " — " + Schedule.statusText(prefs, System.currentTimeMillis()));
+                + "، " + Schedule.statusText(prefs, System.currentTimeMillis()));
 
         // مصدر الاختيار
         sourceChips.removeAllViews();
@@ -191,7 +191,7 @@ public class ModesActivity extends Activity {
                 ? "الوضع اللي تختاره شغال مهما كان الوقت، ويفضل شغال لحد ما ترجع لـ«تلقائي»."
                 : (Schedule.hasAny(prefs)
                     ? "تلقائي: الوضع بيجي من الجدولة اللي تحت، ولو مفيش فترة مجدولة دلوقتي بيرجع للأساسي."
-                    : "تلقائي: الوضع بيجي من الجدولة. مفيش جدولة متظبطة لسه، فالأساسي هو الشغال — تقدر تختار وضع يدوي من فوق في أي وقت."));
+                    : "تلقائي: الوضع بيجي من الجدولة. مفيش جدولة متظبطة لسه، فالأساسي هو الشغال، تقدر تختار وضع يدوي من فوق في أي وقت."));
 
         renderSchedule();
 

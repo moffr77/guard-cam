@@ -197,7 +197,11 @@ public class Prefs {
 
     /** آخر سبب لفشل حفظ دليل — بيتعرض في شاشة صحة الحماية. */
     public String lastSaveError() { return sp.getString("lastSaveError", ""); }
-    public void setLastSaveError(String v) { sp.edit().putString("lastSaveError", v == null ? "" : v).apply(); }
+    public void setLastSaveError(String v) {
+        sp.edit().putString("lastSaveError", v == null ? "" : v)
+                .putLong("lastSaveErrorAt", System.currentTimeMillis()).apply();
+    }
+    public long lastSaveErrorAt() { return sp.getLong("lastSaveErrorAt", 0L); }
 
     public int photoQuality() { return sp.getInt("photoQuality", 0); }
     public void setPhotoQuality(int v) { sp.edit().putInt("photoQuality", v < 0 ? 0 : (v > 2 ? 2 : v)).apply(); }

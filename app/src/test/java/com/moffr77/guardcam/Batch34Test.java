@@ -22,7 +22,7 @@ public class Batch34Test {
         String s = Util.spaceLine(3 * GB);
         assertTrue("بيقول المساحة: " + s, s.contains("3.0"));
         assertTrue(s.contains("جيجا"));
-        assertFalse("مساحة كويسة — مفيش تحذير", s.contains("قربت تخلص"));
+        assertFalse("مساحة كويسة، مفيش تحذير", s.contains("قربت تخلص"));
     }
 
     @Test

@@ -112,7 +112,7 @@ public final class Uploader {
             if (code >= 200 && code < 300) return null;
             if (code == 403 && text.contains("bound to a different email")) {
                 String bound = whoami(ctx);
-                if (bound.length() > 0) return "تغيّر البريد — تم ضبطه على " + bound;
+                if (bound.length() > 0) return "تغيّر البريد، تم ضبطه على " + bound;
                 try { new Prefs(ctx).setTokenVerified(false); } catch (Throwable t) { }
                 return human("bound to a different email");
             }
@@ -192,11 +192,11 @@ public final class Uploader {
     public static String human(String serverError) {
         if (serverError == null) return "";
         String e = serverError;
-        if (e.contains("bound to a different email")) return "تغيّر البريد — أعد تأكيد الرمز من الإعدادات";
-        if (e.contains("no pending code")) return "لا يوجد رمز صالح — اضغط «إعادة إرسال الرمز»";
-        if (e.contains("wrong code")) return "الرمز غير صحيح — حاول مرة أخرى";
+        if (e.contains("bound to a different email")) return "تغيّر البريد، أعد تأكيد الرمز من الإعدادات";
+        if (e.contains("no pending code")) return "لا يوجد رمز صالح، اضغط «إعادة إرسال الرمز»";
+        if (e.contains("wrong code")) return "الرمز غير صحيح، حاول مرة أخرى";
         if (e.contains("invalid code format")) return "يجب أن يتكون الرمز من ٦ أرقام";
-        if (e.contains("too many")) return "محاولات كثيرة — انتظر قليلاً ثم حاول مرة أخرى";
+        if (e.contains("too many")) return "محاولات كثيرة، انتظر قليلاً ثم حاول مرة أخرى";
         if (e.contains("invalid email") || e.contains("invalid recipient")) return "البريد الإلكتروني غير صحيح";
         return e;
     }

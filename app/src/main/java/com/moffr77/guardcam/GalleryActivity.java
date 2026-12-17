@@ -102,7 +102,7 @@ public class GalleryActivity extends Activity {
             if (countLine != null) countLine.setVisibility(View.GONE);
             if (empty != null) {
                 empty.setVisibility(View.VISIBLE);
-                empty.setText("لسه مفيش أدلة محفوظة — أول ما حد يدخل كلمة سر غلط هتلاقي الدليل هنا");
+                empty.setText("لسه مفيش أدلة محفوظة، أول ما حد يدخل كلمة سر غلط هتلاقي الدليل هنا");
             }
             buildFilters();
             return;
@@ -351,9 +351,9 @@ public class GalleryActivity extends Activity {
         if (!newestFirst) java.util.Collections.reverse(cells);
         if (cells.isEmpty()) {
             empty.setVisibility(View.VISIBLE);
-            if (query.length() > 0) empty.setText("مفيش دليل مطابق لـ«" + query + "» — جرّب كلمة تانية");
-            else if ("all".equals(filter)) empty.setText("مفيش أدلة في القسم ده — دوس «الكل» تشوف كل الأدلة");
-            else empty.setText("مفيش حاجة في القسم ده — دوس «الكل» تشوف كل الأدلة");
+            if (query.length() > 0) empty.setText("مفيش دليل مطابق لـ«" + query + "»، جرّب كلمة تانية");
+            else if ("all".equals(filter)) empty.setText("مفيش أدلة في القسم ده، دوس «الكل» تشوف كل الأدلة");
+            else empty.setText("مفيش حاجة في القسم ده، دوس «الكل» تشوف كل الأدلة");
             return;
         }
         empty.setVisibility(View.GONE);
@@ -473,7 +473,7 @@ public class GalleryActivity extends Activity {
                     boolean now = !prefs.galleryLock();
                     prefs.setGalleryLock(now);
                     android.widget.Toast.makeText(GalleryActivity.this,
-                            now ? "قفل المعرض اتفعّل — هيتقفل أول ما تخرج" : "قفل المعرض اتشال",
+                            now ? "قفل المعرض اتفعّل، هيتقفل أول ما تخرج" : "قفل المعرض اتشال",
                             android.widget.Toast.LENGTH_SHORT).show();
                     setupGalleryLock();
                 }
@@ -509,7 +509,7 @@ public class GalleryActivity extends Activity {
                 bio.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         android.widget.Toast.makeText(GalleryActivity.this,
-                                "البصمة مش متاحة على الجهاز ده — استخدم كلمة المرور",
+                                "البصمة مش متاحة على الجهاز ده، استخدم كلمة المرور",
                                 android.widget.Toast.LENGTH_SHORT).show();
                     }
                 });

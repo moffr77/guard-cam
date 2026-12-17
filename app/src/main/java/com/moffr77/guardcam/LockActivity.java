@@ -94,10 +94,10 @@ public class LockActivity extends Activity {
                         if (gateFails >= 3) {
                             lockUntil = System.currentTimeMillis() + 30000L;
                             gateFails = 0;
-                            Toast.makeText(LockActivity.this, "٣ محاولات غلط — استنى ٣٠ ثانية", Toast.LENGTH_LONG).show();
+                            Toast.makeText(LockActivity.this, "٣ محاولات غلط، استنى ٣٠ ثانية", Toast.LENGTH_LONG).show();
                             lockBtnFor(30000L);
                         } else {
-                            Toast.makeText(LockActivity.this, "كلمة المرور غير صحيحة — فاضل "
+                            Toast.makeText(LockActivity.this, "كلمة المرور غير صحيحة، فاضل "
                                     + Util.span(3 - gateFails, "محاولة", "محاولتين", "محاولات", "محاولة"),
                                     Toast.LENGTH_SHORT).show();
                         }

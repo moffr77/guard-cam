@@ -348,8 +348,8 @@ public class MainActivity extends Activity {
         try {
             String s = AutoCheck.summary(this);
             txtAutoCheck.setText(s.length() == 0
-                    ? "الفحص التلقائي: لم يُنفَّذ بعد — اضغط هنا لفتح الفحص الشامل"
-                    : ("الفحص التلقائي: " + s + " — اضغط لعرض التفاصيل"));
+                    ? "الفحص التلقائي: لم يُنفَّذ بعد، اضغط هنا لفتح الفحص الشامل"
+                    : ("الفحص التلقائي: " + s + "، اضغط لعرض التفاصيل"));
         } catch (Throwable t) { }
     }
 
@@ -474,12 +474,12 @@ public class MainActivity extends Activity {
         String mail = prefs.email();
         boolean noMail = mail == null || mail.length() == 0;
         boolean needVerify = !noMail && !prefs.tokenVerified();
-        txtEmail.setText(noMail ? "لا يوجد بريد مُسجّل — اضغط للإعداد" : mail);
+        txtEmail.setText(noMail ? "لا يوجد بريد مُسجّل، اضغط للإعداد" : mail);
         if (noMail) {
-            bannerSetup.setText("لا يوجد بريد مُسجّل — اضغط هنا لإدخاله وتأكيده");
+            bannerSetup.setText("لا يوجد بريد مُسجّل، اضغط هنا لإدخاله وتأكيده");
             bannerSetup.setVisibility(View.VISIBLE);
         } else if (needVerify) {
-            bannerSetup.setText("البريد بحاجة إلى تأكيد — اضغط هنا وأدخل الرمز المُرسل إليك");
+            bannerSetup.setText("البريد بحاجة إلى تأكيد، اضغط هنا وأدخل الرمز المُرسل إليك");
             bannerSetup.setVisibility(View.VISIBLE);
         } else {
             bannerSetup.setVisibility(View.GONE);
@@ -549,7 +549,7 @@ public class MainActivity extends Activity {
             btnToggle.setText("إيقاف الحماية");
         } else if (needsStart) {
             // المفتاح متفعّل بس الخدمة واقفة — لازم نقولها صريحة
-            txtStatus.setText("الحماية متوقفة — الخدمة مش شغالة");
+            txtStatus.setText("الحماية متوقفة، الخدمة مش شغالة");
             txtStatus.setTextColor(Color.parseColor("#D4AF37"));
             txtStatusSub.setText("اضغط «تشغيل الحماية» عشان الخدمة ترجع تشتغل وتصوّر من جديد");
             btnToggle.setText("تشغيل الحماية");
@@ -569,7 +569,7 @@ public class MainActivity extends Activity {
             String addr = prefs.lastAddr();
             String where = addr != null && addr.length() > 0 ? addr
                     : String.format(Locale.US, "%.5f, %.5f", prefs.lastLat(), prefs.lastLon());
-            txtLastLoc.setText(f.format(new Date(ts)) + " — " + where);
+            txtLastLoc.setText(f.format(new Date(ts)) + "، " + where);
         } else {
             txtLastLoc.setText("لا يوجد موقع مُسجّل بعد. فعّل الحماية واتركه يُسجّل.");
         }
@@ -605,49 +605,49 @@ public class MainActivity extends Activity {
         LayoutInflater inf = LayoutInflater.from(this);
 
         addFeature(inf, "video", "فيديو المحاولة", prefs.video(),
-                prefs.video() ? ("مُفعّلة • " + videoLabel(prefs.videoSeconds())) : "متوقفة — اضغط للتفعيل",
+                prefs.video() ? ("مُفعّلة • " + videoLabel(prefs.videoSeconds())) : "متوقفة، اضغط للتفعيل",
                 Manifest.permission.CAMERA, new FeatureSetter() {
                     public void set(boolean on) { prefs.setVideo(on); }
                 });
 
         addFeature(inf, "mic", "تسجيل الصوت", prefs.audio(),
-                prefs.audio() ? (micOk() ? "مُفعّلة" : "يلزم إذن الميكروفون") : "متوقفة — اضغط للتفعيل",
+                prefs.audio() ? (micOk() ? "مُفعّلة" : "يلزم إذن الميكروفون") : "متوقفة، اضغط للتفعيل",
                 Manifest.permission.RECORD_AUDIO, new FeatureSetter() {
                     public void set(boolean on) { prefs.setAudio(on); }
                 });
 
         addFeature(inf, "camera", "تصوير المحاولة", prefs.photo(),
-                prefs.photo() ? (cameraOk() ? "مُفعّلة" : "يلزم إذن الكاميرا") : "متوقفة — اضغط للتفعيل",
+                prefs.photo() ? (cameraOk() ? "مُفعّلة" : "يلزم إذن الكاميرا") : "متوقفة، اضغط للتفعيل",
                 Manifest.permission.CAMERA, new FeatureSetter() {
                     public void set(boolean on) { prefs.setPhoto(on); }
                 });
 
         addFeature(inf, "location", "تسجيل الموقع", prefs.location(),
-                prefs.location() ? (locOk() ? "مُفعّلة" : "يلزم إذن الموقع") : "متوقفة — اضغط للتفعيل",
+                prefs.location() ? (locOk() ? "مُفعّلة" : "يلزم إذن الموقع") : "متوقفة، اضغط للتفعيل",
                 Manifest.permission.ACCESS_FINE_LOCATION, new FeatureSetter() {
                     public void set(boolean on) { prefs.setLocation(on); }
                 });
 
         addFeature(inf, "sim", "تغيير الشريحة", prefs.sim(),
-                prefs.sim() ? (phoneOk() ? "مُفعّلة" : "يلزم إذن حالة الشريحة") : "متوقفة — اضغط للتفعيل",
+                prefs.sim() ? (phoneOk() ? "مُفعّلة" : "يلزم إذن حالة الشريحة") : "متوقفة، اضغط للتفعيل",
                 Manifest.permission.READ_PHONE_STATE, new FeatureSetter() {
                     public void set(boolean on) { prefs.setSim(on); }
                 });
 
         addFeature(inf, "motion", "كشف الحركة", prefs.motion(),
-                prefs.motion() ? "مُفعّلة — يُنبّه عند تحرّك الجهاز أثناء القفل" : "متوقفة — اضغط للتفعيل",
+                prefs.motion() ? "مُفعّلة، يُنبّه عند تحرّك الجهاز أثناء القفل" : "متوقفة، اضغط للتفعيل",
                 null, new FeatureSetter() {
                     public void set(boolean on) { prefs.setMotion(on); }
                 });
 
         addFeature(inf, "sms", "رسالة نصية", prefs.smsFallback(),
-                prefs.smsFallback() ? (has(Manifest.permission.SEND_SMS) ? "مُفعّلة" : "يلزم إذن الرسائل") : "متوقفة — اضغط للتفعيل",
+                prefs.smsFallback() ? (has(Manifest.permission.SEND_SMS) ? "مُفعّلة" : "يلزم إذن الرسائل") : "متوقفة، اضغط للتفعيل",
                 Manifest.permission.SEND_SMS, new FeatureSetter() {
                     public void set(boolean on) { prefs.setSmsFallback(on); }
                 });
 
         addFeature(inf, "bolt", "فصل الشاحن", prefs.chargerAlert(),
-                prefs.chargerAlert() ? "مُفعّلة — تنبيه فور فصل الشاحن" : "متوقفة — اضغط للتفعيل",
+                prefs.chargerAlert() ? "مُفعّلة، تنبيه فور فصل الشاحن" : "متوقفة، اضغط للتفعيل",
                 null, new FeatureSetter() {
                     public void set(boolean on) { prefs.setChargerAlert(on); }
                 });
@@ -822,7 +822,7 @@ public class MainActivity extends Activity {
                 b.setVisibility(View.VISIBLE);
                 b.setBackgroundResource(R.drawable.card_warn);
                 b.setTextColor(Color.parseColor("#D4AF37"));
-                b.setText("الحماية موقوفة مؤقتًا — فاضل " + Util.duration(p.pauseMinutesLeft()) + ". اضغط للرجوع الآن.");
+                b.setText("الحماية موقوفة مؤقتًا، فاضل " + Util.duration(p.pauseMinutesLeft()) + ". اضغط للرجوع الآن.");
                 b.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         new Prefs(MainActivity.this).resumeNow();
@@ -852,7 +852,7 @@ public class MainActivity extends Activity {
             b.setVisibility(show ? View.VISIBLE : View.GONE);
             if (!show) return;
             b.setText(p.paused()
-                    ? ("\u25b6 رجوع فورًا — فاضل " + Util.duration(p.pauseMinutesLeft()))
+                    ? ("\u25b6 رجوع فورًا، فاضل " + Util.duration(p.pauseMinutesLeft()))
                     : ("إيقاف مؤقت (" + Util.duration(p.pauseMinutes()) + ")"));
         } catch (Throwable t) { }
     }
@@ -867,7 +867,7 @@ public class MainActivity extends Activity {
                 bb.setVisibility(View.VISIBLE);
                 bb.setBackgroundResource(R.drawable.card_warn);
                 bb.setTextColor(Color.parseColor("#D4AF37"));
-                bb.setText("الإشعارات مقفولة — التنبيهات مش هتوصلك. اضغط للسماح.");
+                bb.setText("الإشعارات مقفولة، التنبيهات مش هتوصلك. اضغط للسماح.");
                 bb.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) { Util.openNotifSettings(MainActivity.this); }
                 });
@@ -881,14 +881,14 @@ public class MainActivity extends Activity {
                         if (Util.requestBatteryExemption(MainActivity.this)) {
                             Toast.makeText(MainActivity.this, "من الشاشة اللي فتحت: اختار «السماح» وارجع للتطبيق", Toast.LENGTH_LONG).show();
                         } else {
-                            Toast.makeText(MainActivity.this, "مش قادر أفتح شاشة البطارية — افتحها من إعدادات الجهاز", Toast.LENGTH_LONG).show();
+                            Toast.makeText(MainActivity.this, "مش قادر أفتح شاشة البطارية، افتحها من إعدادات الجهاز", Toast.LENGTH_LONG).show();
                         }
                     }
                 });
             } else if (on && UpdateCheck.isNewer(p.updateTag(), BuildConfig.VERSION_NAME)
                     && p.updateUrl().length() > 0) {
                 bb.setVisibility(View.VISIBLE);
-                bb.setText("فيه نسخة أحدث " + p.updateTag() + " — اضغط للتحميل");
+                bb.setText("فيه نسخة أحدث " + p.updateTag() + "، اضغط للتحميل");
                 bb.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         try {
@@ -997,8 +997,8 @@ public class MainActivity extends Activity {
             txtEmpty.setVisibility(View.VISIBLE);
             final boolean searching = query != null && query.trim().length() > 0;
             txtEmpty.setText(searching
-                    ? "مفيش نتائج للبحث — اضغط هنا لمسح البحث"
-                    : "لا توجد أحداث بعد — اضغط هنا لتحديث القائمة");
+                    ? "مفيش نتائج للبحث، اضغط هنا لمسح البحث"
+                    : "لا توجد أحداث بعد، اضغط هنا لتحديث القائمة");
             txtEmpty.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     if (searching) {
@@ -1208,7 +1208,7 @@ public class MainActivity extends Activity {
             for (int i = 0; i < list.size(); i++) arr.put(list.get(i).toJson());
             Intent send = new Intent(Intent.ACTION_SEND);
             send.setType("text/plain");
-            send.putExtra(Intent.EXTRA_SUBJECT, "كاشف اللصوص — تصدير السجل");
+            send.putExtra(Intent.EXTRA_SUBJECT, "كاشف اللصوص، تصدير السجل");
             send.putExtra(Intent.EXTRA_TEXT, arr.toString(2));
             startActivity(Intent.createChooser(send, "تصدير السجل"));
         } catch (Throwable t) {
@@ -1355,7 +1355,7 @@ public class MainActivity extends Activity {
                 if (permanentlyDenied(all.get(i))) { stuck = true; break; }
             }
             if (stuck) {
-                Toast.makeText(this, "فيه صلاحيات مرفوضة نهائيًا — افتح إعدادات التطبيق واسمح بها", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "فيه صلاحيات مرفوضة نهائيًا، افتح إعدادات التطبيق واسمح بها", Toast.LENGTH_LONG).show();
             }
         }
         refresh();

@@ -177,7 +177,7 @@ public final class Util {
                     ? new android.app.Notification.Builder(c, GuardService.CHANNEL_ID)
                     : new android.app.Notification.Builder(c);
             b.setContentTitle("إشعار تجريبي")
-                    .setContentText("كده التنبيهات بتوصلك — لو مش شايفه، اسمح بالإشعارات من الإعدادات")
+                    .setContentText("كده التنبيهات بتوصلك، لو مش شايفه، اسمح بالإشعارات من الإعدادات")
                     .setSmallIcon(R.drawable.ic_notif)
                     .setContentIntent(pi)
                     .setAutoCancel(true);
@@ -193,7 +193,7 @@ public final class Util {
         if (freeBytes <= 0L) return "";
         String g = String.format(java.util.Locale.US, "%.1f", freeBytes / 1073741824.0);
         String s = "فاضي " + g + " جيجا";
-        if (freeBytes < 500L * 1024L * 1024L) s += " — المساحة قربت تخلص";
+        if (freeBytes < 500L * 1024L * 1024L) s += "، المساحة قربت تخلص";
         return s;
     }
 
@@ -266,7 +266,7 @@ public final class Util {
     /** سطر حالة الإيقاف المؤقت بالعربي. */
     public static String pauseLine(int minutesLeft) {
         if (minutesLeft <= 0) return "الحماية شغالة";
-        return "موقوفة مؤقتًا — فاضل " + duration(minutesLeft);
+        return "موقوفة مؤقتًا، فاضل " + duration(minutesLeft);
     }
 
     /** مدة بصياغة عربية: ٥ دقايق / ٣ ساعات / يومين. */

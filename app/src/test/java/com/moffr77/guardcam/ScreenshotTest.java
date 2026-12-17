@@ -61,7 +61,7 @@ public class ScreenshotTest {
         a.hasLoc = true;
         a.lat = 30.0444;
         a.lon = 31.2357;
-        a.address = "القاهرة — وسط البلد";
+        a.address = "القاهرة، وسط البلد";
         a.locSource = "شبكة";
         a.photoPath = photo == null ? "" : photo.getAbsolutePath();
         a.photoBackPath = a.photoPath;
@@ -102,7 +102,7 @@ public class ScreenshotTest {
         p.setEnabled(true);
         p.setEmail("moffr77@gmail.com");
         p.setTokenVerified(true);
-        p.setLastLocation(30.0444, 31.2357, "القاهرة — وسط البلد");
+        p.setLastLocation(30.0444, 31.2357, "القاهرة، وسط البلد");
         org.json.JSONArray arr = new org.json.JSONArray();
         String[] names = {"الكاميرا (صلاحية)", "الميكروفون (صلاحية)", "الموقع (صلاحية)", "خدمة الحماية",
                 "الإنترنت", "خادم الإرسال", "تجربة الكاميرا", "تجربة الميكروفون", "تجربة الموقع",

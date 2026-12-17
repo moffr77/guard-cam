@@ -110,7 +110,7 @@ public final class Schedule {
         if (p.modeManual() >= 0) return "اختيار يدوي";
         if (!hasAny(p)) return "مفيش جدولة لسه";
         int m = modeAt(p, now);
-        if (m < 0) return "حسب الجدولة — مفيش وضع مجدول دلوقتي";
+        if (m < 0) return "حسب الجدولة، مفيش وضع مجدول دلوقتي";
         long end = endAt(p, now);
         if (end <= 0) return "حسب الجدولة";
         Calendar c = Calendar.getInstance();

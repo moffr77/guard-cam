@@ -88,7 +88,7 @@ public class Batch77Test {
         Activity b = Robolectric.buildActivity(SettingsActivity.class).setup().get();
         TextView now = (TextView) b.findViewById(R.id.txtModeNow);
         assertEquals("سطر المخصص ظاهر", android.view.View.VISIBLE, now.getVisibility());
-        assertEquals("النمط الحالي: مخصص — ظبطت المفاتيح بنفسك تحت", now.getText().toString());
+        assertEquals("النمط الحالي: مخصص، ظبطت المفاتيح بنفسك تحت", now.getText().toString());
         android.view.View clip = b.findViewById(R.id.swClip);
         assertFalse("الفيديو الصامت مش مؤثر من غير صورة", clip.isEnabled());
         CaptureMode.apply(p, CaptureMode.PHOTO);

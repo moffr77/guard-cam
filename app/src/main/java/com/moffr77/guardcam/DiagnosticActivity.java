@@ -184,7 +184,7 @@ public class DiagnosticActivity extends Activity {
             if (soft > 0) {
                 summary.append("\n");
                 android.text.SpannableString gold = new android.text.SpannableString(
-                        "إجمالي " + Util.ar(ok + bad + soft) + " فحوصات — المستحسن مش بيمنع الحماية");
+                        "إجمالي " + Util.ar(ok + bad + soft) + " فحوصات، المستحسن مش بيمنع الحماية");
                 gold.setSpan(new android.text.style.ForegroundColorSpan(0xFFD4AF37), 0, gold.length(), 0);
                 summary.append(gold);
             }
@@ -211,7 +211,7 @@ public class DiagnosticActivity extends Activity {
         // نتايج الفحص التلقائي اللي اشتغل أول ما التطبيق فتح
         List<AutoCheck.Item> auto = AutoCheck.last(this);
         if (!auto.isEmpty()) {
-            addRow("الفحص التلقائي", "نُفِّذ تلقائياً عند فتح التطبيق — النتائج أدناه", null, "أعد الفحص التلقائي", new View.OnClickListener() {
+            addRow("الفحص التلقائي", "نُفِّذ تلقائياً عند فتح التطبيق، النتائج أدناه", null, "أعد الفحص التلقائي", new View.OnClickListener() {
                 public void onClick(View v) { rerunAutoCheck(); }
             });
             for (int i = 0; i < auto.size(); i++) {
@@ -225,8 +225,8 @@ public class DiagnosticActivity extends Activity {
         }
         addRow("توكن الجهاز",
                 prefs.tokenVerified()
-                        ? ("مؤكَّد على " + prefs.tokenEmail() + " — تُرسَل الأحداث إليه فقط")
-                        : "لم يُؤكَّد بعد — من الإعدادات ← الإعداد الأولي، أدخل رمز التأكيد",
+                        ? ("مؤكَّد على " + prefs.tokenEmail() + "، تُرسَل الأحداث إليه فقط")
+                        : "لم يُؤكَّد بعد، من الإعدادات ← الإعداد الأولي، أدخل رمز التأكيد",
                 prefs.tokenVerified() ? Boolean.TRUE : null, null, null);
 
         statusStart = rows.size();
@@ -243,7 +243,7 @@ public class DiagnosticActivity extends Activity {
             public void onClick(View v) {
                 boolean started = Watchdog.runNow(DiagnosticActivity.this);
                 Toast.makeText(DiagnosticActivity.this,
-                        started ? "بنجهّز الحماية…" : "الحماية شغالة أو متوقفة عمدًا — مفيش حاجة محتاجة إعادة تشغيل",
+                        started ? "بنجهّز الحماية…" : "الحماية شغالة أو متوقفة عمدًا، مفيش حاجة محتاجة إعادة تشغيل",
                         Toast.LENGTH_LONG).show();
                 refreshStates();
             }
@@ -253,14 +253,14 @@ public class DiagnosticActivity extends Activity {
                 if (Util.requestBatteryExemption(DiagnosticActivity.this)) {
                     Toast.makeText(DiagnosticActivity.this, "من الشاشة اللي فتحت: اختار «السماح» وارجع هنا تاني", Toast.LENGTH_LONG).show();
                 } else {
-                    Toast.makeText(DiagnosticActivity.this, "مش قادر أفتح شاشة البطارية — افتحها من إعدادات الجهاز", Toast.LENGTH_LONG).show();
+                    Toast.makeText(DiagnosticActivity.this, "مش قادر أفتح شاشة البطارية، افتحها من إعدادات الجهاز", Toast.LENGTH_LONG).show();
                 }
             }
         });
         addRow("رسالة نصية عند انقطاع الإنترنت",
                 prefs.smsFallback()
                         ? (SmsFallback.canSend(this) ? "مفعّل ورقم الأمان مسجّل" : "مفعّل لكن الرقم أو الصلاحية ناقصة")
-                        : "مقفل (اختياري) — يُفعَّل من الإعدادات",
+                        : "مقفل (اختياري)، يُفعَّل من الإعدادات",
                 prefs.smsFallback() ? Boolean.valueOf(SmsFallback.canSend(this)) : null, null, null);
 
         addRow("تجربة الكاميرا", "تلتقط صورة فعلية الآن", null, "تجربة الكاميرا", new View.OnClickListener() {
@@ -278,14 +278,14 @@ public class DiagnosticActivity extends Activity {
         addRow("تجربة الإرسال الكامل", "يرسل بريداً تجريبياً مع صورة إن التُقطت", null, "إرسال تجربة", new View.OnClickListener() {
             public void onClick(View v) { testSend(); }
         });
-        addRow("شكل الإيميل اللي بيوصلك", "معاينة حقيقية لشكل التنبيه على المتصفح — من غير ما يتبعت أي إيميل", null, "اعرض المعاينة", new View.OnClickListener() {
+        addRow("شكل الإيميل اللي بيوصلك", "معاينة حقيقية لشكل التنبيه على المتصفح، من غير ما يتبعت أي إيميل", null, "اعرض المعاينة", new View.OnClickListener() {
             public void onClick(View v) { openPreview(); }
         });
         addRow("تجربة الإشعار", "يتأكد إن التنبيه بيظهر على الجهاز فعلًا", null, "ابعت إشعار تجريبي", new View.OnClickListener() {
             public void onClick(View v) {
                 boolean ok = Util.postTestNotification(DiagnosticActivity.this);
                 Toast.makeText(DiagnosticActivity.this,
-                        ok ? "بعتنا إشعار تجريبي — بص على شريط الإشعارات" : "مش قادر أبعت إشعار دلوقتي",
+                        ok ? "بعتنا إشعار تجريبي، بص على شريط الإشعارات" : "مش قادر أبعت إشعار دلوقتي",
                         Toast.LENGTH_LONG).show();
                 refreshStates();
             }
@@ -294,7 +294,7 @@ public class DiagnosticActivity extends Activity {
             public void onClick(View v) {
                 final int before = Queue.pendingCount(DiagnosticActivity.this);
                 if (before <= 0) {
-                    Toast.makeText(DiagnosticActivity.this, "مفيش حاجة معلّقة — كل حاجة اتبعتت", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(DiagnosticActivity.this, "مفيش حاجة معلّقة، كل حاجة اتبعتت", Toast.LENGTH_SHORT).show();
                     return;
                 }
                 Toast.makeText(DiagnosticActivity.this, "بنحاول نبعت " + before + " حدث…", Toast.LENGTH_SHORT).show();
@@ -389,7 +389,7 @@ public class DiagnosticActivity extends Activity {
             boolean blocked = Util.notifBlocked(this);
             paint(notifRow, blocked ? Boolean.FALSE : Boolean.TRUE);
             notifRow.detail.setText(blocked
-                    ? "الإشعارات مقفولة — التنبيهات مش هتوصلك. اضغط الزرار تحت واسمح"
+                    ? "الإشعارات مقفولة، التنبيهات مش هتوصلك. اضغط الزرار تحت واسمح"
                     : "الإشعار الذي يصلك عند وقوع الحدث");
             paint(rows.get(i++), has(Manifest.permission.READ_PHONE_STATE));
             paint(rows.get(i++), adminActive());
@@ -420,8 +420,8 @@ public class DiagnosticActivity extends Activity {
             }
             int qc = Queue.pendingCount(this);
             if (queueRow != null) {
-                queueRow.detail.setText(qc <= 0 ? "مفيش حاجة معلّقة — كل حاجة اتبعتت"
-                        : (qc + " حدث مستني الإرسال — اضغط الزرار تحت"));
+                queueRow.detail.setText(qc <= 0 ? "مفيش حاجة معلّقة، كل حاجة اتبعتت"
+                        : (qc + " حدث مستني الإرسال، اضغط الزرار تحت"));
             }
         } catch (Throwable t) { }
     }
@@ -514,7 +514,7 @@ public class DiagnosticActivity extends Activity {
                     runOnUiThread(new Runnable() {
                         public void run() {
                             if (jpeg == null || jpeg.length < 1000) {
-                                row.detail.setText("الكاميرا أعادت صورة فارغة — ربما الكاميرا مشغولة");
+                                row.detail.setText("الكاميرا أعادت صورة فارغة، ربما الكاميرا مشغولة");
                                 paint(row, Boolean.FALSE);
                                 return;
                             }
@@ -527,7 +527,7 @@ public class DiagnosticActivity extends Activity {
                                 Bitmap bmp = MainActivity.decode(f.getAbsolutePath(), 600);
                                 showPhoto(bmp);
                             } catch (Throwable t) { }
-                            row.detail.setText("تعمل — الصورة " + (jpeg.length / 1024) + " كيلوبايت (معروضة أدناه)");
+                            row.detail.setText("تعمل، الصورة " + (jpeg.length / 1024) + " كيلوبايت (معروضة أدناه)");
                             paint(row, Boolean.TRUE);
                         }
                     });
@@ -567,11 +567,11 @@ public class DiagnosticActivity extends Activity {
                     runOnUiThread(new Runnable() {
                         public void run() {
                             if (size < 2000) {
-                                row.detail.setText("التسجيل فارغ — الميكروفون لا يعمل أو مستخدم في تطبيق آخر");
+                                row.detail.setText("التسجيل فارغ، الميكروفون لا يعمل أو مستخدم في تطبيق آخر");
                                 paint(row, Boolean.FALSE);
                                 return;
                             }
-                            row.detail.setText("تعمل — سجّلت " + (size / 1024) + " كيلوبايت، يتم تشغيله الآن");
+                            row.detail.setText("تعمل، سجّلت " + (size / 1024) + " كيلوبايت، يتم تشغيله الآن");
                             paint(row, Boolean.TRUE);
                         }
                     });
@@ -607,7 +607,7 @@ public class DiagnosticActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     public void run() {
                         if (loc == null || !loc.hasFix) {
-                            row.detail.setText("لا توجد قراءة — تأكد من تفعيل الموقع في الجهاز");
+                            row.detail.setText("لا توجد قراءة، تأكد من تفعيل الموقع في الجهاز");
                             paint(row, Boolean.FALSE);
                             return;
                         }
@@ -632,7 +632,7 @@ public class DiagnosticActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     public void run() {
                         boolean ok = res == null;
-                        row.detail.setText(ok ? "الخادم استجاب بنجاح — الإرسال يعمل" : ("مشكلة: " + res));
+                        row.detail.setText(ok ? "الخادم استجاب بنجاح، الإرسال يعمل" : ("مشكلة: " + res));
                         paint(row, Boolean.valueOf(ok));
                     }
                 });
@@ -666,7 +666,7 @@ public class DiagnosticActivity extends Activity {
                     public void run() {
                         boolean ok = err == null;
                         row.detail.setText(ok
-                                ? "أُرسل — تفقّد بريدك، يُفترض أن تجد رسالة «موقع مطلوب» تحتوي «فحص شامل من التطبيق»"
+                                ? "أُرسل، تفقّد بريدك، يُفترض أن تجد رسالة «موقع مطلوب» تحتوي «فحص شامل من التطبيق»"
                                 : ("فشل: " + err));
                         paint(row, Boolean.valueOf(ok));
                     }

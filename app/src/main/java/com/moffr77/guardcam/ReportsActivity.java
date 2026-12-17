@@ -105,7 +105,7 @@ public class ReportsActivity extends Activity {
             String protection = SecurityReport.protectionLine(prefs.enabled(), prefs.paused(), prefs.enabledAt(), now, modeText(prefs));
             String text = SecurityReport.build(list, now, days, protection);
             Intent i = new Intent(Intent.ACTION_SEND);
-            i.putExtra(Intent.EXTRA_SUBJECT, "تقرير أمني — كاشف اللصوص");
+            i.putExtra(Intent.EXTRA_SUBJECT, "تقرير أمني، كاشف اللصوص");
             i.putExtra(Intent.EXTRA_TEXT, text);
             if (pdf) {
                 try {
@@ -129,8 +129,8 @@ public class ReportsActivity extends Activity {
     private String modeText(Prefs p) {
         int m = ProtectionModes.active(p);
         String src = Schedule.statusText(p, System.currentTimeMillis());
-        if (m == ProtectionModes.STRICT) return "الوضع: مشدّد (" + src + ") — صور أمامية وخلفية ولحد ٣ صور";
-        if (m == ProtectionModes.SAVER) return "الوضع: موفّر (" + src + ") — بدون فيديو ولا صوت، جودة أقل، موقع تقريبي";
+        if (m == ProtectionModes.STRICT) return "الوضع: مشدّد (" + src + ")، صور أمامية وخلفية ولحد ٣ صور";
+        if (m == ProtectionModes.SAVER) return "الوضع: موفّر (" + src + ")، بدون فيديو ولا صوت، جودة أقل، موقع تقريبي";
         return "الوضع: أساسي (" + src + ")";
     }
 

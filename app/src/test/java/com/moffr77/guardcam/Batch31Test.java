@@ -20,7 +20,7 @@ public class Batch31Test {
         assertTrue("بالعربي", withSend.contains("ساعة"));
 
         String fresh = NotificationsActivity.emptyLine(0L);
-        assertFalse("مفيش إرسال — مفيش ذكر لوقت", fresh.contains("قبل"));
+        assertFalse("مفيش إرسال، مفيش ذكر لوقت", fresh.contains("قبل"));
         assertTrue("بيشرح إن التنبيهات هتظهر هنا", fresh.contains("هيظهر هنا"));
     }
 }

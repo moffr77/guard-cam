@@ -85,7 +85,7 @@
             android:layout_marginTop="14dp"
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
-            android:text="تصدير التقرير PDF"
+            android:text="تصدير التقرير بي دي إف"
             android:textColor="@color/gold"
             android:textSize="14sp" />
 

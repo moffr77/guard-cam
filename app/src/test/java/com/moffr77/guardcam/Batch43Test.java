@@ -21,9 +21,9 @@ public class Batch43Test {
     @Test
     public void pauseLineReadsNaturally() {
         assertEquals("الحماية شغالة", Util.pauseLine(0));
-        assertEquals("موقوفة مؤقتًا — فاضل دقيقتين", Util.pauseLine(2));
-        assertEquals("موقوفة مؤقتًا — فاضل ١٥ دقيقة", Util.pauseLine(15));
-        assertEquals("موقوفة مؤقتًا — فاضل ٤ ساعات", Util.pauseLine(240));
+        assertEquals("موقوفة مؤقتًا، فاضل دقيقتين", Util.pauseLine(2));
+        assertEquals("موقوفة مؤقتًا، فاضل ١٥ دقيقة", Util.pauseLine(15));
+        assertEquals("موقوفة مؤقتًا، فاضل ٤ ساعات", Util.pauseLine(240));
     }
 
     @Test

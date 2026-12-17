@@ -40,7 +40,7 @@ public class Batch91Test {
         String lastRename = "";
         String lastRemoved = "";
         boolean joinOk = true;
-        String joinError = "الكود غلط أو انتهت صلاحيته — اطلب كود جديد من الجهاز التاني";
+        String joinError = "الكود غلط أو انتهت صلاحيته، اطلب كود جديد من الجهاز التاني";
 
         public Pairing.Result newCode(Context c, String token) {
             Pairing.Result r = new Pairing.Result();

@@ -39,7 +39,7 @@ public class StatsActivity extends Activity {
 
         if (s.total == 0) {
             TextView hour = (TextView) findViewById(R.id.txtStatHour);
-            hour.setText("لسه مفيش أحداث — أول ما حد يحاول يفتح الجهاز غلط، هتلاقي الأرقام هنا");
+            hour.setText("لسه مفيش أحداث، أول ما حد يحاول يفتح الجهاز غلط، هتلاقي الأرقام هنا");
         }
 
         buildBars(s);

@@ -58,7 +58,7 @@ public class DetailActivity extends Activity {
         attempt = id == null ? null : AttemptStore.byId(this, id);
         if (attempt == null) {
             // بدل ما الشاشة تقفل في نص ثانية من غير تفسير
-            android.widget.Toast.makeText(this, "الحدث ده مش موجود — يمكن اتمسح من السجل",
+            android.widget.Toast.makeText(this, "الحدث ده مش موجود، يمكن اتمسح من السجل",
                     android.widget.Toast.LENGTH_LONG).show();
             finish();
             return;
@@ -99,7 +99,7 @@ public class DetailActivity extends Activity {
             coords.setText("الإحداثيات: غير متاحة");
         }
 
-        if ("sms".equals(attempt.status)) state.setText("الحالة: أُرسلت رسالة نصية لرقم الأمان (لا يوجد إنترنت) — " + attempt.error);
+        if ("sms".equals(attempt.status)) state.setText("الحالة: أُرسلت رسالة نصية لرقم الأمان (لا يوجد إنترنت)، " + attempt.error);
         else if ("sent".equals(attempt.status)) state.setText("الحالة: أُرسلت إلى البريد الإلكتروني"
                 + (attempt.error != null && attempt.error.length() > 0 ? "، " + attempt.error : ""));
         else if ("failed".equals(attempt.status)) state.setText("الحالة: " + Queue.statusText(attempt)
@@ -166,7 +166,7 @@ public class DetailActivity extends Activity {
                             runOnUiThread(new Runnable() {
                                 public void run() {
                                     if (m == null) {
-                                        btnLoadMap.setText("تعذّر تحميل الخريطة — حاول مرة أخرى");
+                                        btnLoadMap.setText("تعذّر تحميل الخريطة، حاول مرة أخرى");
                                         btnLoadMap.setEnabled(true);
                                         return;
                                     }

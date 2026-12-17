@@ -129,7 +129,7 @@ public class ReportPdf {
         t.setTextSize(17f);
         t.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         t.setTextAlign(Paint.Align.RIGHT);
-        c.drawText("كاشف اللصوص — تقرير أمني", W - MARGIN, MARGIN + 16, t);
+        c.drawText("كاشف اللصوص، تقرير أمني", W - MARGIN, MARGIN + 16, t);
         Paint small = new Paint(Paint.ANTI_ALIAS_FLAG);
         small.setColor(0xFF6B6B75);
         small.setTextSize(10f);

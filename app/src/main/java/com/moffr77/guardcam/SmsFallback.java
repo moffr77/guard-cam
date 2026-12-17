@@ -38,11 +38,11 @@ public final class SmsFallback {
     public static String sendTest(Context c) {
         try {
             if (c.checkSelfPermission(android.Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
-                return "صلاحية الرسائل النصية غير ممنوحة — من الصلاحيات في الشاشة الرئيسية";
+                return "صلاحية الرسائل النصية غير ممنوحة، من الصلاحيات في الشاشة الرئيسية";
             }
             String num = normalizeNumber(new Prefs(c).smsNumber());
             if (num.length() < 7) return "رقم الأمان غير صحيح أو غير محفوظ";
-            sendText(c, num, "كاشف اللصوص: رسالة تجريبية — الإرسال يعمل.");
+            sendText(c, num, "كاشف اللصوص: رسالة تجريبية، الإرسال يعمل.");
             return null;
         } catch (Throwable t) {
             String m = t.getMessage();

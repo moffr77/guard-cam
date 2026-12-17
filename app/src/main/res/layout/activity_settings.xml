@@ -192,7 +192,7 @@
                 android:layout_marginTop="10dp"
                 android:gravity="right"
                 android:lineSpacingExtra="3dp"
-                android:text="آخر تشغيل تلقائي: —"
+                android:text="آخر تشغيل تلقائي: ،"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -235,7 +235,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="right"
-            android:text="اختار بسرعة إيه اللي يتسجّل مع كل حدث — أو اضبط المفاتيح تحت براحتك"
+            android:text="اختار بسرعة إيه اللي يتسجّل مع كل حدث، أو اضبط المفاتيح تحت براحتك"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -329,7 +329,7 @@
                         android:layout_marginTop="3dp"
                         android:gravity="right"
                         android:lineSpacingExtra="2dp"
-                        android:text="٥ ثوانٍ بدون صوت — أوضح من الصورة الثابتة في الضلمة"
+                        android:text="٥ ثوانٍ بدون صوت، أوضح من الصورة الثابتة في الضلمة"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -467,7 +467,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:gravity="right"
-                android:text="عالية ١٢٨٠×٧٢٠ • متوسطة ٦٤٠×٤٨٠ • موفّرة ٤٨٠×٣٦٠ — الموفّرة أسرع في الرفع"
+                android:text="عالية ١٢٨٠×٧٢٠ • متوسطة ٦٤٠×٤٨٠ • موفّرة ٤٨٠×٣٦٠، الموفّرة أسرع في الرفع"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -554,7 +554,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:gravity="right"
-                android:text="يمسح الأحداث القديمة اللي اتبعتت — اللي لسه مااتبعتش مش بيتلمس"
+                android:text="يمسح الأحداث القديمة اللي اتبعتت، اللي لسه مااتبعتش مش بيتلمس"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -581,7 +581,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:gravity="right"
-                android:text="لو عدّى الحد، بيتشال الأقدم اللي اتبعت — اللي لسه مااتبعتش مش بيتلمس"
+                android:text="لو عدّى الحد، بيتشال الأقدم اللي اتبعت، اللي لسه مااتبعتش مش بيتلمس"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -619,7 +619,7 @@
                         android:layout_marginTop="3dp"
                         android:gravity="right"
                         android:lineSpacingExtra="2dp"
-                        android:text="وش اللي فتح الجهاز — لو قفلتها، الحدث بيتسجل من غير صورته"
+                        android:text="وش اللي فتح الجهاز، لو قفلتها، الحدث بيتسجل من غير صورته"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -977,7 +977,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="right"
                 android:lineSpacingExtra="2dp"
-                android:text="التحكم عن بُعد: من رقم الأمان ابعت «كاشف موقع» أو «كاشف صورة» أو «كاشف صوت» — التطبيق ينفّذ ويبعتلك تأكيد."
+                android:text="التحكم عن بُعد: من رقم الأمان ابعت «كاشف موقع» أو «كاشف صورة» أو «كاشف صوت»، التطبيق ينفّذ ويبعتلك تأكيد."
                 android:textColor="@color/gold"
                 android:textSize="12sp" />
 
@@ -1212,7 +1212,7 @@
                         android:layout_marginTop="3dp"
                         android:gravity="right"
                         android:lineSpacingExtra="2dp"
-                        android:text="بدل كتابة كلمة المرور — وكلمة المرور تفضل بديل احتياطي"
+                        android:text="بدل كتابة كلمة المرور، وكلمة المرور تفضل بديل احتياطي"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -1580,7 +1580,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="right"
                 android:lineSpacingExtra="3dp"
-                android:text="التطبيق بيصوّر صورة بالكاميرا الأمامية ويسجّل الموقع لما حد يحاول يفتح الجهاز بكلمة مرور أو نمط أو رقم سري غلط، والصور بتوصل على بريدك انت بس. مفيش تصوير غير كده: محاولة فتح خاطئة، أو أمر «كاشف صورة» من رقم الأمان لو انت مفعّله، أو اختبار من شاشة الفحص بتدوس عليه بنفسك.\n\nفحص التحديث: التطبيق بيسأل صفحة إصدارات المشروع على GitHub مرة كل ٦ ساعات (قراءة بس) عشان يعرف لو فيه نسخة أحدث — مفيش أي بيانات عنك ولا عن جهازك في الطلب."
+                android:text="التطبيق بيصوّر صورة بالكاميرا الأمامية ويسجّل الموقع لما حد يحاول يفتح الجهاز بكلمة مرور أو نمط أو رقم سري غلط، والصور بتوصل على بريدك انت بس. مفيش تصوير غير كده: محاولة فتح خاطئة، أو أمر «كاشف صورة» من رقم الأمان لو انت مفعّله، أو اختبار من شاشة الفحص بتدوس عليه بنفسك.\n\nفحص التحديث: التطبيق بيسأل صفحة إصدارات المشروع على جيت هَب مرة كل ٦ ساعات (قراءة بس) عشان يعرف لو فيه نسخة أحدث، مفيش أي بيانات عنك ولا عن جهازك في الطلب."
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -1714,7 +1714,7 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
-            android:text="▶ كيفية الاستخدام — فيديو الشرح"
+            android:text="▶ كيفية الاستخدام، فيديو الشرح"
             android:textColor="@color/gold"
             android:textSize="14sp" />
 
@@ -1768,7 +1768,7 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
-            android:text="أوضاع الحماية — أساسي / مشدّد / موفّر"
+            android:text="أوضاع الحماية، أساسي / مشدّد / موفّر"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
@@ -1790,7 +1790,7 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
-            android:text="مركز المساعدة — شرح مرئي لكل ميزة"
+            android:text="مركز المساعدة، شرح مرئي لكل ميزة"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
@@ -1801,7 +1801,7 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
-            android:text="التقارير — ملخص وتصدير"
+            android:text="التقارير، ملخص وتصدير"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
@@ -1812,7 +1812,7 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
-            android:text="الأجهزة الموثوقة — ربط جهاز تاني"
+            android:text="الأجهزة الموثوقة، ربط جهاز تاني"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
@@ -1823,7 +1823,7 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
-            android:text="الخصوصية — إيه اللي بيتسجل ومين بيشوفه"
+            android:text="الخصوصية، إيه اللي بيتسجل ومين بيشوفه"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
@@ -1834,7 +1834,7 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
-            android:text="حول التطبيق — النسخة والسياسة"
+            android:text="حول التطبيق، النسخة والسياسة"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 

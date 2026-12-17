@@ -23,14 +23,14 @@ public final class SecurityReport {
     public static String protectionLine(boolean enabled, boolean paused, long since, long now, String modeText) {
         String base = protectionLine(enabled, paused, since, now);
         if (modeText == null || modeText.length() == 0) return base;
-        return base + " — " + modeText;
+        return base + "، " + modeText;
     }
 
     /** سطر حالة الحماية وقت التقرير. */
     public static String protectionLine(boolean enabled, boolean paused, long since, long now) {
         SimpleDateFormat f = new SimpleDateFormat("dd/MM/yyyy HH:mm", Util.AR_LOCALE);
-        if (!enabled) return "حالة الحماية وقت التقرير: مقفولة — مفيش رصد بيحصل";
-        if (paused) return "حالة الحماية وقت التقرير: متوقفة مؤقتًا — الرصد واقف لحد ما ترجع";
+        if (!enabled) return "حالة الحماية وقت التقرير: مقفولة، مفيش رصد بيحصل";
+        if (paused) return "حالة الحماية وقت التقرير: متوقفة مؤقتًا، الرصد واقف لحد ما ترجع";
         String from = since > 0 ? " (مفعّلة من " + f.format(new Date(since)) + ")" : "";
         return "حالة الحماية وقت التقرير: شغالة" + from;
     }
@@ -45,8 +45,8 @@ public final class SecurityReport {
         if (days <= 0) {
             String base = build(list, now);
             if (protection == null || protection.length() == 0) return base;
-            return base.replaceFirst("تقرير أمني — كاشف اللصوص\n",
-                    "تقرير أمني — كاشف اللصوص\n" + protection + "\n");
+            return base.replaceFirst("تقرير أمني، كاشف اللصوص\n",
+                    "تقرير أمني، كاشف اللصوص\n" + protection + "\n");
         }
         java.util.List<Attempt> filtered = new java.util.ArrayList<Attempt>();
         long cutoff = now - days * 24L * 60L * 60L * 1000L;
@@ -54,15 +54,15 @@ public final class SecurityReport {
             for (Attempt a : list) if (a != null && a.ts >= cutoff) filtered.add(a);
         }
         String body = build(filtered, now);
-        String head = "تقرير أمني — كاشف اللصوص\nالفترة: " + periodLabel(days) + "\n";
+        String head = "تقرير أمني، كاشف اللصوص\nالفترة: " + periodLabel(days) + "\n";
         if (protection != null && protection.length() > 0) head += protection + "\n";
-        return body.replaceFirst("تقرير أمني — كاشف اللصوص\n", head);
+        return body.replaceFirst("تقرير أمني، كاشف اللصوص\n", head);
     }
 
     public static String build(List<Attempt> list, long now) {
         StringBuilder sb = new StringBuilder();
         SimpleDateFormat day = new SimpleDateFormat("dd/MM/yyyy HH:mm", Util.AR_LOCALE);
-        sb.append("تقرير أمني — كاشف اللصوص\n");
+        sb.append("تقرير أمني، كاشف اللصوص\n");
         sb.append("اتعمل في: ").append(day.format(new Date(now))).append('\n');
         int total = 0;
         if (list != null) for (int i = 0; i < list.size(); i++) if (list.get(i) != null) total++;
@@ -102,7 +102,7 @@ public final class SecurityReport {
         if (failed > 0) {
             sb.append("تحذير: ")
               .append(Util.span(failed, "حدث واحد مابعتش", "حدثين مابعتوش", "أحداث مابعتتش", "حدث مابعتش"))
-              .append(" — راجع السجل\n");
+              .append("، راجع السجل\n");
         }
         sb.append("صور: ").append(Util.ar(withPhoto))
           .append("، فيديو: ").append(Util.ar(withVideo))
@@ -110,7 +110,7 @@ public final class SecurityReport {
           .append("، بموقع: ").append(Util.ar(withLoc)).append('\n');
         if (noLoc > 0) {
             sb.append("أحداث من غير موقع: ").append(Util.ar(noLoc))
-              .append(" — الإعدادات بتطلب الموقع بس مفيش GPS ولا شبكة وقت الحدث\n");
+              .append("، الإعدادات بتطلب الموقع بس مفيش GPS ولا شبكة وقت الحدث\n");
         }
         if (first != Long.MAX_VALUE) {
             sb.append("من ").append(day.format(new Date(first)))
@@ -142,9 +142,9 @@ public final class SecurityReport {
             Attempt a = list.get(i);
             if (a == null) continue;
             sb.append("• ").append(day.format(new Date(a.ts)))
-              .append(" — ").append(AttemptFilter.typeLabel(a.type))
-              .append(" — ").append(AttemptFilter.statusLabel(a.status));
-            if (a.address != null && a.address.length() > 0) sb.append(" — ").append(a.address);
+              .append("، ").append(AttemptFilter.typeLabel(a.type))
+              .append("، ").append(AttemptFilter.statusLabel(a.status));
+            if (a.address != null && a.address.length() > 0) sb.append("، ").append(a.address);
             sb.append('\n');
             shown++;
         }
@@ -181,7 +181,7 @@ public final class SecurityReport {
         sb.append("\nأكتر الساعات اللي فيها محاولات:\n");
         for (int k = 0; k < 3; k++) {
             if (topCount[k] == 0) continue;
-            sb.append("• ").append(Util.hourLabel(top[k])).append(" — ")
+            sb.append("• ").append(Util.hourLabel(top[k])).append("، ")
               .append(Util.span(topCount[k], "حدث واحد", "حدثين", "أحداث", "حدث")).append('\n');
         }
         return sb.toString();

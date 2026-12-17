@@ -132,7 +132,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:lineSpacingExtra="3dp"
-                android:text="الوضع المشدّد بيسجّل صوت لو انت مفعّله في الإعدادات. سجّل صوتك انت على جهازك بس. تسجيل الصوت من غير موافقة الناس اللي حواليك ممكن يكون ممنوع أو محتاج موافقة في بلدك — المسؤولية عليك."
+                android:text="الوضع المشدّد بيسجّل صوت لو انت مفعّله في الإعدادات. سجّل صوتك انت على جهازك بس. تسجيل الصوت من غير موافقة الناس اللي حواليك ممكن يكون ممنوع أو محتاج موافقة في بلدك، المسؤولية عليك."
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>

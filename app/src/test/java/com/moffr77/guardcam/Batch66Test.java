@@ -20,7 +20,7 @@ public class Batch66Test {
 
     @Test
     public void searchIgnoresHamzaAndTaaMarbuta() {
-        Attempt a = withAddress("أحمد — شارع المدرسة");
+        Attempt a = withAddress("أحمد، شارع المدرسة");
         assertTrue("احمد يلاقي أحمد", AttemptFilter.matches(a, "احمد"));
         assertTrue("المدرسه يلاقي المدرسة", AttemptFilter.matches(a, "المدرسه"));
         assertTrue("بالهمزة الكاملة", AttemptFilter.matches(a, "أحمد"));

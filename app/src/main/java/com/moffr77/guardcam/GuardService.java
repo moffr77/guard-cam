@@ -165,7 +165,7 @@ public class GuardService extends Service implements SensorEventListener {
                     }
                     if (p.batteryAlertSent()) return;
                     p.setBatteryAlertSent(true);
-                    capture("battery", "البطارية " + (pct >= 0 ? pct + "%" : "منخفضة") + " — آخر موقع قبل الإغلاق", false, false);
+                    capture("battery", "البطارية " + (pct >= 0 ? pct + "%" : "منخفضة") + "، آخر موقع قبل الإغلاق", false, false);
                     return;
                 }
                 if (!Rules.chargerAlert(p)) return;
@@ -352,7 +352,7 @@ public class GuardService extends Service implements SensorEventListener {
                 PendingIntent lp = PendingIntent.getBroadcast(this, 3, lock, pendingFlags());
                 b.addAction(0, "اقفل الجهاز", lp);
             }
-            if (p.paused()) b.setContentText("الحماية موقوفة مؤقتًا — فاضل " + Util.duration(p.pauseMinutesLeft()));
+            if (p.paused()) b.setContentText("الحماية موقوفة مؤقتًا، فاضل " + Util.duration(p.pauseMinutesLeft()));
             String lastAlert = lastAlertLine();
             if (lastAlert.length() > 0) {
                 // السطر المطوي بيوري آخر تنبيه من غير ما يفتح الإشعار
@@ -410,7 +410,7 @@ public class GuardService extends Service implements SensorEventListener {
                     ? new Notification.Builder(this, CHANNEL_ID)
                     : new Notification.Builder(this);
             b.setContentTitle(Util.pendingTitle(pending))
-                    .setContentText("التنبيهات محفوظة على الجهاز بس مش بتتبعت — اضغط للمراجعة")
+                    .setContentText("التنبيهات محفوظة على الجهاز بس مش بتتبعت، اضغط للمراجعة")
                     .setSmallIcon(R.drawable.ic_notif)
                     .setContentIntent(pi)
                     .setAutoCancel(true);
@@ -430,7 +430,7 @@ public class GuardService extends Service implements SensorEventListener {
                     ? new Notification.Builder(this, CHANNEL_ID)
                     : new Notification.Builder(this);
             b.setContentTitle("الحماية رجعت شغالة")
-                    .setContentText("الإيقاف المؤقت خلص — التطبيق شغال تاني")
+                    .setContentText("الإيقاف المؤقت خلص، التطبيق شغال تاني")
                     .setSmallIcon(R.drawable.ic_notif)
                     .setContentIntent(pi)
                     .setAutoCancel(true);
@@ -487,7 +487,7 @@ public class GuardService extends Service implements SensorEventListener {
                     ? new Notification.Builder(this, CHANNEL_ID)
                     : new Notification.Builder(this);
             b.setContentTitle("الحماية محتاجة تفتح التطبيق")
-                .setContentText("النظام منع تشغيلها في الخلفية — افتح التطبيق ودوس «تشغيل الحماية».")
+                .setContentText("النظام منع تشغيلها في الخلفية، افتح التطبيق ودوس «تشغيل الحماية».")
                 .setSmallIcon(R.drawable.ic_notif)
                 .setContentIntent(pi)
                 .setAutoCancel(true);
@@ -792,8 +792,8 @@ public class GuardService extends Service implements SensorEventListener {
             fos.close();
             new Prefs(this).setLastSaveError("");
         } catch (Exception e) {
-            // سجّل السبب وبلّغ المستخدم مرة واحدة كل فترة
-            String why = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            // سجّل السبب بصياغة عربية وبلّغ المستخدم مرة واحدة كل فترة
+            String why = Health.saveFailureReason(this);
             new Prefs(this).setLastSaveError(why);
             Health.saveFailedAlert(this, why);
             throw e;

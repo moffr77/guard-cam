@@ -74,7 +74,7 @@ public final class Backup {
     public static String statusText(Context c) {
         File f = latest(c);
         if (f == null) {
-            return "مفيش نسخة احتياطية لسه — اعمل واحدة عشان تقدر ترجع الأدلة لو الجهاز ضاع أو اتغير.";
+            return "مفيش نسخة احتياطية لسه، اعمل واحدة عشان تقدر ترجع الأدلة لو الجهاز ضاع أو اتغير.";
         }
         String when = new SimpleDateFormat("dd/MM  HH:mm", Util.AR_LOCALE).format(new Date(f.lastModified()));
         long kb = Math.max(1L, f.length() / 1024L);

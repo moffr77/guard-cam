@@ -97,12 +97,18 @@ public final class Health {
         } catch (Throwable t) { }
     }
 
+    /** سبب فشل الحفظ بصياغة عربية مفهومة (مش رسالة النظام). */
+    public static String saveFailureReason(Context c) {
+        if (lowStorage(c)) return "المساحة كانت قربت تخلص";
+        return "ملف الدليل ماتكتبش على الجهاز";
+    }
+
     /** مساحة التخزين قرّبت تخلص. */
     public static boolean storageAlert(Context c) {
         if (!lowStorage(c)) return false;
         return alert(c, KIND_STORAGE,
                 "مساحة التخزين قرّبت تخلص",
-                "فاضل " + storageText(freeBytes(c)) + " بس — التطبيق مش هيقدر يحفظ أدلة جديدة",
+                "فاضل " + storageText(freeBytes(c)) + " بس، التطبيق مش هيقدر يحفظ أدلة جديدة",
                 HealthActivity.class);
     }
 

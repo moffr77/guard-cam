@@ -45,7 +45,7 @@ public class NotificationsActivity extends Activity {
         if ("locate".equals(type)) return "طلب موقع الجهاز";
         if ("repeat".equals(type)) return "محاولات فتح متكررة";
         if ("shutdown".equals(type)) return "إيقاف تشغيل الجهاز";
-        if ("battery".equals(type)) return "البطارية على وشك النفاد — آخر موقع";
+        if ("battery".equals(type)) return "البطارية على وشك النفاد، آخر موقع";
         return "محاولة فتح غير مصرّح بها";
     }
 
@@ -154,7 +154,7 @@ public class NotificationsActivity extends Activity {
             public void onClick(View v) {
                 new android.app.AlertDialog.Builder(NotificationsActivity.this)
                         .setTitle("امسح الأقدم من أسبوع؟")
-                        .setMessage("هتمسح كل الأحداث الأقدم من أسبوع وملفاتها (صور/فيديو/صوت) — مش هينفع ترجع. متأكد؟")
+                        .setMessage("هتمسح كل الأحداث الأقدم من أسبوع وملفاتها (صور/فيديو/صوت)، مش هينفع ترجع. متأكد؟")
                         .setPositiveButton("امسح", new android.content.DialogInterface.OnClickListener() {
                             public void onClick(android.content.DialogInterface d, int w) {
                                 final int[] r = Cleanup.olderThan(NotificationsActivity.this, 7);
@@ -184,7 +184,7 @@ public class NotificationsActivity extends Activity {
             String protection = SecurityReport.protectionLine(pf.enabled(), pf.paused(), pf.enabledAt(), now, modeText(pf));
             String text = SecurityReport.build(list, now, days, protection);
             Intent i = new Intent(Intent.ACTION_SEND);
-            i.putExtra(Intent.EXTRA_SUBJECT, "تقرير أمني — كاشف اللصوص");
+            i.putExtra(Intent.EXTRA_SUBJECT, "تقرير أمني، كاشف اللصوص");
             i.putExtra(Intent.EXTRA_TEXT, text);
             try {
                 java.io.File pdf = ReportPdf.build(this, list, now, days);
@@ -388,7 +388,7 @@ public class NotificationsActivity extends Activity {
 
         if (shown == 0) {
             empty.setText(all.isEmpty() ? emptyLine(AttemptStore.lastSentAt(this))
-                    : "مفيش حاجة في القسم ده — دوس «اعرض الكل» تشوف كل حاجة");
+                    : "مفيش حاجة في القسم ده، دوس «اعرض الكل» تشوف كل حاجة");
             empty.setVisibility(View.VISIBLE);
             empty.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
@@ -413,8 +413,8 @@ public class NotificationsActivity extends Activity {
     private String modeText(Prefs p) {
         int m = ProtectionModes.active(p);
         String src = Schedule.statusText(p, System.currentTimeMillis());
-        if (m == ProtectionModes.STRICT) return "الوضع: مشدّد (" + src + ") — صور أمامية وخلفية ولحد ٣ صور";
-        if (m == ProtectionModes.SAVER) return "الوضع: موفّر (" + src + ") — بدون فيديو ولا صوت، جودة أقل، موقع تقريبي";
+        if (m == ProtectionModes.STRICT) return "الوضع: مشدّد (" + src + ")، صور أمامية وخلفية ولحد ٣ صور";
+        if (m == ProtectionModes.SAVER) return "الوضع: موفّر (" + src + ")، بدون فيديو ولا صوت، جودة أقل، موقع تقريبي";
         return "الوضع: أساسي (" + src + ")";
     }
 

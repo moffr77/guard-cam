@@ -65,7 +65,7 @@ public final class AutoCheck {
         add(out, "إصدار التطبيق", true, BuildConfig.VERSION_NAME + " (بناء " + BuildConfig.VERSION_CODE + ")");
         boolean bioHw = Biometrics.available(ctx);
         add(out, "البصمة", bioHw || !p.bioUnlock(),
-                bioHw ? (p.bioUnlock() ? "مفعّلة لفتح التطبيق" : "متاحة على الجهاز — مش مفعّلة")
+                bioHw ? (p.bioUnlock() ? "مفعّلة لفتح التطبيق" : "متاحة على الجهاز، مش مفعّلة")
                       : (p.bioUnlock() ? "مفعّلة بس الجهاز مش لاقي بصمة مسجّلة" : "الجهاز مفيهوش بصمة مسجّلة"));
         long clnAt = p.cleanupAt();
         add(out, "التنظيف التلقائي", clnAt > 0L || !p.autoCleanup(),
@@ -87,9 +87,9 @@ public final class AutoCheck {
         boolean svc = GuardService.isAlive(ctx);
         String svcDetail;
         if (svc) svcDetail = "تعمل في الخلفية";
-        else if (!p.enabled()) svcDetail = "مقفلة — الحماية غير مفعّلة";
-        else if (p.paused()) svcDetail = "مقفلة — إيقاف مؤقت";
-        else svcDetail = "مقفلة — افتح التطبيق ودوس تشغيل الحماية";
+        else if (!p.enabled()) svcDetail = "مقفلة، الحماية غير مفعّلة";
+        else if (p.paused()) svcDetail = "مقفلة، إيقاف مؤقت";
+        else svcDetail = "مقفلة، افتح التطبيق ودوس تشغيل الحماية";
         add(out, "خدمة الحماية", svc, svcDetail);
         add(out, "الإيقاف المؤقت", !p.paused(), Util.pauseLine(p.pauseMinutesLeft()));
 
@@ -104,7 +104,7 @@ public final class AutoCheck {
         add(out, "الإنترنت", online, online ? Net.describe(ctx) : "لا يوجد اتصال");
 
         String perr = Uploader.ping(ctx);
-        add(out, "قناة التنبيه الأساسية", true, "البريد الإلكتروني عبر السيرفر (مش محتاجة إذن SMS)");
+        add(out, "قناة التنبيه الأساسية", true, "البريد الإلكتروني عبر السيرفر (مش محتاجة إذن رسالة نصية)");
         add(out, "خادم الإرسال", perr == null, perr == null ? "يستجيب بنجاح" : perr);
 
         long freeBytes = 0L;
@@ -259,7 +259,7 @@ public final class AutoCheck {
         long at = new Prefs(ctx).autoCheckAt();
         String when = "";
         if (at > 0) {
-            when = " — " + new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US).format(new java.util.Date(at));
+            when = "، " + new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US).format(new java.util.Date(at));
         }
         return (bad == 0 ? "كل الفحوصات سليمة" : (bad + " بنود بحاجة إلى ضبط")) + " (" + ok + "/" + items.size() + ")" + when;
     }

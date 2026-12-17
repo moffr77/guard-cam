@@ -82,8 +82,8 @@ public final class Queue {
     public static String statusText(Attempt a) {
         if (a == null) return "";
         if ("sent".equals(a.status)) return "تم الإرسال";
-        if (a.retries > 0) return "في الانتظار — إعادة محاولة تلقائية (محاولة " + a.retries + ")";
-        return "في الانتظار — هيتبعت أول ما النت يرجع";
+        if (a.retries > 0) return "في الانتظار، إعادة محاولة تلقائية (محاولة " + a.retries + ")";
+        return "في الانتظار، هيتبعت أول ما النت يرجع";
     }
 
     /** بيفرّغ الطابور: بيبعت اللي وقته جه. */

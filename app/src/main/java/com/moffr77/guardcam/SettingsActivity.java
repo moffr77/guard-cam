@@ -199,7 +199,7 @@ public class SettingsActivity extends Activity {
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 Toast.makeText(SettingsActivity.this,
-                                        err == null ? "تم إرسال الرسالة — راجع تليفونك" : ("فشل: " + err),
+                                        err == null ? "تم إرسال الرسالة، راجع تليفونك" : ("فشل: " + err),
                                         Toast.LENGTH_LONG).show();
                             }
                         });
@@ -213,7 +213,7 @@ public class SettingsActivity extends Activity {
                 String num = edSmsNumber.getText().toString().trim();
                 String digits = num.replace("+", "").replace(" ", "").replace("-", "");
                 if (digits.length() < 7 || digits.length() > 15 || !digits.matches("[0-9]+")) {
-                    Toast.makeText(SettingsActivity.this, "رقم غير صحيح — أدخل أرقاماً فقط", Toast.LENGTH_LONG).show();
+                    Toast.makeText(SettingsActivity.this, "رقم غير صحيح، أدخل أرقاماً فقط", Toast.LENGTH_LONG).show();
                     return;
                 }
                 prefs.setSmsNumber(num);
@@ -467,7 +467,7 @@ public class SettingsActivity extends Activity {
         } else {
             // ما نوعدش بصوت احنا مش بنسجّله: الجزء التاني مربوط بمفتاح الصوت المحيطي
             txtVideoHint.setText(prefs.ambientAudio()
-                    ? "الفيديو متوقف — هيتسجّل صوت محيطي"
+                    ? "الفيديو متوقف، هيتسجّل صوت محيطي"
                     : "الفيديو متوقف");
         }
     }
@@ -479,7 +479,7 @@ public class SettingsActivity extends Activity {
         boolean video = prefs.video();
 
         // مفاتيح الصورة: مالهاش لازمة من غير صورة
-        dimRow(findViewById(R.id.swClip), photo, "بديل للصورة — محتاج نمط فيه صورة");
+        dimRow(findViewById(R.id.swClip), photo, "بديل للصورة، محتاج نمط فيه صورة");
         dimRow(findViewById(R.id.swBack), photo, "صورة المحيط بتتسجّل مع الصورة الأمامية");
         dimRow(findViewById(R.id.swFront), photo, "صورة الوش بتتسجّل في أنماط الصورة");
 
@@ -556,7 +556,7 @@ public class SettingsActivity extends Activity {
             // الشريحة المختارة بتقول النمط، فالسطر ده بيظهر بس لما التركيبة مخصصة
             boolean custom = current == CaptureMode.CUSTOM;
             now.setVisibility(custom ? View.VISIBLE : View.GONE);
-            if (custom) now.setText("النمط الحالي: مخصص — ظبطت المفاتيح بنفسك تحت");
+            if (custom) now.setText("النمط الحالي: مخصص، ظبطت المفاتيح بنفسك تحت");
         }
         refreshControlStates();
     }
@@ -839,7 +839,7 @@ public class SettingsActivity extends Activity {
             TextView t = (TextView) findViewById(R.id.txtPauseState);
             Button b = (Button) findViewById(R.id.btnPauseToggle);
             if (p.paused()) {
-                t.setText("الحماية موقوفة مؤقتًا — فاضل " + Util.duration(p.pauseMinutesLeft()) + " وهترجع لوحدها.");
+                t.setText("الحماية موقوفة مؤقتًا، فاضل " + Util.duration(p.pauseMinutesLeft()) + " وهترجع لوحدها.");
                 b.setText("▶ رجوع فورًا");
             } else {
                 t.setText("الحماية شغالة.");
@@ -956,7 +956,7 @@ public class SettingsActivity extends Activity {
                                 runOnUiThread(new Runnable() {
                                     public void run() {
                                         if (rr == null) {
-                                            Toast.makeText(SettingsActivity.this, "كلمة السر غلط أو الملف تالف — مفيش حاجة اتغيرت", Toast.LENGTH_LONG).show();
+                                            Toast.makeText(SettingsActivity.this, "كلمة السر غلط أو الملف تالف، مفيش حاجة اتغيرت", Toast.LENGTH_LONG).show();
                                         } else {
                                             Toast.makeText(SettingsActivity.this,
                                                     "اتسترجع " + Util.ar(rr[0]) + " حدث و" + Util.ar(rr[1]) + " ملف", Toast.LENGTH_LONG).show();
@@ -1038,7 +1038,7 @@ public class SettingsActivity extends Activity {
             public void onClick(View v) {
                 File zip = Backup.latest(SettingsActivity.this);
                 if (zip == null) {
-                    Toast.makeText(SettingsActivity.this, "مفيش نسخة احتياطية بعد — اعمل تصدير الأول", Toast.LENGTH_LONG).show();
+                    Toast.makeText(SettingsActivity.this, "مفيش نسخة احتياطية بعد، اعمل تصدير الأول", Toast.LENGTH_LONG).show();
                     return;
                 }
                 try {
@@ -1197,7 +1197,7 @@ public class SettingsActivity extends Activity {
                         final String msg;
                         Prefs q = new Prefs(SettingsActivity.this);
                         if (UpdateCheck.isNewer(q.updateTag(), BuildConfig.VERSION_NAME)) msg = "فيه نسخة أحدث " + q.updateTag();
-                        else if (q.updateTag().length() == 0) msg = "مش قادر أوصل للصفحة — جرّب تاني لما النت يبقى تمام";
+                        else if (q.updateTag().length() == 0) msg = "مش قادر أوصل للصفحة، جرّب تاني لما النت يبقى تمام";
                         else msg = "إنت على أحدث نسخة (" + BuildConfig.VERSION_NAME + ")";
                         runOnUiThread(new Runnable() {
                             public void run() {
@@ -1306,7 +1306,7 @@ public class SettingsActivity extends Activity {
         ed.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
         new android.app.AlertDialog.Builder(this)
                 .setTitle("نسخة احتياطية")
-                .setMessage("لو كتبت كلمة سر (٦ حروف على الأقل) الملف بيتشفر AES-256 قبل ما يتكتب. لو سبتها فاضية النسخة عادية.\nكلمة السر مش بتتخزن في أي مكان — من غيرها النسخة المشفرة مش بتتفتح.")
+                .setMessage("لو كتبت كلمة سر (٦ حروف على الأقل) الملف بيتشفر AES-256 قبل ما يتكتب. لو سبتها فاضية النسخة عادية.\nكلمة السر مش بتتخزن في أي مكان، من غيرها النسخة المشفرة مش بتتفتح.")
                 .setView(passwordBox(ed))
                 .setNegativeButton("إلغاء", null)
                 .setPositiveButton("اعمل النسخة", new android.content.DialogInterface.OnClickListener() {
@@ -1339,7 +1339,7 @@ public class SettingsActivity extends Activity {
                                     Intent i = new Intent(Intent.ACTION_SEND);
                                     i.setType(f.getName().endsWith(BackupCrypto.EXT) ? "application/octet-stream" : "application/zip");
                                     i.putExtra(Intent.EXTRA_STREAM, MediaProvider.uriFor(f));
-                                    i.putExtra(Intent.EXTRA_SUBJECT, "نسخة احتياطية — كاشف اللصوص");
+                                    i.putExtra(Intent.EXTRA_SUBJECT, "نسخة احتياطية، كاشف اللصوص");
                                     i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                                     startActivity(Intent.createChooser(i, "ابعت النسخة الاحتياطية"));
                                 } catch (Throwable t) {
@@ -1376,14 +1376,14 @@ public class SettingsActivity extends Activity {
             if (bar > 0) {
                 when = last.substring(0, bar).trim();
                 String rest = last.substring(bar + 1);
-                if (rest.contains("LOCKED_BOOT_COMPLETED")) how = " — أقلع قبل فتح الشاشة (Direct Boot)";
-                else if (rest.contains("BOOT_COMPLETED")) how = " — أقلع بعد فتح الشاشة";
-                else if (rest.contains("USER_UNLOCKED")) how = " — تزامن بعد فتح الشاشة";
-                else if (rest.contains("MY_PACKAGE_REPLACED")) how = " — بعد تحديث التطبيق";
-                else if (rest.contains("secret-code")) how = " — فُتح بالرمز السري";
+                if (rest.contains("LOCKED_BOOT_COMPLETED")) how = "، أقلع قبل فتح الشاشة (Direct Boot)";
+                else if (rest.contains("BOOT_COMPLETED")) how = "، أقلع بعد فتح الشاشة";
+                else if (rest.contains("USER_UNLOCKED")) how = "، تزامن بعد فتح الشاشة";
+                else if (rest.contains("MY_PACKAGE_REPLACED")) how = "، بعد تحديث التطبيق";
+                else if (rest.contains("secret-code")) how = "، فُتح بالرمز السري";
             }
             txtBootInfo.setText(last.length() == 0
-                    ? "آخر تشغيل تلقائي: لم يحدث بعد — الحالة: " + state
+                    ? "آخر تشغيل تلقائي: لم يحدث بعد، الحالة: " + state
                     : "آخر تشغيل تلقائي: " + when + how + "\nالحالة: " + state
                       + (unl ? "" : " • الجهاز مقفل الآن"));
         } catch (Throwable t) { }

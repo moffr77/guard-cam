@@ -42,7 +42,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:gravity="center"
-            android:text="إعداد أول مرة — دقيقتان فقط"
+            android:text="إعداد أول مرة، دقيقتان فقط"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
@@ -55,7 +55,7 @@
             android:gravity="center"
             android:lineSpacingExtra="3dp"
             android:padding="12dp"
-            android:text="التطبيق بيصوّر صورة بالكاميرا الأمامية ويسجّل الموقع لما حد يحاول يفتح الجهاز بكلمة مرور أو نمط أو PIN غلط. مفيش تصوير غير في الحالات المعلنة: محاولة فتح خاطئة، أو أمر من رقم الأمان اللي انت حددته، أو اختبار من شاشة الفحص بتدوس عليه بنفسك."
+            android:text="التطبيق بيصوّر صورة بالكاميرا الأمامية ويسجّل الموقع لما حد يحاول يفتح الجهاز بكلمة مرور أو نمط أو رقم سري غلط. مفيش تصوير غير في الحالات المعلنة: محاولة فتح خاطئة، أو أمر من رقم الأمان اللي انت حددته، أو اختبار من شاشة الفحص بتدوس عليه بنفسك."
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -212,7 +212,7 @@
                 android:layout_marginTop="4dp"
                 android:gravity="right"
                 android:lineSpacingExtra="2dp"
-                android:text="نرسل رمزاً إلى بريدك للتأكد من ملكيته — ستصل الأحداث إليه فقط."
+                android:text="نرسل رمزاً إلى بريدك للتأكد من ملكيته، ستصل الأحداث إليه فقط."
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 

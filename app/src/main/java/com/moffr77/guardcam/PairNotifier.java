@@ -39,8 +39,8 @@ public final class PairNotifier {
         if (times == null || times.isEmpty()) return "";
         long last = times.get(times.size() - 1);
         String when = new SimpleDateFormat("HH:mm", Util.AR_LOCALE).format(new Date(last));
-        if (times.size() == 1) return "محاولة فتح على جهازك التاني — آخرها " + when;
-        return Util.ar(times.size()) + " محاولات على جهازك التاني — آخرها " + when;
+        if (times.size() == 1) return "محاولة فتح على جهازك التاني، آخرها " + when;
+        return Util.ar(times.size()) + " محاولات على جهازك التاني، آخرها " + when;
     }
 
     /** بيعرض إشعار واحد مجمّع. بيرجع true لو اتعرض. */

@@ -16,7 +16,7 @@ public final class AdminPrompt {
     public static void show(final Activity a) {
         try {
             new AlertDialog.Builder(a)
-                    .setTitle("مدير الجهاز — ليه؟")
+                    .setTitle("مدير الجهاز، ليه؟")
                     .setMessage(WHY)
                     .setPositiveButton("موافق", new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface d, int w) { launch(a); }

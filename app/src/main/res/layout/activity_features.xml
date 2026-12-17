@@ -55,7 +55,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:gravity="right"
-                    android:text="حالة كل ميزة بشكل صريح — بدون مبالغة"
+                    android:text="حالة كل ميزة بشكل صريح، بدون مبالغة"
                     android:textColor="@color/gold"
                     android:textSize="11sp" />
             </LinearLayout>

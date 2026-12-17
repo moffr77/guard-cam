@@ -44,7 +44,7 @@ public class AboutActivity extends Activity {
 
         findViewById(R.id.btnContact).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                open("mailto:" + CONTACT_EMAIL + "?subject=" + Uri.encode("كاشف اللصوص — " + BuildConfig.VERSION_NAME));
+                open("mailto:" + CONTACT_EMAIL + "?subject=" + Uri.encode("كاشف اللصوص، " + BuildConfig.VERSION_NAME));
             }
         });
         findViewById(R.id.btnReleases).setOnClickListener(new View.OnClickListener() {

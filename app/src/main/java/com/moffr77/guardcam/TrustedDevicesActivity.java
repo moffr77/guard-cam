@@ -61,7 +61,7 @@ public class TrustedDevicesActivity extends Activity {
     private void warnIfNotificationsOff() {
         if (hint == null) return;
         if (!PairNotifier.notificationsAllowed(this)) {
-            hint.setText("الإشعارات مقفولة على الجهاز ده — من غيرها مش هيوصلك تنبيه من الأجهزة المرتبطة. افتحها من إعدادات النظام ← التطبيقات ← كاشف اللصوص ← الإشعارات.");
+            hint.setText("الإشعارات مقفولة على الجهاز ده، من غيرها مش هيوصلك تنبيه من الأجهزة المرتبطة. افتحها من إعدادات النظام ← التطبيقات ← كاشف اللصوص ← الإشعارات.");
         } else if (hint.getText().length() == 0) {
             hint.setText("");
         }
@@ -82,7 +82,7 @@ public class TrustedDevicesActivity extends Activity {
     private void makeCode() {
         final String t = token();
         if (t.length() < 8) {
-            Toast.makeText(this, "الجهاز مش مسجل على الخدمة لسه — افتح التطبيق وكمّل الإعداد الأول", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "الجهاز مش مسجل على الخدمة لسه، افتح التطبيق وكمّل الإعداد الأول", Toast.LENGTH_LONG).show();
             return;
         }
         busy(true);
@@ -146,7 +146,7 @@ public class TrustedDevicesActivity extends Activity {
                         input.setText("");
                         code.setVisibility(View.GONE);
                         hint.setText("");
-                        Toast.makeText(TrustedDevicesActivity.this, "اتربط — التنبيهات هتوصل الجهازين", Toast.LENGTH_LONG).show();
+                        Toast.makeText(TrustedDevicesActivity.this, "اتربط، التنبيهات هتوصل الجهازين", Toast.LENGTH_LONG).show();
                         load();
                     }
                 });
@@ -183,7 +183,7 @@ public class TrustedDevicesActivity extends Activity {
                     public void run() {
                         if (!rr.ok) {
                             empty.setVisibility(View.VISIBLE);
-                            empty.setText("مش قادر أجيب قايمة الأجهزة دلوقتي — اتأكد من النت.");
+                            empty.setText("مش قادر أجيب قايمة الأجهزة دلوقتي، اتأكد من النت.");
                             return;
                         }
                         render(rr.devices, true);

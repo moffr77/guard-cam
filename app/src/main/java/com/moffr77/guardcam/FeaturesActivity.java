@@ -67,7 +67,7 @@ public class FeaturesActivity extends Activity {
               "مدير الجهاز بيمنع إلغاء التثبيت أو تعطيل الحماية من غير كلمة المرور.",
               "لو مش مفعّل، زر «مدير الجهاز» في الصلاحيات بالشاشة الرئيسية.",
               "" + MAIN },
-            { "lock", "قفل التطبيق PIN", "جزئية",
+            { "lock", "قفل التطبيق رقم سري", "جزئية",
               "قفل تطبيقات مختارة بكلمة مرور، بيحتاج خدمة إمكانية الوصول. القفل بالبصمة لسه مش مبني.",
               "الإعدادات ← قفل التطبيقات ← اختيار التطبيقات المقفلة.",
               "" + SETTINGS },
@@ -158,7 +158,7 @@ public class FeaturesActivity extends Activity {
         TextView countLine = (TextView) findViewById(R.id.txtFeaturesCount);
         if (countLine != null) {
             int n = list.length;
-            countLine.setText(Util.span(n, "مميزة واحدة", "مميزتين", "مميزات", "مميزة") + " — كل واحدة بشرحها وطريقة تفعيلها");
+            countLine.setText(Util.span(n, "مميزة واحدة", "مميزتين", "مميزات", "مميزة") + "، كل واحدة بشرحها وطريقة تفعيلها");
         }
         LinearLayout row = null;
         for (int i = 0; i < list.length; i++) {

@@ -40,7 +40,7 @@ public class Batch39Test {
         p.setAutoCheck(arr.toString(), System.currentTimeMillis());
 
         assertEquals("2.9.44", AutoCheck.lastVersion(ctx()));
-        assertTrue("الإصدار الحالي مختلف — يعني الفحص هيتعاد بعد التحديث",
+        assertTrue("الإصدار الحالي مختلف، يعني الفحص هيتعاد بعد التحديث",
                 !BuildConfig.VERSION_NAME.equals(AutoCheck.lastVersion(ctx())));
     }
 

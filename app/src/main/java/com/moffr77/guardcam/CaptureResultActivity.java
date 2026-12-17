@@ -67,7 +67,7 @@ public class CaptureResultActivity extends Activity {
             boolean hasPhoto = (a.photoPath != null && a.photoPath.length() > 0)
                     || (a.photoBackPath != null && a.photoBackPath.length() > 0);
             boolean sent = "sent".equals(a.status);
-            state.setText(sent ? "تم حفظ الصور وإرسالها بنجاح" : ("تم حفظ الصور — " + Queue.statusText(a)));
+            state.setText(sent ? "تم حفظ الصور وإرسالها بنجاح" : ("تم حفظ الصور، " + Queue.statusText(a)));
             if (hasPhoto) {
                 praise.setText("صورتك حلوة يا معلم");
                 praise.setVisibility(View.VISIBLE);
@@ -77,7 +77,7 @@ public class CaptureResultActivity extends Activity {
         Button open = (Button) findViewById(R.id.btnCaptureOpen);
         if (a == null) {
             // الحدث اتمسح أو الرابط بقى قديم: نوضّح بدل شاشة فاضية بزرار مش بيعمل حاجة
-            state.setText("الحدث ده مش موجود — يمكن اتمسح من السجل");
+            state.setText("الحدث ده مش موجود، يمكن اتمسح من السجل");
             if (praise != null) praise.setVisibility(View.GONE);
             open.setVisibility(View.GONE);
             ((TextView) findViewById(R.id.btnCaptureOk)).setText("تمام");

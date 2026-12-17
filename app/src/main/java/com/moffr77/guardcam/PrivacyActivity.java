@@ -46,7 +46,7 @@ public class PrivacyActivity extends Activity {
     private void storeEditionTexts() {
         TextView note = (TextView) findViewById(R.id.txtPrivacyEditionNote);
         if (note != null) {
-            note.setText("دي نسخة المتجر. قفل التطبيقات (إمكانية الوصول) والتحكم بالرسائل مش جزء منها — موجودين في النسخة الكاملة اللي على صفحة إصدارات المشروع.");
+            note.setText("دي نسخة المتجر. قفل التطبيقات (إمكانية الوصول) والتحكم بالرسائل مش جزء منها، موجودين في النسخة الكاملة اللي على صفحة إصدارات المشروع.");
             note.setVisibility(View.VISIBLE);
         }
         TextView notDoing = (TextView) findViewById(R.id.txtPrivacyNotDoing);
@@ -57,7 +57,7 @@ public class PrivacyActivity extends Activity {
                     + "• الكاميرا والمايك مبيشتغلوش غير في الحالات المكتوبة فوق، أو في اختبار من شاشة الفحص وانت اللي بتدوسه.");
         }
         TextView lockTitle = (TextView) findViewById(R.id.txtAppLockTitle);
-        if (lockTitle != null) lockTitle.setText("قفل التطبيقات — مش في النسخة دي");
+        if (lockTitle != null) lockTitle.setText("قفل التطبيقات، مش في النسخة دي");
         TextView lockBody = (TextView) findViewById(R.id.txtAppLockBody);
         if (lockBody != null) {
             lockBody.setText("• نسخة المتجر مفيش فيها قفل تطبيقات، ومفيش فيها خدمة إمكانية الوصول أصلًا.\n"
@@ -86,7 +86,7 @@ public class PrivacyActivity extends Activity {
             t.setText("مفيش أدلة متسجلة على الجهاز دلوقتي.");
         } else {
             t.setText("على الجهاز دلوقتي: " + Util.span(n, "حدث واحد", "حدثين", "أحداث", "حدث")
-                    + " بصورهم وتسجيلاتهم. المسح بيشيلهم من الجهاز خالص — ومش بيتمسح حاجة من بريدك.");
+                    + " بصورهم وتسجيلاتهم. المسح بيشيلهم من الجهاز خالص، ومش بيتمسح حاجة من بريدك.");
         }
     }
 

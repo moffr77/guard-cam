@@ -53,7 +53,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:gravity="right"
-                    android:text="نقاط الموقع المسجّلة مع الأحداث — اضغط «عرض في الخرائط» لفتح آخر نقطة"
+                    android:text="نقاط الموقع المسجّلة مع الأحداث، اضغط «عرض في الخرائط» لفتح آخر نقطة"
                     android:textColor="@color/gold"
                     android:textSize="11sp" />
             </LinearLayout>

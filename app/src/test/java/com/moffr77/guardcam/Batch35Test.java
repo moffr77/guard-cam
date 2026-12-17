@@ -27,7 +27,7 @@ public class Batch35Test {
         boolean was = GuardService.RUNNING;
         GuardService.RUNNING = false;
         try {
-            assertFalse("الحماية متوقفة — مفيش إعادة تشغيل", Watchdog.runNow(ctx()));
+            assertFalse("الحماية متوقفة، مفيش إعادة تشغيل", Watchdog.runNow(ctx()));
             assertTrue("الوقت بيتسجّل برضه", new Prefs(ctx()).watchdogAt() > 0L);
         } finally {
             GuardService.RUNNING = was;
@@ -60,7 +60,7 @@ public class Batch35Test {
         boolean was = GuardService.RUNNING;
         GuardService.RUNNING = true;
         try {
-            assertFalse("شغالة — مفيش داعي لإعادة تشغيل", Watchdog.runNow(ctx()));
+            assertFalse("شغالة، مفيش داعي لإعادة تشغيل", Watchdog.runNow(ctx()));
         } finally {
             GuardService.RUNNING = was;
             p.setEnabled(false);

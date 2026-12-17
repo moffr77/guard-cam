@@ -25,7 +25,7 @@ public final class ShareText {
         String place = a.address == null ? "" : a.address.trim();
         if (place.length() > 0) sb.append("المكان: ").append(place).append('\n');
         sb.append("اللينك: ").append(mapsLink(a)).append('\n');
-        sb.append("— من تطبيق كاشف اللصوص");
+        sb.append("، من تطبيق كاشف اللصوص");
         return sb.toString();
     }
 }

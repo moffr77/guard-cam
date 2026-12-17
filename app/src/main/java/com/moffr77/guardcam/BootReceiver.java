@@ -82,7 +82,7 @@ public class BootReceiver extends BroadcastReceiver {
                     : new Notification.Builder(context);
             b.setContentTitle("كاشف اللصوص مستني فتح الشاشة")
                 .setContentText(directBoot
-                        ? "التليفون اتقفل قبل ما الخدمة تقوم — افتح التطبيق مرة واحدة"
+                        ? "التليفون اتقفل قبل ما الخدمة تقوم، افتح التطبيق مرة واحدة"
                         : "افتح التطبيق مرة واحدة بعد تشغيل التليفون")
                 .setSmallIcon(R.drawable.ic_notif)
                 .setContentIntent(pi)

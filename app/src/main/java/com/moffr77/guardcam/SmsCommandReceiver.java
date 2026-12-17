@@ -59,7 +59,7 @@ public class SmsCommandReceiver extends BroadcastReceiver {
             if (sender == null || sender.length() < 6) return;
             String what = RemoteSms.LOCATE.equals(cmd) ? "الموقع في الطريق"
                     : RemoteSms.PHOTO.equals(cmd) ? "الصورة في الطريق" : "التسجيل الصوتي في الطريق";
-            SmsManager.getDefault().sendTextMessage(sender, null, "كاشف اللصوص: تم — " + what, null, null);
+            SmsManager.getDefault().sendTextMessage(sender, null, "كاشف اللصوص: تم، " + what, null, null);
         } catch (Throwable t) { }
     }
 }

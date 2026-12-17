@@ -49,13 +49,13 @@ public class HealthActivity extends Activity {
         LinearLayout storageRow = row("مساحة التخزين",
                 free < 0 ? "مش معروف" : "فاضل " + Health.storageText(free),
                 !low,
-                low ? "المساحة قرّبت تخلص — التطبيق مش هيقدر يحفظ أدلة جديدة"
+                low ? "المساحة قرّبت تخلص، التطبيق مش هيقدر يحفظ أدلة جديدة"
                         : "فيه مساحة كافية لحفظ الأدلة");
         Button testStorage = action(storageRow, "جرّب تنبيه المساحة");
         testStorage.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 Health.post(HealthActivity.this, Health.ID_STORAGE, "مساحة التخزين قرّبت تخلص",
-                        "ده تنبيه تجريبي — المساحة الفاضية " + Health.storageText(Health.freeBytes(HealthActivity.this)),
+                        "ده تنبيه تجريبي، المساحة الفاضية " + Health.storageText(Health.freeBytes(HealthActivity.this)),
                         HealthActivity.class);
             }
         });
@@ -66,7 +66,7 @@ public class HealthActivity extends Activity {
                 running ? "شغالة في الخلفية" : "واقفة",
                 running,
                 running ? "التطبيق بيراقب المحاولات دلوقتي"
-                        : "مفيش مراقبة دلوقتي — دوس «شغّل الحرس الآن»");
+                        : "مفيش مراقبة دلوقتي. دوس على زر شغّل الحرس الآن تحت.");
         Button runNow = action(serviceRow, "شغّل الحرس الآن");
         runNow.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -78,18 +78,23 @@ public class HealthActivity extends Activity {
             }
         });
 
-        // ٣) آخر فشل حفظ
+        // ٣) آخر حفظ: تاريخ وسبب، زي سجل مش حالة حالية
         String err = prefs.lastSaveError();
+        long errAt = prefs.lastSaveErrorAt();
         boolean okSave = err == null || err.length() == 0;
+        java.text.SimpleDateFormat fmt = new java.text.SimpleDateFormat("dd/MM HH:mm", Util.AR_LOCALE);
+        String when = errAt > 0 ? fmt.format(new java.util.Date(errAt)) : "لسه محصلش";
         LinearLayout saveRow = row("آخر حفظ للأدلة",
-                okSave ? "مفيش فشل مسجّل" : "فشل",
+                when,
                 okSave,
-                okSave ? "كل المحاولات الأخيرة اتحفظت على الجهاز" : err);
+                okSave
+                        ? "كل المحاولات الأخيرة اتحفظت على الجهاز"
+                        : "آخر محاولة " + when + "، فشلت لأن " + err);
         Button testSave = action(saveRow, "جرّب تنبيه فشل الحفظ");
         testSave.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 Health.post(HealthActivity.this, Health.ID_SAVE, "دليل ماتحفظش",
-                        "ده تنبيه تجريبي — كده هيوصلك لو حصلت مشكلة حقيقية", HealthActivity.class);
+                        "ده تنبيه تجريبي، كده هيوصلك لو حصلت مشكلة حقيقية", HealthActivity.class);
             }
         });
 
@@ -102,7 +107,7 @@ public class HealthActivity extends Activity {
         testStop.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 Health.post(HealthActivity.this, Health.ID_SERVICE, "خدمة الحماية كانت واقفة",
-                        "ده تنبيه تجريبي — الخدمة الحقيقية شغالة", HealthActivity.class);
+                        "ده تنبيه تجريبي، الخدمة الحقيقية شغالة", HealthActivity.class);
             }
         });
     }

@@ -26,7 +26,7 @@ public class Batch29Test {
             GuardService.RUNNING = false;
             assertFalse("مش شغالة", GuardService.isAlive(ctx()));
             GuardService.RUNNING = true;
-            assertTrue("شغالة — العلامة الداخلية كفاية حتى لو الإشعار مش ظاهر", GuardService.isAlive(ctx()));
+            assertTrue("شغالة، العلامة الداخلية كفاية حتى لو الإشعار مش ظاهر", GuardService.isAlive(ctx()));
         } finally {
             GuardService.RUNNING = was;
         }

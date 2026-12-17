@@ -97,7 +97,7 @@
             android:gravity="center"
             android:lineSpacingExtra="3dp"
             android:padding="26dp"
-            android:text="لا توجد تنبيهات حتى الآن — التطبيق يرصد أي محاولة فتح أو تغيير في الجهاز."
+            android:text="لا توجد تنبيهات حتى الآن، التطبيق يرصد أي محاولة فتح أو تغيير في الجهاز."
             android:textColor="@color/text_secondary"
             android:textSize="13sp"
             android:visibility="gone" />
@@ -145,7 +145,7 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
-                android:text="تصدير التقرير PDF"
+                android:text="تصدير التقرير بي دي إف"
                 android:textColor="@color/gold"
                 android:textSize="13sp" />
         </LinearLayout>

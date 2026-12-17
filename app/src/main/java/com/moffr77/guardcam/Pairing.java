@@ -69,17 +69,17 @@ public final class Pairing {
 
     /** بيرجع رسالة عربية مفهومة لكل خطأ من الخدمة. */
     public static String arabicError(String code, int status) {
-        if ("code expired or used".equals(code)) return "الكود غلط أو انتهت صلاحيته — اطلب كود جديد من الجهاز التاني";
-        if ("too many attempts".equals(code)) return "محاولات كتير غلط — استنى ١٠ دقايق وجرب تاني";
-        if ("same device".equals(code)) return "ده نفس الجهاز — الكود لازم يتكتب على الجهاز التاني";
-        if ("device limit".equals(code)) return "وصلت لحد ٥ أجهزة مرتبطة — الغي ربط جهاز الأول";
-        if ("too many codes".equals(code)) return "عملت أكواد كتير في وقت قصير — استنى شوية";
+        if ("code expired or used".equals(code)) return "الكود غلط أو انتهت صلاحيته، اطلب كود جديد من الجهاز التاني";
+        if ("too many attempts".equals(code)) return "محاولات كتير غلط، استنى ١٠ دقايق وجرب تاني";
+        if ("same device".equals(code)) return "ده نفس الجهاز، الكود لازم يتكتب على الجهاز التاني";
+        if ("device limit".equals(code)) return "وصلت لحد ٥ أجهزة مرتبطة، الغي ربط جهاز الأول";
+        if ("too many codes".equals(code)) return "عملت أكواد كتير في وقت قصير، استنى شوية";
         if ("bad code".equals(code)) return "الكود ٦ أرقام";
         if ("name required".equals(code)) return "اكتب اسم للجهاز الأول";
         if ("not linked".equals(code)) return "الجهاز ده مش مرتبط";
         if ("token required".equals(code)) return "الجهاز مش مسجل على الخدمة لسه";
-        if (status == 429) return "محاولات كتير — استنى شوية وجرب تاني";
-        return "مش قادر أكلم الخدمة دلوقتي — اتأكد من النت";
+        if (status == 429) return "محاولات كتير، استنى شوية وجرب تاني";
+        return "مش قادر أكلم الخدمة دلوقتي، اتأكد من النت";
     }
 
     private static final Transport HTTP = new Transport() {

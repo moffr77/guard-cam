@@ -97,7 +97,7 @@ public class Batch84Test {
 
     @Test
     public void longReportSpansPages() throws Exception {
-        StringBuilder longText = new StringBuilder("تقرير أمني — كاشف اللصوص\n");
+        StringBuilder longText = new StringBuilder("تقرير أمني، كاشف اللصوص\n");
         for (int i = 0; i < 120; i++) longText.append("• سطر تجريبي رقم ").append(Util.ar(i + 1)).append(" في تقرير طويل عشان نتأكد إن الصفحات بتتقسم صح\n");
         ReportPdf.debugPngDir = new File("/tmp/shots");
         File longPdf = ReportPdf.render(RuntimeEnvironment.getApplication(), longText.toString(), System.currentTimeMillis());
