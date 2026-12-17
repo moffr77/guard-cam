@@ -388,6 +388,46 @@ public class ScreenshotTest {
         AttemptStore.clear(RuntimeEnvironment.getApplication());
     }
 
+    /** قسم النسخ الاحتياطي في الإعدادات: سطر الحالة + الأزرار (بعد التمرير ليه). */
+    @Test
+    public void renderBackupSection() throws Exception {
+        Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        android.view.View root = a.getWindow().getDecorView();
+        root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(1920, android.view.View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 1080, 1920);
+        android.view.View status = a.findViewById(R.id.txtBackupStatus);
+        android.view.View sv = a.findViewById(android.R.id.content);
+        android.widget.ScrollView scroll = null;
+        java.util.List<android.view.View> stack = new java.util.ArrayList<android.view.View>();
+        stack.add(sv);
+        while (!stack.isEmpty()) {
+            android.view.View v = stack.remove(0);
+            if (v instanceof android.widget.ScrollView) { scroll = (android.widget.ScrollView) v; break; }
+            if (v instanceof android.view.ViewGroup) {
+                android.view.ViewGroup g = (android.view.ViewGroup) v;
+                for (int i = 0; i < g.getChildCount(); i++) stack.add(g.getChildAt(i));
+            }
+        }
+        if (scroll == null || status == null) return;
+        int top = 0;
+        android.view.View walk = status;
+        while (walk != null && walk != scroll) {
+            top += walk.getTop();
+            walk = (android.view.View) walk.getParent();
+        }
+        scroll.scrollTo(0, Math.max(0, top - 260));
+        root.invalidate();
+        System.out.println("SCROLL-TO " + Math.max(0, top - 260) + " scrollY=" + scroll.getScrollY());
+        Bitmap bmp = Bitmap.createBitmap(1080, 1920, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        root.draw(c);
+        File keep = new File("/tmp/shots/backup-section.png");
+        FileOutputStream fos = new FileOutputStream(keep);
+        bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
+        fos.close();
+    }
+
     @Test
     public void renderBackupPasswordDialog() throws Exception {
         Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();

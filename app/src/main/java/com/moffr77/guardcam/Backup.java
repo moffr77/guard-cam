@@ -69,6 +69,20 @@ public final class Backup {
         return out;
     }
 
+
+    /** سطر حالة النسخ لشاشة الإعدادات: آخر نسخة امتى، حجمها، ومشفرة ولا لأ. */
+    public static String statusText(Context c) {
+        File f = latest(c);
+        if (f == null) {
+            return "مفيش نسخة احتياطية لسه — اعمل واحدة عشان تقدر ترجع الأدلة لو الجهاز ضاع أو اتغير.";
+        }
+        String when = new SimpleDateFormat("dd/MM  HH:mm", Util.AR_LOCALE).format(new Date(f.lastModified()));
+        long kb = Math.max(1L, f.length() / 1024L);
+        String size = kb >= 1024 ? Util.ar(Math.round(kb / 1024f)) + " ميجا" : Util.ar(kb) + " كيلو";
+        String kind = f.getName().endsWith(BackupCrypto.EXT) ? "مشفرة بكلمة سر" : "عادية (من غير تشفير)";
+        return "آخر نسخة: " + when + " • " + size + " • " + kind;
+    }
+
     public static final long AUTO_EVERY_MS = 7L * 24L * 60L * 60L * 1000L;
 
     /** نسخة تلقائية كل أسبوع، بس لو فيه أحداث ومعملهاش قبل كده. */
@@ -88,7 +102,8 @@ public final class Backup {
             for (File f : files) {
                 if (f == null || !f.isFile()) continue;
                 String n = f.getName();
-                if (!n.startsWith("guardcam-backup-") || !n.endsWith(".zip")) continue;
+                if (!n.startsWith("guardcam-backup-")) continue;
+                if (!n.endsWith(".zip") && !n.endsWith(BackupCrypto.EXT)) continue;
                 if (best == null || f.lastModified() > best.lastModified()) best = f;
             }
             return best;

@@ -1484,6 +1484,15 @@
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
+            <TextView
+                android:id="@+id/txtBackupStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:lineSpacingExtra="3dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
             <Button
                 android:id="@+id/btnBackup"
                 android:layout_width="match_parent"
@@ -1571,7 +1580,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="right"
                 android:lineSpacingExtra="3dp"
-                android:text="التطبيق بيصوّر صورة بالكاميرا الأمامية ويسجّل الموقع لما حد يحاول يفتح الجهاز بكلمة مرور أو نمط أو رقم سري غلط، والصور بتوصل على بريدك انت بس. مفيش أي تصوير في أي وقت تاني.\n\nفحص التحديث: التطبيق بيسأل صفحة إصدارات المشروع على GitHub مرة كل ٦ ساعات (قراءة بس) عشان يعرف لو فيه نسخة أحدث — مفيش أي بيانات عنك ولا عن جهازك في الطلب."
+                android:text="التطبيق بيصوّر صورة بالكاميرا الأمامية ويسجّل الموقع لما حد يحاول يفتح الجهاز بكلمة مرور أو نمط أو رقم سري غلط، والصور بتوصل على بريدك انت بس. مفيش تصوير غير كده، إلا لو انت بنفسك دوست على اختبار الكاميرا في شاشة الفحص.\n\nفحص التحديث: التطبيق بيسأل صفحة إصدارات المشروع على GitHub مرة كل ٦ ساعات (قراءة بس) عشان يعرف لو فيه نسخة أحدث — مفيش أي بيانات عنك ولا عن جهازك في الطلب."
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
         </LinearLayout>

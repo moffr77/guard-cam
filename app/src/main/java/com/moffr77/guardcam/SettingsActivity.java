@@ -106,6 +106,7 @@ public class SettingsActivity extends Activity {
         binding = false;
         updateAppLockText();
         updateBootInfo();
+        updateBackupStatus();
         buildDurations();
         buildModes();
         buildVideoQuality();
@@ -983,7 +984,7 @@ public class SettingsActivity extends Activity {
                 }
                 try {
                     Intent i = new Intent(Intent.ACTION_SEND);
-                    i.setType("application/zip");
+                    i.setType(zip.getName().endsWith(BackupCrypto.EXT) ? "application/octet-stream" : "application/zip");
                     i.putExtra(Intent.EXTRA_STREAM, MediaProvider.uriFor(zip));
                     i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     startActivity(Intent.createChooser(i, "ابعت النسخة الاحتياطية"));
@@ -1223,6 +1224,19 @@ public class SettingsActivity extends Activity {
         });
         box.addView(toggle);
         return box;
+    }
+
+
+    /** حالة النسخة الاحتياطية: آخر نسخة امتى، وحجمها، ولو مفيش نسخة زر المشاركة بيبهت. */
+    private void updateBackupStatus() {
+        android.widget.TextView t = (android.widget.TextView) findViewById(R.id.txtBackupStatus);
+        if (t != null) t.setText(Backup.statusText(this));
+        View share = findViewById(R.id.btnShareBackup);
+        if (share != null) {
+            boolean has = Backup.latest(this) != null;
+            share.setEnabled(has);
+            share.setAlpha(has ? 1f : 0.38f);
+        }
     }
 
     /** كلمة سر اختيارية للنسخة الاحتياطية: فاضية = نسخة عادية، ٦ حروف أو أكتر = مشفرة. */
