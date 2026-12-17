@@ -20,7 +20,7 @@ public class Batch34Test {
     @Test
     public void spaceLineShowsGigabytes() {
         String s = Util.spaceLine(3 * GB);
-        assertTrue("بيقول المساحة: " + s, s.contains("3.0"));
+        assertTrue("بيقول المساحة: " + s, s.contains("٣.٠"));
         assertTrue(s.contains("جيجا"));
         assertFalse("مساحة كويسة، مفيش تحذير", s.contains("قربت تخلص"));
     }

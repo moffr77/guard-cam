@@ -68,7 +68,7 @@ public class Batch32Test {
 
         String version = detailFor(a, "إصدار التطبيق");
         assertNotNull("صف الإصدار موجود", version);
-        assertTrue("الإصدار ظاهر: " + version, version.contains(BuildConfig.VERSION_NAME));
+        assertTrue("الإصدار ظاهر: " + version, version.contains(Util.ar(BuildConfig.VERSION_NAME)));
 
         String camera = detailFor(a, "صلاحية الكاميرا");
         assertNotNull(camera);

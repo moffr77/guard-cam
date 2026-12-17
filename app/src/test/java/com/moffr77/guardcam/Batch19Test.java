@@ -31,7 +31,9 @@ public class Batch19Test {
         assertEquals("أول محاولة", Notify.Kind.POST, Notify.decide(1, 0L, now));
         assertEquals("التانية", Notify.Kind.POST, Notify.decide(2, now - MIN, now));
         assertEquals("التالتة = ملخص", Notify.Kind.SUMMARY, Notify.decide(3, now - MIN, now));
-        assertEquals("بعد كده سكوت", Notify.Kind.SILENT, Notify.decide(4, now - MIN, now));
+        // ممنوع السكوت: بعد التالتة بنبعت ملخص بيتحدّث مكانه، مش نسكت
+        assertEquals("الرابعة = ملخص مش سكوت", Notify.Kind.SUMMARY, Notify.decide(4, now - MIN, now));
+        assertEquals("الخامسة = ملخص مش سكوت", Notify.Kind.SUMMARY, Notify.decide(9, now - MIN, now));
         assertEquals("نافذة جديدة", Notify.Kind.POST, Notify.decide(1, now - 20 * MIN, now));
     }
 
@@ -49,7 +51,7 @@ public class Batch19Test {
     public void diagnosticsContainTheBasics() {
         Activity a = Robolectric.buildActivity(AboutActivity.class).setup().get();
         String d = AboutActivity.diag(a);
-        assertTrue("فيها النسخة", d.contains(BuildConfig.VERSION_NAME));
+        assertTrue("فيها النسخة", d.contains(Util.ar(BuildConfig.VERSION_NAME)));
         assertTrue("فيها الأندرويد", d.contains("أندرويد"));
         assertTrue("فيها الكاميرا", d.contains("الكاميرا"));
         assertTrue("فيها عدد الأحداث", d.contains("عدد الأحداث"));

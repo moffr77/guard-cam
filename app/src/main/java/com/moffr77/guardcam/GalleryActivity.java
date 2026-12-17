@@ -393,11 +393,11 @@ public class GalleryActivity extends Activity {
                 label.setText(fmt.format(new Date(c.attempt.ts)));
             } else if ("video".equals(c.kind)) {
                 thumb.setScaleType(ImageView.ScaleType.CENTER);
-                thumb.setImageResource(android.R.drawable.ic_media_play);
+                thumb.setImageResource(R.drawable.ic_badge_play);
                 label.setText("فيديو • " + fmt.format(new Date(c.attempt.ts)));
             } else {
                 thumb.setScaleType(ImageView.ScaleType.CENTER);
-                thumb.setImageResource(android.R.drawable.ic_btn_speak_now);
+                thumb.setImageResource(R.drawable.ic_badge_audio);
                 label.setText("صوت • " + fmt.format(new Date(c.attempt.ts)));
             }
 

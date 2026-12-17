@@ -60,7 +60,8 @@ public final class CameraCapture {
             if (sizes != null) {
                 for (int i = 0; i < sizes.length; i++) {
                     Size s = sizes[i];
-                    if (s.getWidth() <= 1280 && (best == null || s.getWidth() > best.getWidth())) best = s;
+                    // سقف ١٩٢٠ عشان ملامح الوش تبان أوضح من غير ما الصورة تتخن
+                    if (s.getWidth() <= 1920 && (best == null || s.getWidth() > best.getWidth())) best = s;
                 }
                 if (best == null && sizes.length > 0) best = sizes[0];
             }

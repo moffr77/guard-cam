@@ -62,7 +62,7 @@ public final class AutoCheck {
         String vnum = SmsFallback.normalizeNumber(p.smsNumber());
         add(out, "رقم الأمان للرسائل", vnum.length() >= 7, vnum.length() >= 7 ? vnum : "غير محفوظ أو غير صحيح");
         add(out, "مدير الجهاز", admin, admin ? "مفعّل" : "غير مفعّل");
-        add(out, "إصدار التطبيق", true, BuildConfig.VERSION_NAME + " (بناء " + BuildConfig.VERSION_CODE + ")");
+        add(out, "إصدار التطبيق", true, Util.ar(BuildConfig.VERSION_NAME) + " (بناء " + Util.ar(BuildConfig.VERSION_CODE) + ")");
         boolean bioHw = Biometrics.available(ctx);
         add(out, "البصمة", bioHw || !p.bioUnlock(),
                 bioHw ? (p.bioUnlock() ? "مفعّلة لفتح التطبيق" : "متاحة على الجهاز، مش مفعّلة")
@@ -259,8 +259,12 @@ public final class AutoCheck {
         long at = new Prefs(ctx).autoCheckAt();
         String when = "";
         if (at > 0) {
-            when = "، " + new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US).format(new java.util.Date(at));
+            when = "، " + new java.text.SimpleDateFormat("dd/MM HH:mm", Util.AR_LOCALE).format(new java.util.Date(at));
         }
-        return (bad == 0 ? "كل الفحوصات سليمة" : (bad + " بنود بحاجة إلى ضبط")) + " (" + ok + "/" + items.size() + ")" + when;
+        String head = bad == 0
+                ? "كل الفحوصات سليمة (" + Util.ar(ok) + " فحص)"
+                : (Util.ar(bad) + (bad == 1 ? " بند محتاج ضبط" : " بنود محتاجة ضبط")
+                        + " من أصل " + Util.ar(items.size()));
+        return head + when;
     }
 }

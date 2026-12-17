@@ -1203,7 +1203,7 @@ public class SettingsActivity extends Activity {
                         Prefs q = new Prefs(SettingsActivity.this);
                         if (UpdateCheck.isNewer(q.updateTag(), BuildConfig.VERSION_NAME)) msg = "فيه نسخة أحدث " + q.updateTag();
                         else if (q.updateTag().length() == 0) msg = "مش قادر أوصل للصفحة، جرّب تاني لما النت يبقى تمام";
-                        else msg = "إنت على أحدث نسخة (" + BuildConfig.VERSION_NAME + ")";
+                        else msg = "إنت على أحدث نسخة (" + Util.ar(BuildConfig.VERSION_NAME) + ")";
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 Toast.makeText(SettingsActivity.this, msg, Toast.LENGTH_LONG).show();

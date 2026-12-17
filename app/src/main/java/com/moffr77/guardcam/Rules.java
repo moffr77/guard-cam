@@ -39,11 +39,13 @@ public final class Rules {
     public static boolean repeatAlert(Prefs p) { return p.enabled() && !p.paused() && p.repeatAlert(); }
     public static boolean batteryAlert(Prefs p) { return p.enabled() && !p.paused() && p.batteryAlert(); }
 
-    /** جودة الصورة الفعّالة: الأقل بين اختيار المستخدم وسقف الوضع. */
+    /**
+     * جودة الصورة الفعّالة: الوضع الموفّر بيفرض «موفّرة» عشان يوفّر المساحة،
+     * وغيره بيمشي على اختيار المستخدم (٠ عالية، ١ متوسطة، ٢ موفّرة).
+     */
     public static int photoQuality(Prefs p) {
-        int mine = p.photoQuality();
-        int cap = ProtectionModes.activeCfg(p).photoQualityCap;
-        return Math.min(mine, cap);
+        if (ProtectionModes.active(p) == ProtectionModes.SAVER) return ImageQuality.SAVER;
+        return p.photoQuality();
     }
 
     /** عدد الصور الفعّال: الأقل بين اختيار المستخدم وسقف الوضع. */

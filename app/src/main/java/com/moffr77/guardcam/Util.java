@@ -192,7 +192,7 @@ public final class Util {
     public static String spaceLine(long freeBytes) {
         if (freeBytes <= 0L) return "";
         String g = String.format(java.util.Locale.US, "%.1f", freeBytes / 1073741824.0);
-        String s = "فاضي " + g + " جيجا";
+        String s = "فاضي " + ar(g) + " جيجا";
         if (freeBytes < 500L * 1024L * 1024L) s += "، المساحة قربت تخلص";
         return s;
     }

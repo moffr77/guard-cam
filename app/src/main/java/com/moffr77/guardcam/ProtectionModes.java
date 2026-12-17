@@ -33,7 +33,7 @@ public final class ProtectionModes {
         public boolean audio = true;
         public boolean location = true;
         public boolean coarseLocation = false;
-        public int photoQualityCap = 2;   // ٠ منخفض، ١ متوسط، ٢ عالي
+        public int photoQualityCap = 2;   // ٠ عالية، ١ متوسطة، ٢ موفّرة (زي ImageQuality)
         public int maxPhotos = 3;   // الأساسي مابيضيّقش عدد الصور
     }
 

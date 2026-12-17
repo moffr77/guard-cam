@@ -81,12 +81,12 @@ public class Batch95Test {
         Prefs p = prefs();
         p.setEnabled(true);
         p.setModeManual(ProtectionModes.SAVER);
-        p.setPhotoQuality(2);
+        p.setPhotoQuality(0);              // المستخدم مختار «عالية»
         p.setMaxPhotos(3);
-        assertEquals(0, Rules.photoQuality(p));
+        assertEquals("الموفّر بيفرض جودة موفّرة", ImageQuality.SAVER, Rules.photoQuality(p));
         assertEquals(1, Rules.maxPhotos(p));
         p.setModeManual(ProtectionModes.BASIC);
-        assertEquals(2, Rules.photoQuality(p));
+        assertEquals("الأساسي بيمشي على اختيار المستخدم", 0, Rules.photoQuality(p));
         assertEquals(3, Rules.maxPhotos(p));
     }
 

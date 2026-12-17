@@ -165,6 +165,10 @@ public class Batch99Test {
             if (cleaned.indexOf("://") < 0) {
                 for (int i = 0; i < cleaned.length(); i++) {
                     char ch = cleaned.charAt(i);
+                    if (ch >= '0' && ch <= '9') {
+                        bad.append('[').append(screen).append(": رقم لاتيني] ").append(s).append(' ');
+                        break;
+                    }
                     if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) {
                         bad.append('[').append(screen).append(": لاتيني] ").append(s).append(' ');
                         break;

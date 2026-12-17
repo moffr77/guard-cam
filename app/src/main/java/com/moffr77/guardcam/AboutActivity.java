@@ -23,7 +23,7 @@ public class AboutActivity extends Activity {
         setContentView(R.layout.activity_about);
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
-        ((TextView) findViewById(R.id.txtAboutVersion)).setText("النسخة " + BuildConfig.VERSION_NAME);
+        ((TextView) findViewById(R.id.txtAboutVersion)).setText("النسخة " + Util.ar(BuildConfig.VERSION_NAME));
         ((TextView) findViewById(R.id.txtAboutStorage)).setText(storageText(this) + "\nآخر نشاط للحماية: " + lastActivity(this));
 
         findViewById(R.id.btnPrivacy).setOnClickListener(new View.OnClickListener() {
@@ -66,7 +66,7 @@ public class AboutActivity extends Activity {
     /** ملخص تشخيصي نصي (نسخة التطبيق، الجهاز، الأندرويد، الأذونات، عدد الأحداث). */
     public static String diag(Activity a) {
         StringBuilder sb = new StringBuilder();
-        sb.append("كاشف اللصوص ").append(BuildConfig.VERSION_NAME).append('\n');
+        sb.append("كاشف اللصوص ").append(Util.ar(BuildConfig.VERSION_NAME)).append('\n');
         sb.append("الجهاز: ").append(android.os.Build.MANUFACTURER).append(' ')
                 .append(android.os.Build.MODEL).append('\n');
         sb.append("أندرويد: ").append(android.os.Build.VERSION.RELEASE)

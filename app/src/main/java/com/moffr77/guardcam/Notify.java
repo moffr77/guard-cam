@@ -6,7 +6,7 @@ public final class Notify {
     public static final int MAX_PER_WINDOW = 3;
     public static final long WINDOW_MS = 10L * 60L * 1000L;
 
-    /** post: إشعار عادي، summary: إشعار مجمّع، silent: مفيش إشعار. */
+    /** post: إشعار عادي، summary: إشعار مجمّع (بيتحدّث مكانه)، silent: محفوظ للتوافق بس مش بنستخدمه. */
     public enum Kind { POST, SUMMARY, SILENT }
 
     private Notify() { }
@@ -20,7 +20,7 @@ public final class Notify {
         boolean fresh = windowStart <= 0L || now - windowStart > WINDOW_MS;
         if (fresh) return Kind.POST;
         if (count < MAX_PER_WINDOW) return Kind.POST;
-        if (count == MAX_PER_WINDOW) return Kind.SUMMARY;
-        return Kind.SILENT;
+        // أبدًا مش بنسكت: الملخص بيتحدّث في نفس مكانه، عشان محاولة سرقة حقيقية توصل دايمًا
+        return Kind.SUMMARY;
     }
 }

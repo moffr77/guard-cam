@@ -84,7 +84,7 @@ public class Batch4Test {
         Activity a = Robolectric.buildActivity(AboutActivity.class).setup().get();
         android.widget.TextView v = (android.widget.TextView) a.findViewById(R.id.txtAboutVersion);
         assertNotNull(v);
-        assertTrue("فيها رقم النسخة", v.getText().toString().contains(BuildConfig.VERSION_NAME));
+        assertTrue("فيها رقم النسخة", v.getText().toString().contains(Util.ar(BuildConfig.VERSION_NAME)));
 
         android.widget.TextView st = (android.widget.TextView) a.findViewById(R.id.txtAboutStorage);
         assertTrue("فيها عدد الأحداث", st.getText().toString().contains("حدث"));

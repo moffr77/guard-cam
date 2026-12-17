@@ -429,7 +429,7 @@ public class DiagnosticActivity extends Activity {
     /** الإصدار المثبّت فعلًا على الجهاز. */
     private String versionInfo() {
         String ed = BuildConfig.STORE_EDITION ? "نسخة المتجر" : "النسخة الكاملة";
-        String s = "الإصدار " + BuildConfig.VERSION_NAME + " • بناء " + BuildConfig.VERSION_CODE + "، " + ed;
+        String s = "الإصدار " + Util.ar(BuildConfig.VERSION_NAME) + "، بناء " + Util.ar(BuildConfig.VERSION_CODE) + "، " + ed;
         long bk = prefs.lastBackupAt();
         s += bk > 0L ? (" • آخر نسخة احتياطية " + Util.ago(bk)) : " • مفيش نسخة احتياطية بعد";
         return s;
