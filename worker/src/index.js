@@ -272,7 +272,7 @@ export default {
     if (request.method === "POST" && path === "/pair/remove") {
       return pairRemove(request, env);
     }
-    if (request.method === "GET") return json({ ok: true, service: "kashef-ellosoos-mail", v: "token-4-pair", path: path }, 200);
+    if (request.method === "GET") return json({ ok: true, service: "kashef-ellosoos-mail", v: "token-3", path: path }, 200);
     if (request.method !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
 
     const ip = request.headers.get("cf-connecting-ip") || "unknown";
