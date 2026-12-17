@@ -246,6 +246,9 @@ public class DiagnosticActivity extends Activity {
         addRow("➤ تجربة الإرسال الكامل", "يرسل بريداً تجريبياً مع صورة إن التُقطت", null, "إرسال تجربة", new View.OnClickListener() {
             public void onClick(View v) { testSend(); }
         });
+        addRow("✉ شكل الإيميل اللي بيوصلك", "معاينة حقيقية لشكل التنبيه على المتصفح — من غير ما يتبعت أي إيميل", null, "اعرض المعاينة", new View.OnClickListener() {
+            public void onClick(View v) { openPreview(); }
+        });
         addRow("✉ تجربة الإشعار", "يتأكد إن التنبيه بيظهر على الجهاز فعلًا", null, "ابعت إشعار تجريبي", new View.OnClickListener() {
             public void onClick(View v) {
                 boolean ok = Util.postTestNotification(DiagnosticActivity.this);
@@ -322,6 +325,24 @@ public class DiagnosticActivity extends Activity {
                 });
             }
         }).start();
+    }
+
+    /** بيفتح صفحة معاينة شكل الإيميل على المتصفح (نفس الـHTML اللي بيتبعت). */
+    private void openPreview() {
+        try {
+            String base = new Prefs(this).endpoint();
+            if (base == null || base.trim().length() == 0 || base.startsWith("__")) {
+                Toast.makeText(this, "مفيش عنوان خادم مضبوط لسه", Toast.LENGTH_LONG).show();
+                return;
+            }
+            base = base.trim();
+            while (base.endsWith("/")) base = base.substring(0, base.length() - 1);
+            Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(base + "/preview"));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Throwable t) {
+            Toast.makeText(this, "مش قادر أفتح المتصفح", Toast.LENGTH_LONG).show();
+        }
     }
 
     /** بيحدّث الصفوف اللي بتتغير من غير تجربة يدوية. */
