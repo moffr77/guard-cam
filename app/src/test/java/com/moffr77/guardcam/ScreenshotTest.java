@@ -496,6 +496,53 @@ public class ScreenshotTest {
         AttemptStore.clear(RuntimeEnvironment.getApplication());
     }
 
+    /** شاشة الأجهزة الموثوقة: كود + جهاز مرتبط + أزراره. */
+    @Test
+    public void renderTrustedDevices() throws Exception {
+        Pairing.setTransport(new Pairing.Transport() {
+            public Pairing.Result newCode(android.content.Context c, String t) {
+                Pairing.Result r = new Pairing.Result(); r.ok = true; r.code = "483920"; r.expiresIn = 600; return r;
+            }
+            public Pairing.Result join(android.content.Context c, String t, String code) {
+                Pairing.Result r = new Pairing.Result(); r.ok = true; return r;
+            }
+            public Pairing.Result list(android.content.Context c, String t) {
+                Pairing.Result r = new Pairing.Result(); r.ok = true;
+                Pairing.Device d = new Pairing.Device();
+                d.id = "peer-aaaa-bbbb-cccc"; d.name = "Redmi Note 12"; d.ts = System.currentTimeMillis();
+                r.devices.add(d);
+                Pairing.Device e = new Pairing.Device();
+                e.id = "peer-dddd-eeee-ffff"; e.name = "تابلت البيت"; e.ts = System.currentTimeMillis() - 86400000L;
+                r.devices.add(e);
+                return r;
+            }
+            public Pairing.Result remove(android.content.Context c, String t, String id) {
+                Pairing.Result r = new Pairing.Result(); r.ok = true; return r;
+            }
+            public Pairing.Result rename(android.content.Context c, String t, String id, String name) {
+                Pairing.Result r = new Pairing.Result(); r.ok = true; return r;
+            }
+            public Pairing.Result notifyEvent(android.content.Context c, String t, String kind) {
+                Pairing.Result r = new Pairing.Result(); r.ok = true; return r;
+            }
+            public Pairing.Result pings(android.content.Context c, String t) {
+                Pairing.Result r = new Pairing.Result(); r.ok = true; return r;
+            }
+        });
+        Activity a = Robolectric.buildActivity(TrustedDevicesActivity.class).setup().get();
+        for (int i = 0; i < 40; i++) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            Thread.sleep(10);
+        }
+        a.findViewById(R.id.btnPairNew).performClick();
+        for (int i = 0; i < 40; i++) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            Thread.sleep(10);
+        }
+        shoot(a, "trusted-devices");
+        Pairing.setTransport(null);
+    }
+
     @Test
     public void renderPrivacyScreen() throws Exception {
         Activity a = Robolectric.buildActivity(PrivacyActivity.class).setup().get();

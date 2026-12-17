@@ -107,6 +107,16 @@
             android:screenOrientation="portrait" />
 
         <activity
+            android:name=".TrustedDevicesActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <service
+            android:name=".PairJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <activity
             android:name=".PrivacyActivity"
             android:exported="false"
             android:screenOrientation="portrait" />

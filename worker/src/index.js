@@ -33,6 +33,12 @@ function sixDigits() {
   return String(n).padStart(6, "0");
 }
 
+function cleanName(v) {
+  let n = String(v || "").replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  if (n.length > 40) n = n.substring(0, 40);
+  return n;
+}
+
 function cleanToken(v) {
   const t = String(v || "").trim();
   if (t.length < 8 || t.length > 128) return "";
@@ -57,7 +63,8 @@ async function pairNew(request, env) {
     if (!exists) break;
     code = sixDigits();
   }
-  await env.VIDEOS.put(`pair:code:${code}`, JSON.stringify({ a: token, ts: Date.now() }),
+  const name = cleanName(body.name);
+  await env.VIDEOS.put(`pair:code:${code}`, JSON.stringify({ a: token, name: name, ts: Date.now() }),
     { expirationTtl: pairTtl(env) });
   return json({ ok: true, code: code, expiresIn: pairTtl(env) }, 200);
 }
@@ -86,13 +93,21 @@ async function pairJoin(request, env) {
   if (rec.a === token) return json({ ok: false, error: "same device" }, 400);
 
   const other = rec.a;
+  const joinerName = cleanName(body.name);
+  const ownerName = cleanName(rec.name);
   const mine = await readLinks(env, token);
   const theirs = await readLinks(env, other);
   if (mine.length >= PAIR_MAX_DEVICES || theirs.length >= PAIR_MAX_DEVICES) {
     return json({ ok: false, error: "device limit" }, 409);
   }
-  if (!mine.some((d) => d.id === other)) mine.push({ id: other, ts: Date.now() });
-  if (!theirs.some((d) => d.id === token)) theirs.push({ id: token, ts: Date.now() });
+  // mine = قايمة اللي داخل بالكود (token) وفيه بيتسجل اسم صاحب الكود (other)
+  // theirs = قايمة صاحب الكود وفيه بيتسجل اسم اللي دخل
+  const mineEntry = mine.find((d) => d.id === other);
+  if (mineEntry) { if (ownerName) mineEntry.name = ownerName; }
+  else mine.push({ id: other, name: ownerName, ts: Date.now() });
+  const theirsEntry = theirs.find((d) => d.id === token);
+  if (theirsEntry) { if (joinerName) theirsEntry.name = joinerName; }
+  else theirs.push({ id: token, name: joinerName, ts: Date.now() });
   await writeLinks(env, token, mine);
   await writeLinks(env, other, theirs);
 
@@ -118,7 +133,77 @@ async function pairList(request, env) {
   const token = cleanToken(new URL(request.url).searchParams.get("token"));
   if (!token) return json({ ok: false, error: "token required" }, 400);
   const list = await readLinks(env, token);
-  return json({ ok: true, devices: list.map((d) => ({ id: d.id, ts: d.ts })) }, 200);
+  return json({ ok: true, devices: list.map((d) => ({ id: d.id, name: d.name || "", ts: d.ts })) }, 200);
+}
+
+/* إشارة حدث للأجهزة المرتبطة: نوع الحدث ووقته بس — مفيش صور ولا محتوى. */
+const PING_TTL = 3600;
+const PING_MAX = 5;
+
+async function pairNotify(request, env) {
+  if (!env.VIDEOS) return json({ ok: false, error: "kv missing" }, 500);
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ ok: false, error: "bad json" }, 400); }
+  const token = cleanToken(body.token);
+  const kind = cleanName(body.kind).substring(0, 24) || "event";
+  if (!token) return json({ ok: false, error: "token required" }, 400);
+
+  const links = await readLinks(env, token);
+  if (links.length === 0) return json({ ok: true, delivered: 0 }, 200);
+
+  // حد بسيط: ٢٠ إشارة في الساعة لكل جهاز
+  const rlKey = `ping:rl:${token}`;
+  const sent = parseInt((await env.VIDEOS.get(rlKey)) || "0", 10) || 0;
+  if (sent >= 20) return json({ ok: false, error: "too many events" }, 429);
+  await env.VIDEOS.put(rlKey, String(sent + 1), { expirationTtl: 3600 });
+
+  let delivered = 0;
+  for (const d of links) {
+    const key = `ping:${d.id}`;
+    let list = [];
+    try {
+      const raw = await env.VIDEOS.get(key);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) list = parsed;
+    } catch (e) { list = []; }
+    list.push({ kind: kind, ts: Date.now() });
+    if (list.length > PING_MAX) list = list.slice(list.length - PING_MAX);
+    await env.VIDEOS.put(key, JSON.stringify(list), { expirationTtl: PING_TTL });
+    delivered++;
+  }
+  return json({ ok: true, delivered: delivered }, 200);
+}
+
+async function pairPings(request, env) {
+  if (!env.VIDEOS) return json({ ok: false, error: "kv missing" }, 500);
+  const token = cleanToken(new URL(request.url).searchParams.get("token"));
+  if (!token) return json({ ok: false, error: "token required" }, 400);
+  const key = `ping:${token}`;
+  let list = [];
+  try {
+    const raw = await env.VIDEOS.get(key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) list = parsed;
+  } catch (e) { list = []; }
+  if (list.length > 0) { try { await env.VIDEOS.delete(key); } catch (e) { } }   // تتقرا مرة واحدة
+  return json({ ok: true, pings: list.map((p) => ({ kind: String(p.kind || ""), ts: p.ts || 0 })) }, 200);
+}
+
+async function pairRename(request, env) {
+  if (!env.VIDEOS) return json({ ok: false, error: "kv missing" }, 500);
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ ok: false, error: "bad json" }, 400); }
+  const token = cleanToken(body.token);
+  const id = cleanToken(body.id);
+  const name = cleanName(body.name);
+  if (!token || !id) return json({ ok: false, error: "token and id required" }, 400);
+  if (!name) return json({ ok: false, error: "name required" }, 400);
+  const mine = await readLinks(env, token);
+  let found = false;
+  for (const d of mine) if (d.id === id) { d.name = name; found = true; }
+  if (!found) return json({ ok: false, error: "not linked" }, 404);
+  await writeLinks(env, token, mine);
+  return json({ ok: true, devices: mine.length }, 200);
 }
 
 async function pairRemove(request, env) {
@@ -175,10 +260,19 @@ export default {
     if (request.method === "GET" && path === "/pair/list") {
       return pairList(request, env);
     }
+    if (request.method === "POST" && path === "/pair/notify") {
+      return pairNotify(request, env);
+    }
+    if (request.method === "GET" && path === "/pair/pings") {
+      return pairPings(request, env);
+    }
+    if (request.method === "POST" && path === "/pair/rename") {
+      return pairRename(request, env);
+    }
     if (request.method === "POST" && path === "/pair/remove") {
       return pairRemove(request, env);
     }
-    if (request.method === "GET") return json({ ok: true, service: "kashef-ellosoos-mail", v: "token-3", path: path }, 200);
+    if (request.method === "GET") return json({ ok: true, service: "kashef-ellosoos-mail", v: "token-4-pair", path: path }, 200);
     if (request.method !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
 
     const ip = request.headers.get("cf-connecting-ip") || "unknown";

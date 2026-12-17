@@ -1102,6 +1102,7 @@ public class GuardService extends Service implements SensorEventListener {
             }
 
             AttemptStore.add(this, a);
+            notifyTrusted(a);
             notifyAlert(a, false);
             broadcastRefresh();
 
@@ -1185,5 +1186,19 @@ public class GuardService extends Service implements SensorEventListener {
         String m = t.getMessage();
         if (m == null) m = t.toString();
         return m.length() > 120 ? m.substring(0, 120) : m;
+    }
+
+    /** إشارة صغيرة للأجهزة المرتبطة: نوع الحدث بس، في الخلفية ومن غير ما تعطّل أي حاجة. */
+    private void notifyTrusted(final Attempt a) {
+        try {
+            final String token = new Prefs(this).deviceToken();
+            if (token == null || token.length() < 8) return;
+            final String kind = a == null || a.type == null ? "event" : a.type;
+            new Thread(new Runnable() {
+                public void run() {
+                    try { Pairing.transport().notifyEvent(GuardService.this, token, kind); } catch (Throwable t) { }
+                }
+            }).start();
+        } catch (Throwable t) { }
     }
 }

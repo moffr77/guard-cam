@@ -1,8 +1,9 @@
 // اختبار دورة الربط كاملة على الـWorker محليًا (miniflare عبر wrangler dev --local)
+const RUN = Date.now().toString(36);
 const BASE = process.env.BASE || "http://127.0.0.1:8799";
-const A = "devtoken-aaaaaaaaaaaa-1111";
-const B = "devtoken-bbbbbbbbbbbb-2222";
-const C = "devtoken-cccccccccccc-3333";
+const A = "devtoken-a-" + RUN;
+const B = "devtoken-b-" + RUN;
+const C = "devtoken-c-" + RUN;
 let pass = 0, fail = 0;
 function ok(name, cond, extra) {
   if (cond) { pass++; console.log("PASS", name); }
