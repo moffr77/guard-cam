@@ -389,6 +389,46 @@ public class ScreenshotTest {
     }
 
     /** قسم النسخ الاحتياطي في الإعدادات: سطر الحالة + الأزرار (بعد التمرير ليه). */
+    /** أي قسم في الإعدادات: بنمرر ليه ونصوّره في نافذة ١٠٨٠×١٩٢٠. */
+    private void shootSection(int viewId, String name) throws Exception {
+        Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        android.view.View root = a.getWindow().getDecorView();
+        root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(1920, android.view.View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 1080, 1920);
+        android.view.View target = a.findViewById(viewId);
+        if (target == null) return;
+        android.widget.ScrollView scroll = null;
+        java.util.List<android.view.View> stack = new java.util.ArrayList<android.view.View>();
+        stack.add(a.findViewById(android.R.id.content));
+        while (!stack.isEmpty()) {
+            android.view.View v = stack.remove(0);
+            if (v instanceof android.widget.ScrollView) { scroll = (android.widget.ScrollView) v; break; }
+            if (v instanceof android.view.ViewGroup) {
+                android.view.ViewGroup g = (android.view.ViewGroup) v;
+                for (int i = 0; i < g.getChildCount(); i++) stack.add(g.getChildAt(i));
+            }
+        }
+        if (scroll == null) return;
+        int top = 0;
+        android.view.View walk = target;
+        while (walk != null && walk != scroll) { top += walk.getTop(); walk = (android.view.View) walk.getParent(); }
+        scroll.scrollTo(0, Math.max(0, top - 260));
+        root.invalidate();
+        Bitmap bmp = Bitmap.createBitmap(1080, 1920, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        root.draw(c);
+        File keep = new File("/tmp/shots/" + name + ".png");
+        FileOutputStream fos = new FileOutputStream(keep);
+        bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
+        fos.close();
+    }
+
+    @Test
+    public void renderTransparencySection() throws Exception {
+        shootSection(R.id.txtTransparency, "transparency-section");
+    }
+
     @Test
     public void renderBackupSection() throws Exception {
         Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
