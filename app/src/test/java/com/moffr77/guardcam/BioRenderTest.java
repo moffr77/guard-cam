@@ -29,6 +29,40 @@ import static org.junit.Assert.assertTrue;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class BioRenderTest {
 
+
+    /** بيمرر لشاشة الإعدادات لحد العنصر المطلوب ويرسم نافذة ١٠٨٠×١٩٢٠ (بيشتغل في النسختين). */
+    private Bitmap drawScrolledTo(Activity a, int viewId) {
+        View root = a.getWindow().getDecorView();
+        root.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 1080, 1920);
+        View target = a.findViewById(viewId);
+        if (target != null) {
+            android.widget.ScrollView scroll = null;
+            java.util.List<View> stack = new java.util.ArrayList<View>();
+            stack.add(a.findViewById(android.R.id.content));
+            while (!stack.isEmpty()) {
+                View v = stack.remove(0);
+                if (v instanceof android.widget.ScrollView) { scroll = (android.widget.ScrollView) v; break; }
+                if (v instanceof android.view.ViewGroup) {
+                    android.view.ViewGroup g = (android.view.ViewGroup) v;
+                    for (int i = 0; i < g.getChildCount(); i++) stack.add(g.getChildAt(i));
+                }
+            }
+            if (scroll != null) {
+                int top = 0;
+                View walk = target;
+                while (walk != null && walk != scroll) { top += walk.getTop(); walk = (View) walk.getParent(); }
+                scroll.scrollTo(0, Math.max(0, top - 300));
+                root.invalidate();
+            }
+        }
+        Bitmap bmp = Bitmap.createBitmap(1080, 1920, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        root.draw(c);
+        return bmp;
+    }
+
     private void save(Bitmap bmp, String name) throws Exception {
         File out = new File(RuntimeEnvironment.getApplication().getCacheDir(), name + ".png");
         FileOutputStream fos = new FileOutputStream(out);
@@ -75,12 +109,8 @@ public class BioRenderTest {
         if (row != null) row.setVisibility(View.VISIBLE);
         Toggle sw = (Toggle) a.findViewById(R.id.swBio);
         if (sw != null) sw.setChecked(true);
-        Bitmap full = draw(a, 8000);
-        View card = row == null ? null : (View) row.getParent();
-        int y0 = card == null ? 0 : Math.max(0, offsetTop(card) - 30);
-        y0 = Math.min(y0, Math.max(0, full.getHeight() - 2));
-        int h = card == null ? 600 : Math.min(full.getHeight() - y0, card.getHeight() + 60);
-        save(Bitmap.createBitmap(full, 0, y0, 1080, Math.max(1, h)), "settings-bio");
+        Bitmap win = drawScrolledTo(a, R.id.rowBio);
+        save(win, "settings-bio");
     }
 
     @Test
@@ -98,12 +128,8 @@ public class BioRenderTest {
     public void renderPauseCard() throws Exception {
         Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
         View chips = a.findViewById(R.id.pauseDurations);
-        Bitmap full = draw(a, 9000);
-        View card = chips == null ? null : (View) chips.getParent();
-        int y0 = card == null ? 0 : Math.max(0, offsetTop(card) - 40);
-        y0 = Math.min(y0, Math.max(0, full.getHeight() - 2));
-        int h = card == null ? 500 : Math.min(full.getHeight() - y0, card.getHeight() + 80);
-        save(Bitmap.createBitmap(full, 0, y0, 1080, Math.max(1, h)), "settings-pause");
+        Bitmap win = drawScrolledTo(a, R.id.pauseDurations);
+        save(win, "settings-pause");
     }
 
     @Test
