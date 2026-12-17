@@ -127,7 +127,7 @@ public final class AutoCheck {
             try {
                 byte[] jpeg = CameraCapture.captureFront(ctx, 8000);
                 boolean ok = jpeg != null && jpeg.length > 1000;
-                add(out, "تجربة الكاميرا", ok, ok ? ("صورة " + (jpeg.length / 1024) + " كيلوبايت") : "أعادت نتيجة فارغة");
+                add(out, "تجربة الكاميرا", ok, ok ? ("صورة " + Util.ar(jpeg.length / 1024) + " كيلوبايت") : "أعادت نتيجة فارغة");
             } catch (Throwable t) {
                 add(out, "تجربة الكاميرا", false, shortMsg(t));
             }
@@ -143,7 +143,7 @@ public final class AutoCheck {
                 File done = rec.stop();
                 long size = done == null ? 0 : done.length();
                 boolean ok = size > 1500;
-                add(out, "تجربة الميكروفون", ok, ok ? ("تسجيل " + (size / 1024) + " كيلوبايت") : "التسجيل فارغ");
+                add(out, "تجربة الميكروفون", ok, ok ? ("تسجيل " + Util.ar(size / 1024) + " كيلوبايت") : "التسجيل فارغ");
                 try { if (done != null) done.delete(); } catch (Throwable t) { }
             } catch (Throwable t) {
                 try { rec.stop(); } catch (Throwable t2) { }

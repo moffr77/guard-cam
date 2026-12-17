@@ -195,6 +195,16 @@ public class Batch100Test {
                 newest.lastModified() >= first.lastModified());
     }
 
+    @Test public void fileSizesUseThePhoneUnitsNotWeights() {
+        // «كيلو» لوحدها وزن مش حجم: لازم «كيلوبايت»
+        String small = Backup.statusText(RuntimeEnvironment.getApplication());
+        assertFalse("ممنوع «كيلو» لوحدها في حجم ملف: " + small, small.matches(".*\\bكيلو\\b.*"));
+        android.app.Activity a = Robolectric.buildActivity(BackupActivity.class).setup().get();
+        StringBuilder all = new StringBuilder();
+        collect(a.getWindow().getDecorView(), all);
+        assertFalse("ممنوع «كيلو» لوحدها في الشاشة", all.toString().matches(".*\\bكيلو\\b.*"));
+    }
+
     @Test public void settingsOpensTheBackupScreen() {
         Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
         View b = a.findViewById(R.id.btnBackupScreen);

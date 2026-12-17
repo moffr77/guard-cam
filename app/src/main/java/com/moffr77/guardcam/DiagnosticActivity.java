@@ -527,7 +527,7 @@ public class DiagnosticActivity extends Activity {
                                 Bitmap bmp = MainActivity.decode(f.getAbsolutePath(), 600);
                                 showPhoto(bmp);
                             } catch (Throwable t) { }
-                            row.detail.setText("تعمل، الصورة " + (jpeg.length / 1024) + " كيلوبايت (معروضة أدناه)");
+                            row.detail.setText("تعمل، الصورة " + Util.ar(jpeg.length / 1024) + " كيلوبايت (معروضة أدناه)");
                             paint(row, Boolean.TRUE);
                         }
                     });
@@ -571,7 +571,7 @@ public class DiagnosticActivity extends Activity {
                                 paint(row, Boolean.FALSE);
                                 return;
                             }
-                            row.detail.setText("تعمل، سجّلت " + (size / 1024) + " كيلوبايت، يتم تشغيله الآن");
+                            row.detail.setText("تعمل، سجّلت " + Util.ar(size / 1024) + " كيلوبايت، يتم تشغيله الآن");
                             paint(row, Boolean.TRUE);
                         }
                     });

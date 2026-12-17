@@ -75,7 +75,7 @@ public class BackupActivity extends Activity {
 
     private String sizeText(long bytes) {
         long kb = Math.max(1L, bytes / 1024L);
-        return kb >= 1024 ? Util.ar(Math.round(kb / 1024f)) + " ميجا" : Util.ar(kb) + " كيلو";
+        return kb >= 1024 ? Util.ar(Math.round(kb / 1024f)) + " ميجا" : Util.ar(kb) + " كيلوبايت";
     }
 
     File[] backupFiles() {

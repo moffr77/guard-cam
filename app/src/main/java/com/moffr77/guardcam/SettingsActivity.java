@@ -1230,7 +1230,7 @@ public class SettingsActivity extends Activity {
                                 v.setEnabled(true);
                                 Toast.makeText(SettingsActivity.this,
                                         r[0] == 0 ? "مفيش حاجة قديمة تتحذف"
-                                                : ("اتمسح " + r[0] + " حدث • " + r[1] + " كيلوبايت"),
+                                                : ("اتمسح " + r[0] + " حدث • " + Util.ar(r[1]) + " كيلوبايت"),
                                         Toast.LENGTH_LONG).show();
                             }
                         });

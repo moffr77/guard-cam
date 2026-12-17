@@ -85,7 +85,7 @@ public final class Backup {
         }
         String when = new SimpleDateFormat("dd/MM  HH:mm", Util.AR_LOCALE).format(new Date(f.lastModified()));
         long kb = Math.max(1L, f.length() / 1024L);
-        String size = kb >= 1024 ? Util.ar(Math.round(kb / 1024f)) + " ميجا" : Util.ar(kb) + " كيلو";
+        String size = kb >= 1024 ? Util.ar(Math.round(kb / 1024f)) + " ميجا" : Util.ar(kb) + " كيلوبايت";
         String kind = f.getName().endsWith(BackupCrypto.EXT) ? "مشفرة بكلمة سر" : "عادية (من غير تشفير)";
         return "آخر نسخة: " + when + "، " + size + "، " + kind;
     }
