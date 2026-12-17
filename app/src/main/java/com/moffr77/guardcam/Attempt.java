@@ -9,6 +9,7 @@ public class Attempt {
     public String note = "";
     public double lat = 0, lon = 0;
     public boolean hasLoc = false;
+    public boolean locMissing = false;
     public String address = "";
     public String photoPath = "";
     public String photoBackPath = "";
@@ -46,6 +47,7 @@ public class Attempt {
             o.put("lat", lat);
             o.put("lon", lon);
             o.put("hasLoc", hasLoc);
+            o.put("locMissing", locMissing);
             o.put("address", address);
             o.put("photo", photoPath);
             o.put("photoBack", photoBackPath);
@@ -75,6 +77,7 @@ public class Attempt {
         a.lat = o.optDouble("lat", 0);
         a.lon = o.optDouble("lon", 0);
         a.hasLoc = o.optBoolean("hasLoc", false);
+        a.locMissing = o.optBoolean("locMissing", false);
         a.address = o.optString("address", "");
         a.photoPath = o.optString("photo", "");
         a.photoBackPath = o.optString("photoBack", "");

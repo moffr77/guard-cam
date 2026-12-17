@@ -63,6 +63,9 @@ public class NotificationsActivity extends Activity {
                 + "\u00A0" + Util.ar(h12) + ":" + Util.ar(mm) + "\u00A0" + (h24 < 12 ? "ص" : "م");
     }
 
+    /** للاختبارات: نفس سطر التفاصيل اللي بيتعرض. */
+    static String detailForPublic(Attempt a) { return detailFor(a); }
+
     private static String detailFor(Attempt a) {
         java.util.List<String> parts = new java.util.ArrayList<String>();
         if (a.photoPath != null && a.photoPath.length() > 0) parts.add("صورة الوجه");
@@ -70,15 +73,22 @@ public class NotificationsActivity extends Activity {
         if (a.videoPath != null && a.videoPath.length() > 0) parts.add("فيديو");
         if (a.audioPath != null && a.audioPath.length() > 0) parts.add("صوت");
         if (a.hasLoc) parts.add("موقع");
+        else if (a.locMissing) parts.add("الموقع مش متاح");
         if ("sent".equals(a.status)) parts.add("تم الإرسال للبريد");
         else if ("sms".equals(a.status)) parts.add("أُرسل برسالة نصية");
         else if ("failed".equals(a.status)) parts.add("الإرسال فشل");
         else parts.add("جارٍ الإرسال");
         if (a.battery >= 0) parts.add("البطارية\u00A0" + Util.ar(a.battery) + "\u066A");
         StringBuilder sb = new StringBuilder();
+        return detailLine(parts);
+    }
+
+    /** يبني سطر التفاصيل: كل جزء وحدة واحدة، والفاصل « • » ملك الجزء اللي قبله. */
+    static String detailLine(java.util.List<String> parts) {
+        StringBuilder sb = new StringBuilder();
         for (int i = 0; i < parts.size(); i++) {
             if (i > 0) sb.append("\u00A0\u2022 ");
-            sb.append(parts.get(i));
+            sb.append(parts.get(i).replace(' ', '\u00A0'));
         }
         return sb.toString();
     }
@@ -303,7 +313,7 @@ public class NotificationsActivity extends Activity {
 
             TextView detail = new TextView(this);
             detail.setText(detailFor(a));
-            detail.setTextSize(11);
+            detail.setTextSize(12);
             detail.setTextColor(Color.parseColor("#B3A3A7"));
             detail.setGravity(Gravity.RIGHT);
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
@@ -314,8 +324,8 @@ public class NotificationsActivity extends Activity {
 
             TextView when = new TextView(this);
             when.setText(whenText(a.ts));
-            when.setTextSize(10);
-            when.setTextColor(Color.parseColor("#7A6A6E"));
+            when.setTextSize(12);
+            when.setTextColor(Color.parseColor("#A08F93"));
             when.setGravity(Gravity.RIGHT);
             col.addView(when);
 

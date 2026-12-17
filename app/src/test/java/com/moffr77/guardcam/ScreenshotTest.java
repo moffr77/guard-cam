@@ -285,6 +285,42 @@ public class ScreenshotTest {
     }
 
     @Test
+    public void renderNotificationsManyParts() throws Exception {
+        AttemptStore.clear(RuntimeEnvironment.getApplication());
+        Attempt a = new Attempt();
+        a.id = "many-1";
+        a.ts = 1765940400000L;
+        a.type = "unlock";
+        a.status = "sent";
+        a.battery = 64;
+        a.hasLoc = true;
+        a.address = "المعادي، القاهرة";
+        a.photoPath = seedPhoto("seed-many-1.jpg", 0xFFD4AF37).getAbsolutePath();
+        a.photoBackPath = seedPhoto("seed-many-2.jpg", 0xFF8C7C80).getAbsolutePath();
+        a.videoPath = seedPhoto("seed-many-3.mp4", 0xFFA08F93).getAbsolutePath();
+        a.audioPath = seedPhoto("seed-many-4.m4a", 0xFFB3A3A7).getAbsolutePath();
+        AttemptStore.add(RuntimeEnvironment.getApplication(), a);
+        Activity act = Robolectric.buildActivity(NotificationsActivity.class).setup().get();
+        shoot(act, "notifications-many");
+        AttemptStore.clear(RuntimeEnvironment.getApplication());
+    }
+
+    public void renderNotificationsNoLocation() throws Exception {
+        AttemptStore.clear(RuntimeEnvironment.getApplication());
+        Attempt a = new Attempt();
+        a.id = "noloc-1";
+        a.ts = 1765940400000L;
+        a.type = "unlock";
+        a.status = "sent";
+        a.battery = 64;
+        a.locMissing = true;
+        a.photoPath = seedPhoto("seed-noloc.jpg", 0xFFD4AF37).getAbsolutePath();
+        AttemptStore.add(RuntimeEnvironment.getApplication(), a);
+        Activity act = Robolectric.buildActivity(NotificationsActivity.class).setup().get();
+        shoot(act, "notifications-noloc");
+        AttemptStore.clear(RuntimeEnvironment.getApplication());
+    }
+
     public void renderNotificationsScreen() throws Exception {
         seedAttempt(seedPhoto("seed-notif.jpg", 0xFFFF2E3F));
         Activity a = Robolectric.buildActivity(NotificationsActivity.class).setup().get();

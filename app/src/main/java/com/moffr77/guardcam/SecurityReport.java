@@ -22,7 +22,7 @@ public final class SecurityReport {
             return sb.toString();
         }
 
-        int sent = 0, waiting = 0, withPhoto = 0, withVideo = 0, withAudio = 0, withLoc = 0;
+        int sent = 0, waiting = 0, withPhoto = 0, withVideo = 0, withAudio = 0, withLoc = 0, noLoc = 0;
         long first = Long.MAX_VALUE, last = 0L;
         java.util.Map<String, Integer> byType = new java.util.LinkedHashMap<String, Integer>();
         for (int i = 0; i < total; i++) {
@@ -33,6 +33,7 @@ public final class SecurityReport {
             if (a.videoPath != null && a.videoPath.length() > 0) withVideo++;
             if (a.audioPath != null && a.audioPath.length() > 0) withAudio++;
             if (a.hasLoc) withLoc++;
+            else if (a.locMissing) noLoc++;
             if (a.ts < first) first = a.ts;
             if (a.ts > last) last = a.ts;
             String label = AttemptFilter.typeLabel(a.type);
@@ -44,6 +45,10 @@ public final class SecurityReport {
           .append(" • فيديو: ").append(Util.ar(withVideo))
           .append(" • صوت: ").append(Util.ar(withAudio))
           .append(" • بموقع: ").append(Util.ar(withLoc)).append('\n');
+        if (noLoc > 0) {
+            sb.append("أحداث من غير موقع: ").append(Util.ar(noLoc))
+              .append(" — الإعدادات بتطلب الموقع بس مفيش GPS ولا شبكة وقت الحدث\n");
+        }
         if (first != Long.MAX_VALUE) {
             sb.append("من ").append(day.format(new Date(first)))
               .append(" إلى ").append(day.format(new Date(last))).append('\n');

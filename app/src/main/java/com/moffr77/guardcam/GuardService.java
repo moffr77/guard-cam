@@ -630,6 +630,9 @@ public class GuardService extends Service implements SensorEventListener {
                         }
                     } catch (Throwable t) { }
 
+                    // الموقع مطلوب في الإعدادات بس مفيش أي إحداثيات (لا GPS ولا آخر موقع معروف)
+                    if (Rules.location(prefs) && !a.hasLoc) a.locMissing = true;
+
                     AttemptStore.add(GuardService.this, a);
                     notifyAlert(a, test);
                     broadcastRefresh();
@@ -962,6 +965,7 @@ public class GuardService extends Service implements SensorEventListener {
                     ? (a.hasLoc ? String.format(Locale.US, "%.5f, %.5f", a.lat, a.lon) : "مكان غير معروف")
                     : a.address;
             if (a.hasLoc && a.locSource != null && a.locSource.length() > 0) place = place + " • " + a.locSource;
+            if (a.locMissing) place = place + " • الموقع مش متاح (مفيش GPS ولا شبكة)";
             String title;
             if ("sim".equals(a.type)) title = "الشريحة اتغيرت";
             else if ("motion".equals(a.type)) title = "التليفون اتحرك";
