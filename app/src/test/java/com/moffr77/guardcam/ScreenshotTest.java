@@ -185,6 +185,25 @@ public class ScreenshotTest {
         shoot(a, "settings");
     }
 
+    /** المعرض مع البحث والترتيب وشريط التحديد ظاهر. */
+    @Test
+    public void renderGallerySelection() throws Exception {
+        File p1 = seedPhoto("seed-gal-1.jpg", 0xFFFF2E3F);
+        seedAttempt(p1);
+        Activity a = Robolectric.buildActivity(GalleryActivity.class).setup().get();
+        android.widget.LinearLayout grid = (android.widget.LinearLayout) a.findViewById(R.id.grid);
+        android.view.ViewGroup row = (android.view.ViewGroup) grid.getChildAt(0);
+        // نستنى لحد ما المصغّر يتحمّل فعلًا قبل الرسم
+        android.widget.ImageView thumb = (android.widget.ImageView) ((android.view.ViewGroup) row.getChildAt(0)).findViewById(R.id.mediaThumb);
+        for (int i = 0; i < 60 && thumb.getDrawable() == null; i++) {
+            org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks();
+            try { Thread.sleep(50); } catch (Exception ignored) { }
+        }
+        org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks();
+        row.getChildAt(0).performLongClick();
+        shoot(a, "gallery-selection");
+    }
+
     @Test
     public void renderHelpCenter() throws Exception {
         Activity a = Robolectric.buildActivity(HelpActivity.class).setup().get();

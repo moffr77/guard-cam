@@ -23,7 +23,11 @@ import java.util.Locale;
 public class GalleryActivity extends Activity {
 
     private final java.util.List<Cell> allCells = new java.util.ArrayList<Cell>();
+    private final java.util.LinkedHashSet<String> selected = new java.util.LinkedHashSet<String>();
     private String filter = "all";
+    private String query = "";
+    private boolean newestFirst = true;
+    private boolean selecting = false;
 
     private static class Cell {
         Attempt attempt;
@@ -43,7 +47,14 @@ public class GalleryActivity extends Activity {
         });
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         setupGalleryLock();
+        setupTools();
+        loadCells();
+    }
 
+    /** قراءة كل الأدلة من التخزين وبناء الشبكة. */
+    void loadCells() {
+        selected.clear();
+        selecting = false;
         LinearLayout grid = (LinearLayout) findViewById(R.id.grid);
         TextView empty = (TextView) findViewById(R.id.txtGalleryEmpty);
         TextView countLine = (TextView) findViewById(R.id.txtGalleryCount);
@@ -86,8 +97,14 @@ public class GalleryActivity extends Activity {
 
         if (cells.isEmpty()) {
             // شاشة فاضية برسالة واضحة (قبل كده كانت الرسالة بتظهر وتختفي في نفس اللحظة)
+            if (grid != null) grid.removeAllViews();
+            allCells.clear();
             if (countLine != null) countLine.setVisibility(View.GONE);
-            empty.setVisibility(View.VISIBLE);
+            if (empty != null) {
+                empty.setVisibility(View.VISIBLE);
+                empty.setText("لسه مفيش أدلة محفوظة — أول ما حد يدخل كلمة سر غلط هتلاقي الدليل هنا");
+            }
+            buildFilters();
             return;
         }
         empty.setVisibility(View.GONE);
@@ -115,7 +132,154 @@ public class GalleryActivity extends Activity {
         allCells.clear();
         allCells.addAll(cells);
         buildFilters();
+        renderTools();
         renderGrid();
+    }
+
+    /** شريط البحث والترتيب والاختيار. */
+    private void setupTools() {
+        android.widget.EditText search = (android.widget.EditText) findViewById(R.id.edGallerySearch);
+        if (search != null) {
+            search.addTextChangedListener(new android.text.TextWatcher() {
+                public void beforeTextChanged(CharSequence s2, int a, int b, int c) { }
+                public void onTextChanged(CharSequence s2, int a, int b, int c) { }
+                public void afterTextChanged(android.text.Editable e) {
+                    query = e == null ? "" : e.toString().trim();
+                    renderGrid();
+                }
+            });
+        }
+        TextView sort = (TextView) findViewById(R.id.chipGallerySort);
+        if (sort != null) {
+            sort.setText(newestFirst ? "الأحدث الأول" : "الأقدم الأول");
+            sort.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    newestFirst = !newestFirst;
+                    renderTools();
+                    renderGrid();
+                }
+            });
+        }
+        View cancel = findViewById(R.id.btnGallerySelCancel);
+        if (cancel != null) cancel.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { exitSelection(); }
+        });
+        View export = findViewById(R.id.btnGalleryExport);
+        if (export != null) export.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { exportSelected(); }
+        });
+        View delete = findViewById(R.id.btnGalleryDelete);
+        if (delete != null) delete.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { confirmDeleteSelected(); }
+        });
+        renderTools();
+    }
+
+    /** حالة شريط الأدوات: الترتيب وعدد المحدد. */
+    private void renderTools() {
+        TextView sort = (TextView) findViewById(R.id.chipGallerySort);
+        if (sort != null) sort.setText(newestFirst ? "الأحدث الأول" : "الأقدم الأول");
+        View bar = findViewById(R.id.gallerySelectionBar);
+        if (bar != null) bar.setVisibility(selecting ? View.VISIBLE : View.GONE);
+        TextView count = (TextView) findViewById(R.id.txtGallerySelCount);
+        if (count != null) {
+            count.setText(selected.isEmpty()
+                    ? "اختار دليل واحد على الأقل من الشبكة"
+                    : "محدد: " + Util.ar(selected.size()));
+        }
+        View export = findViewById(R.id.btnGalleryExport);
+        View delete = findViewById(R.id.btnGalleryDelete);
+        boolean any = !selected.isEmpty();
+        if (export != null) { export.setEnabled(any); export.setAlpha(any ? 1f : 0.4f); }
+        if (delete != null) { delete.setEnabled(any); delete.setAlpha(any ? 1f : 0.4f); }
+        TextView hint = (TextView) findViewById(R.id.txtGallerySelHint);
+        if (hint != null) hint.setText(selecting
+                ? "دوس على الدليل عشان تشيله من التحديد"
+                : "اضغط مطوّل على أي دليل عشان تختاره");
+    }
+
+    private void toggleSelect(Cell c) {
+        String key = c.file.getAbsolutePath();
+        if (selected.contains(key)) selected.remove(key);
+        else selected.add(key);
+        if (selected.isEmpty()) selecting = false;
+        renderTools();
+        renderGrid();
+    }
+
+    private void exitSelection() {
+        selecting = false;
+        selected.clear();
+        renderTools();
+        renderGrid();
+    }
+
+    private java.util.List<Cell> selectedCells() {
+        java.util.List<Cell> out = new java.util.ArrayList<Cell>();
+        for (int i = 0; i < allCells.size(); i++) {
+            if (selected.contains(allCells.get(i).file.getAbsolutePath())) out.add(allCells.get(i));
+        }
+        return out;
+    }
+
+    /** تصدير: مشاركة الأدلة المحددة بره التطبيق. */
+    private void exportSelected() {
+        java.util.List<Cell> cells = selectedCells();
+        if (cells.isEmpty()) return;
+        ArrayList<android.net.Uri> uris = new ArrayList<android.net.Uri>();
+        boolean anyVideo = false;
+        for (int i = 0; i < cells.size(); i++) {
+            uris.add(MediaProvider.uriFor(cells.get(i).file));
+            if (!"photo".equals(cells.get(i).kind)) anyVideo = true;
+        }
+        Intent send = new Intent(uris.size() > 1 ? Intent.ACTION_SEND_MULTIPLE : Intent.ACTION_SEND);
+        send.setType(anyVideo ? "*/*" : "image/jpeg");
+        if (uris.size() > 1) send.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+        else send.putExtra(Intent.EXTRA_STREAM, uris.get(0));
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivity(Intent.createChooser(send, "تصدير الأدلة"));
+    }
+
+    /** حذف يدوي بعد تأكيد — بيمسح الملف والمسار من الحدث. */
+    private void confirmDeleteSelected() {
+        final java.util.List<Cell> cells = selectedCells();
+        if (cells.isEmpty()) return;
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("حذف الأدلة")
+                .setMessage("هتحذف " + Util.ar(cells.size()) + " دليل نهائي من الجهاز. مش هينفع ترجعهم تاني.")
+                .setNegativeButton("إلغاء", null)
+                .setPositiveButton("احذف", new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        deleteCells(cells);
+                    }
+                })
+                .show();
+    }
+
+    /** الحذف الفعلي: الملف من التخزين والمسار من الحدث. */
+    void deleteCells(java.util.List<Cell> cells) {
+        for (int i = 0; i < cells.size(); i++) {
+            Cell c = cells.get(i);
+            String path = c.file.getAbsolutePath();
+            boolean gone = c.file.delete() || !c.file.exists();
+            Attempt a = c.attempt;
+            if (gone) {
+                if (path.equals(a.photoPath)) a.photoPath = "";
+                if (path.equals(a.photoPath2)) a.photoPath2 = "";
+                if (path.equals(a.photoPath3)) a.photoPath3 = "";
+                if (path.equals(a.videoPath)) a.videoPath = "";
+                if (path.equals(a.audioPath)) a.audioPath = "";
+                boolean empty = (a.photoPath == null || a.photoPath.length() == 0)
+                        && (a.photoPath2 == null || a.photoPath2.length() == 0)
+                        && (a.photoPath3 == null || a.photoPath3.length() == 0)
+                        && (a.videoPath == null || a.videoPath.length() == 0)
+                        && (a.audioPath == null || a.audioPath.length() == 0);
+                if (empty) AttemptStore.remove(this, a);
+                else AttemptStore.update(this, a);
+            }
+        }
+        exitSelection();
+        loadCells();
     }
 
     /** شريط الفلاتر: الكل / صور / فيديو / صوت — بالعدد. */
@@ -173,12 +337,16 @@ public class GalleryActivity extends Activity {
         java.util.List<Cell> cells = new java.util.ArrayList<Cell>();
         for (int i = 0; i < allCells.size(); i++) {
             Cell c = allCells.get(i);
-            if ("all".equals(filter) || filter.equals(c.kind)) cells.add(c);
+            if (!"all".equals(filter) && !filter.equals(c.kind)) continue;
+            if (query.length() > 0 && !matches(c, query)) continue;
+            cells.add(c);
         }
+        if (!newestFirst) java.util.Collections.reverse(cells);
         if (cells.isEmpty()) {
             empty.setVisibility(View.VISIBLE);
-            empty.setText("all".equals(filter) ? "لسه مفيش أدلة محفوظة"
-                    : "مفيش حاجة في القسم ده — دوس «الكل» تشوف كل الأدلة");
+            if (query.length() > 0) empty.setText("مفيش دليل مطابق لـ«" + query + "» — جرّب كلمة تانية");
+            else if ("all".equals(filter)) empty.setText("مفيش أدلة في القسم ده — دوس «الكل» تشوف كل الأدلة");
+            else empty.setText("مفيش حاجة في القسم ده — دوس «الكل» تشوف كل الأدلة");
             return;
         }
         empty.setVisibility(View.GONE);
@@ -226,8 +394,21 @@ public class GalleryActivity extends Activity {
                 label.setText("صوت • " + fmt.format(new Date(c.attempt.ts)));
             }
 
+            final Cell fc = c;
+            if (selected.contains(c.file.getAbsolutePath())) {
+                label.setText("✓ " + label.getText());
+                label.setTextColor(android.graphics.Color.parseColor("#D4AF37"));
+            }
+            cell.setOnLongClickListener(new View.OnLongClickListener() {
+                public boolean onLongClick(View v) {
+                    selecting = true;
+                    toggleSelect(fc);
+                    return true;
+                }
+            });
             cell.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
+                    if (selecting) { toggleSelect(fc); return; }
                     if ("photo".equals(c.kind)) {
                         Intent i = new Intent(GalleryActivity.this, DetailActivity.class);
                         i.putExtra("id", c.attempt.id);
@@ -251,6 +432,18 @@ public class GalleryActivity extends Activity {
             filler.setLayoutParams(lp);
             row.addView(filler);
         }
+    }
+
+    /** البحث بيطابق التاريخ أو نوع الدليل أو عنوان الحدث. */
+    boolean matches(Cell c, String q) {
+        String s2 = q.toLowerCase(Locale.US);
+        SimpleDateFormat fmt = new SimpleDateFormat("dd/MM/yyyy HH:mm", Util.AR_LOCALE);
+        String date = fmt.format(new Date(c.attempt.ts));
+        String kind = "photo".equals(c.kind) ? "صورة" : ("video".equals(c.kind) ? "فيديو" : "صوت");
+        String title = AttemptFilter.typeLabel(c.attempt.type);
+        String where = c.attempt.address == null ? "" : c.attempt.address;
+        String hay = (date + " " + kind + " " + title + " " + where).toLowerCase(Locale.US);
+        return hay.contains(s2);
     }
 
     /** قفل المعرض: البصمة أو كلمة المرور قبل ما الصور تبان. */
@@ -305,6 +498,14 @@ public class GalleryActivity extends Activity {
                     }
                 });
             } else {
+                // الجهاز مش بيدعم البصمة: الزرار مخفي، ولسه مربوط برسالة واضحة لو ظهر يوم
+                bio.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        android.widget.Toast.makeText(GalleryActivity.this,
+                                "البصمة مش متاحة على الجهاز ده — استخدم كلمة المرور",
+                                android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                });
                 bio.setVisibility(View.GONE);
             }
         }
