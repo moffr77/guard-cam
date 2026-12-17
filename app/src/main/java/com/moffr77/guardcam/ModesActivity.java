@@ -123,18 +123,17 @@ public class ModesActivity extends Activity {
                 card.addView(times);
 
                 // سطر صغير يقول الفترة دي بتغطي إيه النهارده
-                TextView hint = new TextView(this);
-                hint.setTextSize(11);
-                hint.setTextColor(0xFFB3A3A7);
-                boolean today = day == Schedule.dayIndex(java.util.Calendar.getInstance());
-                int s = prefs.schStart(day), e = prefs.schEnd(day);
-                String span = "من " + Schedule.time(s) + " لـ " + Schedule.time(e);
-                hint.setText(today ? "النهارده · " + span : span);
-                LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                hlp.topMargin = (int) (6 * getResources().getDisplayMetrics().density);
-                hint.setLayoutParams(hlp);
-                card.addView(hint);
+                if (day == Schedule.dayIndex(java.util.Calendar.getInstance())) {
+                    TextView hint = new TextView(this);
+                    hint.setTextSize(11);
+                    hint.setTextColor(0xFFD4AF37);
+                    hint.setText("النهارده");
+                    LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    hlp.topMargin = (int) (6 * getResources().getDisplayMetrics().density);
+                    hint.setLayoutParams(hlp);
+                    card.addView(hint);
+                }
             }
             scheduleRows.addView(card);
         }
