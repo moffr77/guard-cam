@@ -244,10 +244,17 @@ public final class Util {
     }
 
     public static String span(int n, String one, String two, String few, String many) {
+        if (n == 0) return "صفر " + many;   // الصفر بكلمة، مش الرمز اللي بيتقري نقطة
         if (n == 1) return one;
         if (n == 2) return two;
         if (n >= 3 && n <= 10) return ar(n) + " " + few;
         return ar(n) + " " + many;
+    }
+
+    /** تسمية تحت رقم كبير: الصفر بيسيب الاسم لوحده لأن الرقم ظاهر فوقه. */
+    public static String label(int n, String one, String two, String few, String many) {
+        if (n == 0) return many;
+        return span(n, one, two, few, many);
     }
 
     public static String ago(long ts) {

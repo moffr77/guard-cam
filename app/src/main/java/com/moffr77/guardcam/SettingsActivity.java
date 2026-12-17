@@ -340,6 +340,8 @@ public class SettingsActivity extends Activity {
                 startActivity(new android.content.Intent(SettingsActivity.this, ModesActivity.class));
             }
         });
+        sectionizeSettings();
+
         findViewById(R.id.btnBackupScreen).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 startActivity(new android.content.Intent(SettingsActivity.this, BackupActivity.class));
@@ -1392,5 +1394,109 @@ public class SettingsActivity extends Activity {
                     : "آخر تشغيل تلقائي: " + when + how + "\nالحالة: " + state
                       + (unl ? "" : " • الجهاز مقفل الآن"));
         } catch (Throwable t) { }
+    }
+
+    /** قسم في شاشة الإعدادات: عنوان + مجموعات عناصر (من، إلى). */
+    private static final class Section {
+        final String title; final int[][] ranges; boolean open;
+        Section(String title, boolean open, int[]... ranges) {
+            this.title = title; this.ranges = ranges; this.open = open;
+        }
+    }
+
+    /**
+     * تجميع الإعدادات في أقسام قابلة للفتح. الترتيب مبني على ترتيب العناصر في
+     * التخطيط؛ لو التخطيط اتغيّر والعدد مش متوقع، بنسيب الشاشة زي ما هي بدل ما نكسرها.
+     */
+    private void sectionizeSettings() {
+        android.view.ViewGroup root = (android.view.ViewGroup) findViewById(android.R.id.content);
+        if (root == null || root.getChildCount() == 0) return;
+        android.view.ViewGroup container = null;
+        java.util.ArrayList<android.view.View> flat = new java.util.ArrayList<android.view.View>();
+        collectSettingsChildren(root, flat);
+        for (int i = 0; i < flat.size(); i++) {
+            android.view.View v = flat.get(i);
+            if (v instanceof android.widget.LinearLayout && ((android.view.ViewGroup) v).getChildCount() >= 39) {
+                container = (android.view.ViewGroup) v;
+                break;
+            }
+        }
+        if (container == null) return;
+        if (container.getChildCount() != 39) return;   // التخطيط اتغيّر: منلمسش حاجة
+
+        final Section[] sections = new Section[] {
+                new Section("الحماية والتسجيل", true, new int[]{2, 7}),
+                new Section("الأمان والقفل", false, new int[]{8, 15}),
+                new Section("التخزين والسجل", false, new int[]{16, 17}, new int[]{24, 26}),
+                new Section("الخصوصية والشفافية", false, new int[]{18, 23}),
+                new Section("الأدوات والتنبيهات", false, new int[]{27, 37})
+        };
+
+        for (int i = sections.length - 1; i >= 0; i--) {
+            final Section sec = sections[i];
+            int first = sec.ranges[0][0];
+            TextView head = new TextView(this);
+            head.setText((sec.open ? "▾ " : "▸ ") + sec.title);
+            head.setTextSize(14);
+            head.setTypeface(head.getTypeface(), android.graphics.Typeface.BOLD);
+            head.setTextColor(android.graphics.Color.parseColor("#D4AF37"));
+            head.setBackgroundResource(R.drawable.card);
+            int pad = (int) (12 * getResources().getDisplayMetrics().density);
+            head.setPadding(pad, pad, pad, pad);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = (int) (10 * getResources().getDisplayMetrics().density);
+            head.setLayoutParams(lp);
+            head.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    sec.open = !sec.open;
+                    applySection(sec, (TextView) v);
+                }
+            });
+            container.addView(head, first);
+            // الفهرس اتزح، فبنعدّل كل الأقسام اللي بعده
+            for (int k = 0; k < sections.length; k++) {
+                if (k == i) continue;
+                for (int r = 0; r < sections[k].ranges.length; r++) {
+                    if (sections[k].ranges[r][0] >= first) {
+                        sections[k].ranges[r][0]++;
+                        sections[k].ranges[r][1]++;
+                    }
+                }
+            }
+            sec.ranges[0][0] = first;
+            for (int r = 0; r < sec.ranges.length; r++) {
+                if (r > 0) { sec.ranges[r][0]++; sec.ranges[r][1]++; }
+            }
+            applySection(sec, head);
+        }
+    }
+
+    private void collectSettingsChildren(android.view.View v, java.util.List<android.view.View> out) {
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                android.view.View c = g.getChildAt(i);
+                if (c instanceof android.widget.LinearLayout) {
+                    android.view.ViewGroup cg = (android.view.ViewGroup) c;
+                    if (cg.getChildCount() >= 39) { out.add(c); return; }
+                }
+                collectSettingsChildren(c, out);
+            }
+        }
+    }
+
+    private void applySection(Section sec, TextView head) {
+        android.view.ViewGroup container = (android.view.ViewGroup) head.getParent();
+        if (container == null) return;
+        head.setText((sec.open ? "▾ " : "▸ ") + sec.title);
+        for (int r = 0; r < sec.ranges.length; r++) {
+            int from = sec.ranges[r][0], to = sec.ranges[r][1];
+            for (int i = from; i <= to && i < container.getChildCount(); i++) {
+                android.view.View c = container.getChildAt(i);
+                if (c == head) continue;
+                c.setVisibility(sec.open ? android.view.View.VISIBLE : android.view.View.GONE);
+            }
+        }
     }
 }

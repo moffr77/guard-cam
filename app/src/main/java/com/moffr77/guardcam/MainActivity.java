@@ -400,11 +400,11 @@ public class MainActivity extends Activity {
         if (t != null) t.setText(Util.count(n));
         // التسمية بتتغير مع العدد: «١ محاولة» مش «١ محاولات»
         if (id == R.id.txtDashAttempts) setDashLabel(R.id.txtDashAttemptsLabel,
-                Util.span(n, "محاولة", "محاولتين", "محاولات", "محاولة"));
+                Util.label(n, "محاولة", "محاولتين", "محاولات", "محاولة"));
         else if (id == R.id.txtDashPhotos) setDashLabel(R.id.txtDashPhotosLabel,
-                Util.span(n, "صورة", "صورتين", "صور", "صورة"));
+                Util.label(n, "صورة", "صورتين", "صور", "صورة"));
         else if (id == R.id.txtDashVideos) setDashLabel(R.id.txtDashVideosLabel,
-                Util.span(n, "فيديو", "فيديوين", "فيديوهات", "فيديو"));
+                Util.label(n, "فيديو", "فيديوين", "فيديوهات", "فيديو"));
     }
 
     private void setDashLabel(int id, String text) {
