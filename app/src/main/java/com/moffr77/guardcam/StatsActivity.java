@@ -24,9 +24,9 @@ public class StatsActivity extends Activity {
         List<Attempt> list = AttemptStore.load(this);
         Stats s = Stats.of(list, System.currentTimeMillis());
 
-        ((TextView) findViewById(R.id.txtStatTotal)).setText(Util.ar(s.total));
-        ((TextView) findViewById(R.id.txtStatMonth)).setText(Util.ar(s.thisMonth));
-        ((TextView) findViewById(R.id.txtStatWeek)).setText(Util.ar(s.last7));
+        ((TextView) findViewById(R.id.txtStatTotal)).setText(Util.count(s.total));
+        ((TextView) findViewById(R.id.txtStatMonth)).setText(Util.count(s.thisMonth));
+        ((TextView) findViewById(R.id.txtStatWeek)).setText(Util.count(s.last7));
         ((TextView) findViewById(R.id.txtStatSent)).setText("اتبعتت: " + Util.ar(s.sent));
         ((TextView) findViewById(R.id.txtStatWaiting)).setText("مش متبعتة: " + Util.ar(s.waiting));
         ((TextView) findViewById(R.id.txtStatPrev)).setText("الشهر اللي فات: " + Util.ar(s.prevMonth)
@@ -113,7 +113,7 @@ public class StatsActivity extends Activity {
             col.addView(t);
 
             TextView n = new TextView(this);
-            n.setText(Util.ar(s.days[i]));
+            n.setText(Util.count(s.days[i]));
             n.setTextSize(9);
             n.setTextColor(Color.parseColor("#F7F2F3"));
             n.setGravity(Gravity.CENTER);

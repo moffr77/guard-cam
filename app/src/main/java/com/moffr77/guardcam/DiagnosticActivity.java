@@ -487,7 +487,7 @@ public class DiagnosticActivity extends Activity {
             long bytes = 0;
             File[] files = dir.listFiles();
             if (files != null) for (int i = 0; i < files.length; i++) bytes += files[i].length();
-            String base = Util.ar(list.size()) + " حدث محفوظ • " + Util.ar(String.format(Locale.US, "%.1f", bytes / 1048576.0)) + " ميجا";
+            String base = Util.count(list.size()) + " حدث محفوظ، " + Util.ar(String.format(Locale.US, "%.1f", bytes / 1048576.0)) + " ميجا";
             long sentAt = AttemptStore.lastSentAt(this);
             base += sentAt > 0L ? (" • آخر إرسال ناجح " + Util.ago(sentAt)) : " • لسه مفيش إرسال ناجح";
             long freeBytes = 0L;

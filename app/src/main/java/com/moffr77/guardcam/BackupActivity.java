@@ -70,7 +70,7 @@ public class BackupActivity extends Activity {
         for (int i = 0; i < files.length; i++) total += files[i].length();
         space.setText(files.length == 0
                 ? "مفيش ملفات نسخ على الجهاز"
-                : "عدد النسخ: " + Util.ar(files.length) + "، الحجم الكلي: " + sizeText(total));
+                : "عدد النسخ: " + Util.count(files.length) + "، الحجم الكلي: " + sizeText(total));
     }
 
     private String sizeText(long bytes) {
@@ -94,17 +94,10 @@ public class BackupActivity extends Activity {
     }
 
     private void askPassword() {
-        final EditText ed = new EditText(this);
-        ed.setHint("كلمة سر النسخة");
-        ed.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        new AlertDialog.Builder(this)
-                .setTitle("نسخة بكلمة سر")
-                .setMessage("النسخة هتتشفر قبل ما تتكتب على الجهاز. من غير الكلمة دي مش هتقدر تسترجعها.")
-                .setView(ed)
-                .setNegativeButton("إلغاء", null)
-                .setPositiveButton("اعمل النسخة", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int w) {
-                        String pw = ed.getText() == null ? "" : ed.getText().toString().trim();
+        Dialogs.prompt(this, "نسخة بكلمة سر",
+                "النسخة هتتشفر قبل ما تتكتب على الجهاز. من غير الكلمة دي مش هتقدر تسترجعها.",
+                "كلمة سر النسخة", true, "اعمل النسخة", new Dialogs.OnOk() {
+                    public void run(String pw) {
                         if (pw.length() < 4) {
                             Toast.makeText(BackupActivity.this, "كلمة السر لازم ٤ حروف على الأقل",
                                     Toast.LENGTH_LONG).show();
@@ -112,7 +105,7 @@ public class BackupActivity extends Activity {
                         }
                         makeBackup(pw);
                     }
-                }).show();
+                });
     }
 
     private void makeBackup(final String password) {
@@ -187,18 +180,10 @@ public class BackupActivity extends Activity {
     }
 
     private void askRestorePassword(final Uri uri) {
-        final EditText ed = new EditText(this);
-        ed.setHint("كلمة سر النسخة");
-        ed.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        new AlertDialog.Builder(this)
-                .setTitle("النسخة مشفرة")
-                .setView(ed)
-                .setNegativeButton("إلغاء", null)
-                .setPositiveButton("استرجع", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int w) {
-                        restoreFrom(uri, ed.getText() == null ? "" : ed.getText().toString());
-                    }
-                }).show();
+        Dialogs.prompt(this, "النسخة مشفرة", "اكتب كلمة السر اللي عملت بيها النسخة.",
+                "كلمة سر النسخة", true, "استرجع", new Dialogs.OnOk() {
+                    public void run(String pw) { restoreFrom(uri, pw); }
+                });
     }
 
     void restoreFrom(final Uri uri, final String password) {
@@ -234,12 +219,10 @@ public class BackupActivity extends Activity {
             Toast.makeText(this, "مفيش نسخ قديمة تتمسح", Toast.LENGTH_SHORT).show();
             return;
         }
-        new AlertDialog.Builder(this)
-                .setTitle("مسح النسخ القديمة")
-                .setMessage("هنسيب أحدث نسخة ونمسح " + Util.ar(files.length - 1) + " نسخة قديمة.")
-                .setNegativeButton("إلغاء", null)
-                .setPositiveButton("امسح", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int w) {
+        Dialogs.confirm(this, "مسح النسخ القديمة",
+                "هنسيب أحدث نسخة ونمسح " + Util.count(files.length - 1) + " نسخة قديمة.",
+                "امسح", true, new Runnable() {
+                    public void run() {
                         File keep = Backup.latest(BackupActivity.this);
                         int removed = 0;
                         for (int i = 0; i < files.length; i++) {
@@ -247,9 +230,9 @@ public class BackupActivity extends Activity {
                             if (files[i].delete()) removed++;
                         }
                         Toast.makeText(BackupActivity.this,
-                                "اتمسح " + Util.ar(removed) + " نسخة قديمة", Toast.LENGTH_SHORT).show();
+                                "اتمسح " + Util.count(removed) + " نسخة قديمة", Toast.LENGTH_SHORT).show();
                         refresh();
                     }
-                }).show();
+                });
     }
 }

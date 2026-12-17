@@ -66,7 +66,7 @@ public final class SecurityReport {
         sb.append("اتعمل في: ").append(day.format(new Date(now))).append('\n');
         int total = 0;
         if (list != null) for (int i = 0; i < list.size(); i++) if (list.get(i) != null) total++;
-        sb.append("إجمالي الأحداث: ").append(Util.ar(total)).append('\n');
+        sb.append("إجمالي الأحداث: ").append(Util.count(total)).append('\n');
         if (total == 0) {
             sb.append("اتبعتت: \u0660، لسه: \u0660، فشلت: \u0660\n");
             sb.append("\nمفيش أحداث مسجّلة لحد دلوقتي.\n");
@@ -95,21 +95,21 @@ public final class SecurityReport {
             Integer c = byType.get(label);
             byType.put(label, c == null ? 1 : c + 1);
         }
-        sb.append("اتبعتت: ").append(Util.ar(sent))
-          .append("، لسه: ").append(Util.ar(waiting))
-          .append("، فشلت: ").append(Util.ar(failed)).append('\n');
-        if (other > 0) sb.append("حالة غير معروفة: ").append(Util.ar(other)).append('\n');
+        sb.append("اتبعتت: ").append(Util.count(sent))
+          .append("، لسه: ").append(Util.count(waiting))
+          .append("، فشلت: ").append(Util.count(failed)).append('\n');
+        if (other > 0) sb.append("حالة غير معروفة: ").append(Util.count(other)).append('\n');
         if (failed > 0) {
             sb.append("تحذير: ")
               .append(Util.span(failed, "حدث واحد مابعتش", "حدثين مابعتوش", "أحداث مابعتتش", "حدث مابعتش"))
               .append("، راجع السجل\n");
         }
-        sb.append("صور: ").append(Util.ar(withPhoto))
-          .append("، فيديو: ").append(Util.ar(withVideo))
-          .append("، صوت: ").append(Util.ar(withAudio))
-          .append("، بموقع: ").append(Util.ar(withLoc)).append('\n');
+        sb.append("صور: ").append(Util.count(withPhoto))
+          .append("، فيديو: ").append(Util.count(withVideo))
+          .append("، صوت: ").append(Util.count(withAudio))
+          .append("، بموقع: ").append(Util.count(withLoc)).append('\n');
         if (noLoc > 0) {
-            sb.append("أحداث من غير موقع: ").append(Util.ar(noLoc))
+            sb.append("أحداث من غير موقع: ").append(Util.count(noLoc))
               .append("، الإعدادات بتطلب الموقع بس مفيش GPS ولا شبكة وقت الحدث\n");
         }
         if (first != Long.MAX_VALUE) {

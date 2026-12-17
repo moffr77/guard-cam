@@ -397,7 +397,7 @@ public class MainActivity extends Activity {
 
     private void setDashNumber(int id, int n) {
         TextView t = (TextView) findViewById(id);
-        if (t != null) t.setText(Util.ar(n));
+        if (t != null) t.setText(Util.count(n));
         // التسمية بتتغير مع العدد: «١ محاولة» مش «١ محاولات»
         if (id == R.id.txtDashAttempts) setDashLabel(R.id.txtDashAttemptsLabel,
                 Util.span(n, "محاولة", "محاولتين", "محاولات", "محاولة"));
@@ -991,7 +991,7 @@ public class MainActivity extends Activity {
         if (count != null) {
             boolean filtered = (query != null && query.trim().length() > 0) || !"all".equals(filter);
             count.setVisibility(filtered && !shown.isEmpty() ? View.VISIBLE : View.GONE);
-            if (!shown.isEmpty()) count.setText(Util.ar(shown.size()) + " نتيجة");
+            if (!shown.isEmpty()) count.setText(Util.count(shown.size()) + " نتيجة");
         }
         if (shown.isEmpty()) {
             txtEmpty.setVisibility(View.VISIBLE);

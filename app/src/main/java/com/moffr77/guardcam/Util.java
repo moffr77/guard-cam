@@ -61,6 +61,11 @@ public final class Util {
         return b.toString();
     }
 
+    /** رقم بيتعرض لوحده: الصفر بيتكتب «صفر» بالكلمة، مش الرمز ٠ اللي بيتقري نقطة. */
+    public static String count(long n) {
+        return n == 0 ? "صفر" : ar(n);
+    }
+
     public static String ar(long n) {
         return ar(String.valueOf(n));
     }

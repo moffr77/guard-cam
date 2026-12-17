@@ -152,7 +152,11 @@ public class Batch98Test {
         a.findViewById(R.id.btnGalleryDelete).performClick();
         android.app.AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
         assertNotNull("لازم يظهر تأكيد قبل الحذف", dialog);
-        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
+        // الحوار بهوية التطبيق: الأزرار جوه التخطيط مش أزرار النظام
+        android.view.View okBtn = dialog.findViewById(R.id.dlgPositive);
+        assertNotNull("زرار التأكيد موجود", okBtn);
+        assertEquals("احذف نهائي", ((android.widget.TextView) okBtn).getText().toString());
+        okBtn.performClick();
         org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks();
 
         assertFalse("الملف لازم يتمسح من التخزين", p.exists());

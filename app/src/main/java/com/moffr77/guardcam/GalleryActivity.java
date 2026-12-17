@@ -251,16 +251,11 @@ public class GalleryActivity extends Activity {
     private void confirmDeleteSelected() {
         final java.util.List<Cell> cells = selectedCells();
         if (cells.isEmpty()) return;
-        new android.app.AlertDialog.Builder(this)
-                .setTitle("حذف الأدلة")
-                .setMessage("هتحذف " + Util.ar(cells.size()) + " دليل نهائي من الجهاز. مش هينفع ترجعهم تاني.")
-                .setNegativeButton("إلغاء", null)
-                .setPositiveButton("احذف", new android.content.DialogInterface.OnClickListener() {
-                    public void onClick(android.content.DialogInterface d, int w) {
-                        deleteCells(cells);
-                    }
-                })
-                .show();
+        Dialogs.confirm(this, "حذف الأدلة",
+                "هتحذف " + Util.count(cells.size()) + " دليل نهائي من الجهاز. مش هينفع ترجعهم تاني.",
+                "احذف نهائي", true, new Runnable() {
+                    public void run() { deleteCells(cells); }
+                });
     }
 
     /** الحذف الفعلي: الملف من التخزين والمسار من الحدث. */
@@ -301,10 +296,10 @@ public class GalleryActivity extends Activity {
             else if ("video".equals(k)) videos++;
             else sounds++;
         }
-        addChip(bar, "all", "الكل (" + Util.ar(allCells.size()) + ")");
-        if (photos > 0) addChip(bar, "photo", "صور (" + Util.ar(photos) + ")");
-        if (videos > 0) addChip(bar, "video", "فيديو (" + Util.ar(videos) + ")");
-        if (sounds > 0) addChip(bar, "audio", "صوت (" + Util.ar(sounds) + ")");
+        addChip(bar, "all", "الكل (" + Util.count(allCells.size()) + ")");
+        if (photos > 0) addChip(bar, "photo", "صور (" + Util.count(photos) + ")");
+        if (videos > 0) addChip(bar, "video", "فيديو (" + Util.count(videos) + ")");
+        if (sounds > 0) addChip(bar, "audio", "صوت (" + Util.count(sounds) + ")");
     }
 
     private void addChip(LinearLayout bar, final String key, String label) {
@@ -381,7 +376,18 @@ public class GalleryActivity extends Activity {
                 MainActivity.THUMBS.execute(new Runnable() {
                     public void run() {
                         final Bitmap bmp2 = MainActivity.decode(gPath, 300);
-                        if (bmp2 == null) return;
+                        if (bmp2 == null) {
+                            // ملف مش مقروء: شارة دهبية بدل مربع فاضي
+                            gImg.post(new Runnable() {
+                                public void run() {
+                                    if (gPath.equals(gImg.getTag())) {
+                                        gImg.setScaleType(ImageView.ScaleType.CENTER);
+                                        gImg.setImageResource(R.drawable.ic_badge_photo);
+                                    }
+                                }
+                            });
+                            return;
+                        }
                         gImg.post(new Runnable() {
                             public void run() {
                                 if (gPath.equals(gImg.getTag())) gImg.setImageBitmap(bmp2);
