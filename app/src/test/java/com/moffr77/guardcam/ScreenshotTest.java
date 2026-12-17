@@ -544,6 +544,11 @@ public class ScreenshotTest {
     }
 
     @Test
+    public void renderAboutButtonArea() throws Exception {
+        shootSection(R.id.btnAbout, "settings-about-row");
+    }
+
+    @Test
     public void renderReportsScreen() throws Exception {
         Attempt at = new Attempt();
         at.id = "shot-rep-1"; at.ts = System.currentTimeMillis(); at.type = "unlock"; at.status = "sent";

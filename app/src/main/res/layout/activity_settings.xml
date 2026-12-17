@@ -1801,7 +1801,7 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
-            android:text="ℹ حول التطبيق — النسخة والسياسة"
+            android:text="حول التطبيق — النسخة والسياسة"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 

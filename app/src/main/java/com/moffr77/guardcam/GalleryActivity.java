@@ -102,11 +102,11 @@ public class GalleryActivity extends Activity {
             StringBuilder sb = new StringBuilder();
             if (photos > 0) sb.append(Util.span(photos, "صورة واحدة", "صورتين", "صور", "صورة"));
             if (clips > 0) {
-                if (sb.length() > 0) sb.append(" • ");
+                if (sb.length() > 0) sb.append("، ");
                 sb.append(Util.span(clips, "فيديو واحد", "فيديوين", "فيديوهات", "فيديو"));
             }
             if (sounds > 0) {
-                if (sb.length() > 0) sb.append(" • ");
+                if (sb.length() > 0) sb.append("، ");
                 sb.append(Util.span(sounds, "تسجيل صوتي واحد", "تسجيلين", "تسجيلات صوتية", "تسجيل صوتي"));
             }
             countLine.setText(sb.toString());

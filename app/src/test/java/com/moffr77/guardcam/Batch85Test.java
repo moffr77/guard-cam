@@ -43,6 +43,8 @@ public class Batch85Test {
         int end = text.indexOf('\n', i);
         int bullet = text.indexOf('\u2022', i);
         if (bullet >= 0 && bullet < end) end = bullet;
+        int comma = text.indexOf('\u060C', i);   // الفاصل بقى فاصلة عربية
+        if (comma >= 0 && comma < end) end = comma;
         return num(text.substring(i + marker.length(), end < 0 ? text.length() : end));
     }
 

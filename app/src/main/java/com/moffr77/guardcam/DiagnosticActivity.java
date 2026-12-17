@@ -258,7 +258,7 @@ public class DiagnosticActivity extends Activity {
                 refreshStates();
             }
         });
-        queueRow = addRow("⇪ الإرسال المعلّق", "الأحداث اللي مستنية الشبكة", null, "ابعت المعلّق الآن", new View.OnClickListener() {
+        queueRow = addRow("الإرسال المعلّق", "الأحداث اللي مستنية الشبكة", null, "ابعت المعلّق الآن", new View.OnClickListener() {
             public void onClick(View v) {
                 final int before = Queue.pendingCount(DiagnosticActivity.this);
                 if (before <= 0) {
@@ -384,7 +384,7 @@ public class DiagnosticActivity extends Activity {
                 long ua = pp.updateAt();
                 String ut = pp.updateTag();
                 rows.get(tailStart + 4).detail.setText(ua <= 0L ? "لسه ما اتعملش"
-                        : ((ut.length() == 0 ? "مفيش إصدار أحدث معروف" : ("آخر إصدار معروف " + ut)) + " • " + Util.ago(ua)));
+                        : ((ut.length() == 0 ? "مفيش إصدار أحدث معروف" : ("آخر إصدار معروف " + ut)) + "، " + Util.ago(ua)));
             }
             int qc = Queue.pendingCount(this);
             if (queueRow != null) {
@@ -397,7 +397,7 @@ public class DiagnosticActivity extends Activity {
     /** الإصدار المثبّت فعلًا على الجهاز. */
     private String versionInfo() {
         String ed = BuildConfig.STORE_EDITION ? "نسخة المتجر" : "النسخة الكاملة";
-        String s = "الإصدار " + BuildConfig.VERSION_NAME + " • بناء " + BuildConfig.VERSION_CODE + " • " + ed;
+        String s = "الإصدار " + BuildConfig.VERSION_NAME + " • بناء " + BuildConfig.VERSION_CODE + "، " + ed;
         long bk = prefs.lastBackupAt();
         s += bk > 0L ? (" • آخر نسخة احتياطية " + Util.ago(bk)) : " • مفيش نسخة احتياطية بعد";
         return s;
@@ -461,7 +461,7 @@ public class DiagnosticActivity extends Activity {
             long freeBytes = 0L;
             try { freeBytes = dir.getUsableSpace(); } catch (Throwable t) { }
             String space = Util.spaceLine(freeBytes);
-            if (space.length() > 0) base += " • " + space;
+            if (space.length() > 0) base += "، " + space;
             long cleaned = new Prefs(this).cleanupAt();
             base += cleaned > 0L ? (" • آخر تنظيف " + Util.ago(cleaned)) : " • لسه مفيش تنظيف";
             return base;

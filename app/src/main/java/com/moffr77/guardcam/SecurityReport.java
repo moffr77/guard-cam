@@ -56,12 +56,12 @@ public final class SecurityReport {
         StringBuilder sb = new StringBuilder();
         SimpleDateFormat day = new SimpleDateFormat("dd/MM/yyyy HH:mm", Util.AR_LOCALE);
         sb.append("تقرير أمني — كاشف اللصوص\n");
-        sb.append("اتولد في: ").append(day.format(new Date(now))).append('\n');
+        sb.append("اتعمل في: ").append(day.format(new Date(now))).append('\n');
         int total = 0;
         if (list != null) for (int i = 0; i < list.size(); i++) if (list.get(i) != null) total++;
         sb.append("إجمالي الأحداث: ").append(Util.ar(total)).append('\n');
         if (total == 0) {
-            sb.append("اتبعتت: \u0660 • لسه: \u0660 • فشلت: \u0660\n");
+            sb.append("اتبعتت: \u0660، لسه: \u0660، فشلت: \u0660\n");
             sb.append("\nمفيش أحداث مسجّلة لحد دلوقتي.\n");
             return sb.toString();
         }
@@ -89,8 +89,8 @@ public final class SecurityReport {
             byType.put(label, c == null ? 1 : c + 1);
         }
         sb.append("اتبعتت: ").append(Util.ar(sent))
-          .append(" • لسه: ").append(Util.ar(waiting))
-          .append(" • فشلت: ").append(Util.ar(failed)).append('\n');
+          .append("، لسه: ").append(Util.ar(waiting))
+          .append("، فشلت: ").append(Util.ar(failed)).append('\n');
         if (other > 0) sb.append("حالة غير معروفة: ").append(Util.ar(other)).append('\n');
         if (failed > 0) {
             sb.append("تحذير: ")
@@ -98,9 +98,9 @@ public final class SecurityReport {
               .append(" — راجع السجل\n");
         }
         sb.append("صور: ").append(Util.ar(withPhoto))
-          .append(" • فيديو: ").append(Util.ar(withVideo))
-          .append(" • صوت: ").append(Util.ar(withAudio))
-          .append(" • بموقع: ").append(Util.ar(withLoc)).append('\n');
+          .append("، فيديو: ").append(Util.ar(withVideo))
+          .append("، صوت: ").append(Util.ar(withAudio))
+          .append("، بموقع: ").append(Util.ar(withLoc)).append('\n');
         if (noLoc > 0) {
             sb.append("أحداث من غير موقع: ").append(Util.ar(noLoc))
               .append(" — الإعدادات بتطلب الموقع بس مفيش GPS ولا شبكة وقت الحدث\n");

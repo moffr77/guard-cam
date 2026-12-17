@@ -1037,7 +1037,7 @@ public class MainActivity extends Activity {
             TextView status = (TextView) row.findViewById(R.id.itemStatus);
             ImageView thumb = (ImageView) row.findViewById(R.id.imgThumb);
 
-            time.setText(typeLabel(a.type) + " • " + fmt.format(new Date(a.ts)));
+            time.setText(typeLabel(a.type) + "، " + fmt.format(new Date(a.ts)));
             if (a.address != null && a.address.length() > 0) place.setText(a.address);
             else if (a.hasLoc) place.setText(String.format(Locale.US, "%.5f, %.5f", a.lat, a.lon));
             else place.setText(a.note != null && a.note.length() > 0 ? a.note : "مكان غير معروف");
@@ -1059,7 +1059,7 @@ public class MainActivity extends Activity {
                 status.setText(status.getText() + " • مع تسجيل صوتي");
             }
             if (a.error != null && a.error.length() > 0) {
-                status.setText(status.getText() + " • " + a.error);
+                status.setText(status.getText() + "، " + a.error);
                 status.setTextColor(Color.parseColor("#E8C86A"));
             }
 

@@ -76,7 +76,7 @@ public final class AutoCheck {
         String updTag = p.updateTag();
         add(out, "فحص التحديث", updAt > 0L,
                 updAt <= 0L ? "لسه ما اتعملش"
-                        : ((updTag.length() > 0 ? ("آخر إصدار معروف " + updTag) : "مفيش إصدار أحدث") + " • " + Util.ago(updAt)));
+                        : ((updTag.length() > 0 ? ("آخر إصدار معروف " + updTag) : "مفيش إصدار أحدث") + "، " + Util.ago(updAt)));
 
         long bk = p.lastBackupAt();
         add(out, "النسخة الاحتياطية", bk > 0L, bk > 0L ? ("آخر نسخة " + Util.ago(bk)) : "لسه مفيش نسخة احتياطية");
@@ -157,7 +157,7 @@ public final class AutoCheck {
             LocationCapture.Loc l = LocationCapture.get(ctx, 12000);
             boolean ok = l != null && l.hasFix;
             add(out, "تجربة الموقع", ok, ok
-                    ? (l.sourceText() + " • " + String.format(java.util.Locale.US, "%.5f, %.5f", l.lat, l.lon))
+                    ? (l.sourceText() + "، " + String.format(java.util.Locale.US, "%.5f, %.5f", l.lat, l.lon))
                     : "لا توجد قراءة");
         } else {
             add(out, "تجربة الموقع", false, "يلزم إذن الموقع");

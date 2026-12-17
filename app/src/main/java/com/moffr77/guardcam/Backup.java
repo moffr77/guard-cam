@@ -80,7 +80,7 @@ public final class Backup {
         long kb = Math.max(1L, f.length() / 1024L);
         String size = kb >= 1024 ? Util.ar(Math.round(kb / 1024f)) + " ميجا" : Util.ar(kb) + " كيلو";
         String kind = f.getName().endsWith(BackupCrypto.EXT) ? "مشفرة بكلمة سر" : "عادية (من غير تشفير)";
-        return "آخر نسخة: " + when + " • " + size + " • " + kind;
+        return "آخر نسخة: " + when + "، " + size + "، " + kind;
     }
 
     public static final long AUTO_EVERY_MS = 7L * 24L * 60L * 60L * 1000L;

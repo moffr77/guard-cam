@@ -308,8 +308,8 @@ public class NotificationsActivity extends Activity {
             int n = all.size();
             int pending = Queue.pendingCount(this);
             String line = n == 0 ? "كل ما رصده التطبيق، بالوقت والحالة"
-                    : ("كل ما رصده التطبيق • " + Util.span(n, "تنبيه واحد", "تنبيهين", "تنبيهات", "تنبيه"));
-            if (n > 0 && pending > 0) line += " • " + Util.ar(pending) + "\u00A0مستني الإرسال";
+                    : ("كل ما رصده التطبيق، " + Util.span(n, "تنبيه واحد", "تنبيهين", "تنبيهات", "تنبيه"));
+            if (n > 0 && pending > 0) line += "، " + Util.ar(pending) + "\u00A0مستني الإرسال";
             sub.setText(line);
         }
 
