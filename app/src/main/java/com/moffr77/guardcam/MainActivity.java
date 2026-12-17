@@ -173,6 +173,13 @@ public class MainActivity extends Activity {
         // فحص «فيه نسخة أحدث» (مرة كل ٦ ساعات على الأكثر)
         try { UpdateCheck.checkAsync(this); } catch (Throwable t) { }
 
+        // تنظيف تلقائي حسب الإعدادات (مرة كل ١٢ ساعة كفاية)
+        new Thread(new Runnable() {
+            public void run() {
+                try { Cleanup.autoRun(MainActivity.this); } catch (Throwable t) { }
+            }
+        }).start();
+
         // محاولة إرسال أي حدث معلّق أول ما المستخدم يفتح التطبيق
         new Thread(new Runnable() {
             public void run() { try { Queue.drain(MainActivity.this); } catch (Throwable t) { } }

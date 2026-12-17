@@ -33,7 +33,7 @@ public class SettingsActivity extends Activity {
     private TextView txtBootInfo;
     private TextView txtAppLock, txtVideoHint;
     private LinearLayout videoDurations;
-    private LinearLayout thresholdChips, videoQualityChips, photoQualityChips, modeChips, maxPhotosChips;
+    private LinearLayout thresholdChips, videoQualityChips, photoQualityChips, modeChips, maxPhotosChips, autoCleanChips, storageCapChips;
     private Toggle swBack, swClip, swAmbient, swBattery;
     private boolean binding = false;
 
@@ -78,6 +78,8 @@ public class SettingsActivity extends Activity {
         photoQualityChips = (LinearLayout) findViewById(R.id.photoQualityChips);
         modeChips = (LinearLayout) findViewById(R.id.modeChips);
         maxPhotosChips = (LinearLayout) findViewById(R.id.maxPhotosChips);
+        autoCleanChips = (LinearLayout) findViewById(R.id.autoCleanChips);
+        storageCapChips = (LinearLayout) findViewById(R.id.storageCapChips);
         swBack = (Toggle) findViewById(R.id.swBack);
         swClip = (Toggle) findViewById(R.id.swClip);
         swAmbient = (Toggle) findViewById(R.id.swAmbient);
@@ -109,6 +111,8 @@ public class SettingsActivity extends Activity {
         buildVideoQuality();
         buildPhotoQuality();
         buildMaxPhotos();
+        buildAutoClean();
+        buildStorageCap();
         wireFrontCamera();
         buildThresholds();
 
@@ -614,6 +618,72 @@ public class SettingsActivity extends Activity {
                 }
             });
             maxPhotosChips.addView(chip);
+        }
+    }
+
+    /** تنظيف تلقائي: مش تلقائي / أسبوع / شهر / ٣ شهور. */
+    private void buildAutoClean() {
+        if (autoCleanChips == null) return;
+        autoCleanChips.removeAllViews();
+        final int[] days = new int[] { 0, 7, 30, 90 };
+        String[] labels = new String[] { "مش تلقائي", "أسبوع", "شهر", "٣ شهور" };
+        int current = prefs.autoCleanDays();
+        for (int i = 0; i < days.length; i++) {
+            final int value = days[i];
+            TextView chip = new TextView(this);
+            chip.setText(labels[i]);
+            chip.setTextSize(12);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setPadding(2, 12, 2, 12);
+            chip.setSingleLine(true);
+            boolean active = current == value;
+            chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
+            chip.setTextColor(active ? android.graphics.Color.parseColor("#1A0303")
+                    : android.graphics.Color.parseColor("#B0A4A4"));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMarginEnd(6);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    prefs.setAutoCleanDays(value);
+                    prefs.setAutoCleanAt(0L); // عشان يشتغل في أول فتح
+                    buildAutoClean();
+                }
+            });
+            autoCleanChips.addView(chip);
+        }
+    }
+
+    /** حد مساحة الأدلة: مش محدود / ٢٠٠ ميجا / ٥٠٠ ميجا / جيجا. */
+    private void buildStorageCap() {
+        if (storageCapChips == null) return;
+        storageCapChips.removeAllViews();
+        final int[] values = new int[] { 0, 200, 500, 1024 };
+        String[] labels = new String[] { "مش محدود", "٢٠٠ ميجا", "٥٠٠ ميجا", "جيجا" };
+        int current = prefs.maxStorageMb();
+        for (int i = 0; i < values.length; i++) {
+            final int value = values[i];
+            TextView chip = new TextView(this);
+            chip.setText(labels[i]);
+            chip.setTextSize(12);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setPadding(2, 12, 2, 12);
+            chip.setSingleLine(true);
+            boolean active = current == value;
+            chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
+            chip.setTextColor(active ? android.graphics.Color.parseColor("#1A0303")
+                    : android.graphics.Color.parseColor("#B0A4A4"));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMarginEnd(6);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    prefs.setMaxStorageMb(value);
+                    prefs.setAutoCleanAt(0L);
+                    buildStorageCap();
+                }
+            });
+            storageCapChips.addView(chip);
         }
     }
 

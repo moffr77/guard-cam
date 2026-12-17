@@ -178,6 +178,17 @@ public class Prefs {
     public int photoQuality() { return sp.getInt("photoQuality", 0); }
     public void setPhotoQuality(int v) { sp.edit().putInt("photoQuality", v < 0 ? 0 : (v > 2 ? 2 : v)).apply(); }
 
+    /** حد أقصى لحجم الأدلة بالميجا (٠ = مش محدود). */
+    public int maxStorageMb() { return sp.getInt("maxStorageMb", 0); }
+    public void setMaxStorageMb(int v) { sp.edit().putInt("maxStorageMb", Math.max(0, v)).apply(); }
+
+    /** تنظيف تلقائي: يمسح الأقدم من كام يوم (٠ = مقفول). */
+    public int autoCleanDays() { return sp.getInt("autoCleanDays", 0); }
+    public long autoCleanAt() { return sp.getLong("autoCleanAt", 0L); }
+    public void setAutoCleanAt(long v) { sp.edit().putLong("autoCleanAt", v).apply(); }
+
+    public void setAutoCleanDays(int v) { sp.edit().putInt("autoCleanDays", Math.max(0, Math.min(365, v))).apply(); }
+
     /** أقصى عدد صور أمامية لكل حدث: ١ إلى ٣. */
     public int maxPhotos() { return sp.getInt("maxPhotos", 1); }
     public void setMaxPhotos(int v) { sp.edit().putInt("maxPhotos", Math.max(1, Math.min(3, v))).apply(); }
