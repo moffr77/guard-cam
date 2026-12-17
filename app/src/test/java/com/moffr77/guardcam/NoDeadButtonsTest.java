@@ -94,6 +94,11 @@ public class NoDeadButtonsTest {
     }
 
     @Test
+    public void privacyHasNoDeadButtons() {
+        check("الخصوصية", Robolectric.buildActivity(PrivacyActivity.class).setup().get());
+    }
+
+    @Test
     public void galleryAndMapHaveNoDeadButtons() {
         check("المعرض", Robolectric.buildActivity(GalleryActivity.class).setup().get());
         check("الخريطة", Robolectric.buildActivity(MapActivity.class).setup().get());

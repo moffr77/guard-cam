@@ -333,6 +333,11 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        findViewById(R.id.btnPrivacy).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new android.content.Intent(SettingsActivity.this, PrivacyActivity.class));
+            }
+        });
         findViewById(R.id.btnClearAll).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 AttemptStore.clear(SettingsActivity.this);

@@ -107,6 +107,11 @@
             android:screenOrientation="portrait" />
 
         <activity
+            android:name=".PrivacyActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
             android:name=".AboutActivity"
             android:exported="false"
             android:screenOrientation="portrait"

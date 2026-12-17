@@ -323,6 +323,12 @@ public class ScreenshotTest {
     }
 
     @Test
+    public void renderPrivacyScreen() throws Exception {
+        Activity a = Robolectric.buildActivity(PrivacyActivity.class).setup().get();
+        shoot(a, "privacy");
+    }
+
+    @Test
     public void renderNotificationsScreen() throws Exception {
         seedAttempt(seedPhoto("seed-notif.jpg", 0xFFFF2E3F));
         Activity a = Robolectric.buildActivity(NotificationsActivity.class).setup().get();
