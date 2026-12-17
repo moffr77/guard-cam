@@ -178,6 +178,10 @@ public class Prefs {
     public int photoQuality() { return sp.getInt("photoQuality", 0); }
     public void setPhotoQuality(int v) { sp.edit().putInt("photoQuality", v < 0 ? 0 : (v > 2 ? 2 : v)).apply(); }
 
+    /** فترة التقرير الأمني بالأيام (٠ = كل الوقت). */
+    public int reportDays() { return sp.getInt("reportDays", 0); }
+    public void setReportDays(int v) { sp.edit().putInt("reportDays", Math.max(0, v)).apply(); }
+
     /** حد أقصى لحجم الأدلة بالميجا (٠ = مش محدود). */
     public int maxStorageMb() { return sp.getInt("maxStorageMb", 0); }
     public void setMaxStorageMb(int v) { sp.edit().putInt("maxStorageMb", Math.max(0, v)).apply(); }

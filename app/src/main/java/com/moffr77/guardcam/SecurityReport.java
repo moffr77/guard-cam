@@ -10,6 +10,28 @@ public final class SecurityReport {
 
     private SecurityReport() { }
 
+    /** أسماء الفترات: ٠ = كل الوقت، وإلا عدد أيام. */
+    public static String periodLabel(int days) {
+        if (days <= 0) return "كل الوقت";
+        if (days == 1) return "آخر يوم";
+        if (days == 7) return "آخر أسبوع";
+        if (days == 30) return "آخر شهر";
+        return "آخر " + Util.ar(days) + " يوم";
+    }
+
+    /** نفس التقرير بس لفترة محددة (٠ = كل الوقت). */
+    public static String build(List<Attempt> list, long now, int days) {
+        if (days <= 0) return build(list, now);
+        java.util.List<Attempt> filtered = new java.util.ArrayList<Attempt>();
+        long cutoff = now - days * 24L * 60L * 60L * 1000L;
+        if (list != null) {
+            for (Attempt a : list) if (a != null && a.ts >= cutoff) filtered.add(a);
+        }
+        String body = build(filtered, now);
+        return body.replaceFirst("تقرير أمني — كاشف اللصوص\n",
+                "تقرير أمني — كاشف اللصوص\nالفترة: " + periodLabel(days) + "\n");
+    }
+
     public static String build(List<Attempt> list, long now) {
         StringBuilder sb = new StringBuilder();
         SimpleDateFormat day = new SimpleDateFormat("dd/MM/yyyy HH:mm", Util.AR_LOCALE);

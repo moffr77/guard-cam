@@ -118,6 +118,7 @@ public class NotificationsActivity extends Activity {
 
         filter = new Prefs(this).notifFilter();
         buildFilters();
+        buildReportPeriods();
         rebuild();
 
         findViewById(R.id.btnNotifBack).setOnClickListener(new View.OnClickListener() {
@@ -176,7 +177,7 @@ public class NotificationsActivity extends Activity {
     /** تصدير تقرير أمني من السجل الحالي. */
     private void shareReport() {
         try {
-            String text = SecurityReport.build(AttemptStore.load(this), System.currentTimeMillis());
+            String text = SecurityReport.build(AttemptStore.load(this), System.currentTimeMillis(), new Prefs(this).reportDays());
             Intent i = new Intent(Intent.ACTION_SEND);
             i.setType("text/plain");
             i.putExtra(Intent.EXTRA_SUBJECT, "تقرير أمني — كاشف اللصوص");
@@ -238,6 +239,39 @@ public class NotificationsActivity extends Activity {
             }
         });
         sortBox.addView(sort);
+    }
+
+    /** فترة التقرير: كل الوقت / آخر يوم / أسبوع / شهر. */
+    private void buildReportPeriods() {
+        LinearLayout box = (LinearLayout) findViewById(R.id.reportPeriodChips);
+        if (box == null) return;
+        box.removeAllViews();
+        final Prefs p = new Prefs(this);
+        final int[] values = new int[] { 0, 1, 7, 30 };
+        int current = p.reportDays();
+        int dp = (int) getResources().getDisplayMetrics().density;
+        for (int i = 0; i < values.length; i++) {
+            final int days = values[i];
+            TextView chip = new TextView(this);
+            chip.setText(SecurityReport.periodLabel(days));
+            chip.setTextSize(12);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(20, 10, 20, 10);
+            boolean active = current == days;
+            chip.setBackgroundResource(active ? R.drawable.chip_on : R.drawable.chip_off);
+            chip.setTextColor(active ? Color.parseColor("#1A0303") : Color.parseColor("#B0A4A4"));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(6 * dp);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    p.setReportDays(days);
+                    buildReportPeriods();
+                }
+            });
+            box.addView(chip);
+        }
     }
 
     private void rebuild() {
