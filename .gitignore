@@ -8,3 +8,4 @@ keystore/
 .cf_token
 .resend_key
 .gh_token
+.wrangler/

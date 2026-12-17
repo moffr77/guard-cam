@@ -13,6 +13,128 @@ const DAILY_VIDEO_CAP = 60;
 const MAX_BODY_BYTES = 12 * 1024 * 1024;
 const DEFAULT_ALLOWED = ""; // فاضي = مفيش قايمة صارمة (الأمان بيجي من حدود الإرسال)
 
+/* ===================== الأجهزة الموثوقة =====================
+ * كل اللي بيتخزن: معرّفين اتنين للأجهزة + وقت الربط. مفيش صور ولا أدلة ولا
+ * أي بيانات عن صاحب الجهاز التاني.
+ * - كود ٦ أرقام، صلاحية ١٠ دقايق، استخدام واحد بس.
+ * - ٥ محاولات دخول غلط كحد أقصى لكل جهاز كل ١٠ دقايق.
+ * - أقصى ٥ أجهزة مرتبطة لكل جهاز.
+ */
+const PAIR_TTL_DEFAULT = 600;    // ١٠ دقايق
+const pairTtl = (env) => {
+  const v = parseInt((env && env.PAIR_TTL) || "", 10);
+  return Number.isFinite(v) && v >= 1 ? v : PAIR_TTL_DEFAULT;
+};
+const PAIR_MAX_TRIES = 5;
+const PAIR_MAX_DEVICES = 5;
+
+function sixDigits() {
+  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+  return String(n).padStart(6, "0");
+}
+
+function cleanToken(v) {
+  const t = String(v || "").trim();
+  if (t.length < 8 || t.length > 128) return "";
+  return t;
+}
+
+async function pairNew(request, env) {
+  if (!env.VIDEOS) return json({ ok: false, error: "kv missing" }, 500);
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ ok: false, error: "bad json" }, 400); }
+  const token = cleanToken(body.token);
+  if (!token) return json({ ok: false, error: "token required" }, 400);
+  // حد أقصى للأكواد: ٥ في الساعة لكل جهاز
+  const rlKey = `pair:rl:${token}`;
+  const made = parseInt((await env.VIDEOS.get(rlKey)) || "0", 10) || 0;
+  if (made >= PAIR_MAX_TRIES) return json({ ok: false, error: "too many codes" }, 429);
+  await env.VIDEOS.put(rlKey, String(made + 1), { expirationTtl: 3600 });
+
+  let code = sixDigits();
+  for (let i = 0; i < 5; i++) {
+    const exists = await env.VIDEOS.get(`pair:code:${code}`);
+    if (!exists) break;
+    code = sixDigits();
+  }
+  await env.VIDEOS.put(`pair:code:${code}`, JSON.stringify({ a: token, ts: Date.now() }),
+    { expirationTtl: pairTtl(env) });
+  return json({ ok: true, code: code, expiresIn: pairTtl(env) }, 200);
+}
+
+async function pairJoin(request, env) {
+  if (!env.VIDEOS) return json({ ok: false, error: "kv missing" }, 500);
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ ok: false, error: "bad json" }, 400); }
+  const token = cleanToken(body.token);
+  const code = String(body.code || "").replace(/\D/g, "");
+  if (!token) return json({ ok: false, error: "token required" }, 400);
+  if (code.length !== 6) return json({ ok: false, error: "bad code" }, 400);
+
+  const triesKey = `pair:tries:${token}`;
+  const tries = parseInt((await env.VIDEOS.get(triesKey)) || "0", 10) || 0;
+  if (tries >= PAIR_MAX_TRIES) return json({ ok: false, error: "too many attempts" }, 429);
+
+  const raw = await env.VIDEOS.get(`pair:code:${code}`);
+  if (!raw) {
+    await env.VIDEOS.put(triesKey, String(tries + 1), { expirationTtl: pairTtl(env) });
+    return json({ ok: false, error: "code expired or used", left: PAIR_MAX_TRIES - tries - 1 }, 404);
+  }
+  let rec;
+  try { rec = JSON.parse(raw); } catch (e) { rec = null; }
+  if (!rec || !rec.a) return json({ ok: false, error: "code expired or used" }, 404);
+  if (rec.a === token) return json({ ok: false, error: "same device" }, 400);
+
+  const other = rec.a;
+  const mine = await readLinks(env, token);
+  const theirs = await readLinks(env, other);
+  if (mine.length >= PAIR_MAX_DEVICES || theirs.length >= PAIR_MAX_DEVICES) {
+    return json({ ok: false, error: "device limit" }, 409);
+  }
+  if (!mine.some((d) => d.id === other)) mine.push({ id: other, ts: Date.now() });
+  if (!theirs.some((d) => d.id === token)) theirs.push({ id: token, ts: Date.now() });
+  await writeLinks(env, token, mine);
+  await writeLinks(env, other, theirs);
+
+  await env.VIDEOS.delete(`pair:code:${code}`);   // استخدام واحد
+  await env.VIDEOS.delete(triesKey);
+  return json({ ok: true, devices: mine.length }, 200);
+}
+
+async function readLinks(env, token) {
+  try {
+    const raw = await env.VIDEOS.get(`pair:link:${token}`);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter((d) => d && typeof d.id === "string").slice(0, PAIR_MAX_DEVICES) : [];
+  } catch (e) { return []; }
+}
+
+async function writeLinks(env, token, list) {
+  await env.VIDEOS.put(`pair:link:${token}`, JSON.stringify(list.slice(0, PAIR_MAX_DEVICES)));
+}
+
+async function pairList(request, env) {
+  if (!env.VIDEOS) return json({ ok: false, error: "kv missing" }, 500);
+  const token = cleanToken(new URL(request.url).searchParams.get("token"));
+  if (!token) return json({ ok: false, error: "token required" }, 400);
+  const list = await readLinks(env, token);
+  return json({ ok: true, devices: list.map((d) => ({ id: d.id, ts: d.ts })) }, 200);
+}
+
+async function pairRemove(request, env) {
+  if (!env.VIDEOS) return json({ ok: false, error: "kv missing" }, 500);
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ ok: false, error: "bad json" }, 400); }
+  const token = cleanToken(body.token);
+  const id = cleanToken(body.id);
+  if (!token || !id) return json({ ok: false, error: "token and id required" }, 400);
+  const mine = (await readLinks(env, token)).filter((d) => d.id !== id);
+  const theirs = (await readLinks(env, id)).filter((d) => d.id !== token);
+  await writeLinks(env, token, mine);
+  await writeLinks(env, id, theirs);
+  return json({ ok: true, devices: mine.length }, 200);
+}
+
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
@@ -43,6 +165,18 @@ export default {
     }
     if (request.method === "GET" && path === "/whoami") {
       return whoami(request, env);
+    }
+    if (request.method === "POST" && path === "/pair/new") {
+      return pairNew(request, env);
+    }
+    if (request.method === "POST" && path === "/pair/join") {
+      return pairJoin(request, env);
+    }
+    if (request.method === "GET" && path === "/pair/list") {
+      return pairList(request, env);
+    }
+    if (request.method === "POST" && path === "/pair/remove") {
+      return pairRemove(request, env);
     }
     if (request.method === "GET") return json({ ok: true, service: "kashef-ellosoos-mail", v: "token-3", path: path }, 200);
     if (request.method !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
@@ -545,4 +679,5 @@ function randomId() {
   crypto.getRandomValues(buf);
   for (let i = 0; i < buf.length; i++) s += chars[buf[i] % chars.length];
   return s;
+
 }

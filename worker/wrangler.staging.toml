@@ -1,0 +1,9 @@
+name = "guardcam-pair-staging"
+main = "src/index.js"
+account_id = "eb3de8e6d4e09e6f9496a7aa8815eae2"
+compatibility_date = "2026-12-01"
+
+# staging منفصل تمامًا: KV خاص بيه، ومفيش مفاتيح إرسال بريد
+[[kv_namespaces]]
+binding = "VIDEOS"
+id = "50a91ad08a2f4f759e32316d6cea33dc"
