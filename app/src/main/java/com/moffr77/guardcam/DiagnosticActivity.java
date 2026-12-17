@@ -47,6 +47,7 @@ public class DiagnosticActivity extends Activity {
     private File lastPhoto = null;
 
     private static class Row {
+        String title;
         TextView mark;
         TextView detail;
         Boolean state;
@@ -132,6 +133,7 @@ public class DiagnosticActivity extends Activity {
 
         box.addView(card);
         Row r = new Row();
+        r.title = title;
         r.mark = mark;
         r.detail = d;
         r.state = state;
@@ -149,20 +151,24 @@ public class DiagnosticActivity extends Activity {
         } else if (state) {
             r.mark.setText("تمام");
             r.mark.setTextColor(0xFF3FB950);
-        } else {
+        } else if (isBlocking(r)) {
             r.mark.setText("محتاج ضبط");
             r.mark.setTextColor(0xFFE05353);
+        } else {
+            r.mark.setText("مستحسن");
+            r.mark.setTextColor(0xFFD4AF37);
         }
         recount();
     }
 
     private void recount() {
-        int ok = 0, bad = 0;
+        int ok = 0, bad = 0, soft = 0;
         for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
             if (r.state == null) continue;
             if (r.state) ok++;
-            else bad++;
+            else if (isBlocking(r)) bad++;
+            else soft++;
         }
         if (bad == 0) {
             summary.setText("كل الفحوصات سليمة (" + Util.ar(ok) + " فحص)");
@@ -170,7 +176,17 @@ public class DiagnosticActivity extends Activity {
         } else {
             summary.setText("فيه " + Util.ar(bad) + " بنود محتاجة ضبط من أصل " + Util.ar(ok + bad));
             summary.setTextColor(0xFFE05353);
+            if (soft > 0) summary.setText(summary.getText() + "\nو" + Util.ar(soft)
+                    + (soft == 1 ? " بند مستحسن" : " بنود مستحسنة") + " مش هتمنع الحماية من الشغل");
         }
+    }
+
+    /** البند اللي بيوقف الحماية فعلاً (صلاحية أو خدمة أساسية) — الباقي مستحسن. */
+    private boolean isBlocking(Row r) {
+        if (r == null || r.title == null) return false;
+        String t = r.title;
+        return t.contains("صلاحية") || t.contains("خدمة الحماية") || t.contains("الإنترنت")
+                || t.contains("خادم الإرسال") || t.contains("توكن");
     }
 
     private boolean has(String perm) {
