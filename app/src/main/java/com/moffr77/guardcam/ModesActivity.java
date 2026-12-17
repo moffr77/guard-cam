@@ -42,7 +42,7 @@ public class ModesActivity extends Activity {
     /** صف لكل يوم: شارة واحدة بتقلب مفيش → أساسي → مشدّد → موفّر. */
     private void renderSchedule() {
         scheduleRows.removeAllViews();
-        scheduleNote.setText("دوس على الشارة بدل الحالة. الأيام اللي مش متظبطة بتشتغل على الأساسي.");
+        scheduleNote.setText("دوس على الشارة لتغيير حالة اليوم. الأيام اللي مش متظبطة بتشتغل على الأساسي.");
 
         for (int d = 0; d < 7; d++) {
             final int day = d;
@@ -62,7 +62,8 @@ public class ModesActivity extends Activity {
             top.setGravity(Gravity.CENTER_VERTICAL);
 
             TextView name = new TextView(this);
-            name.setText(Schedule.DAYS[day]);
+            boolean isToday = day == Schedule.dayIndex(java.util.Calendar.getInstance());
+            name.setText(isToday ? Schedule.DAYS[day] + " · النهارده" : Schedule.DAYS[day]);
             name.setTextSize(15);
             name.setTextColor(0xFFF2EDEA);
             name.setTypeface(name.getTypeface(), android.graphics.Typeface.BOLD);
@@ -111,17 +112,6 @@ public class ModesActivity extends Activity {
                 card.addView(times);
             }
 
-            if (day == Schedule.dayIndex(java.util.Calendar.getInstance())) {
-                TextView hint = new TextView(this);
-                hint.setTextSize(11);
-                hint.setTextColor(0xFFD4AF37);
-                hint.setText("النهارده");
-                LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                hlp.topMargin = (int) (6 * getResources().getDisplayMetrics().density);
-                hint.setLayoutParams(hlp);
-                card.addView(hint);
-            }
             scheduleRows.addView(card);
         }
     }

@@ -186,6 +186,12 @@ public class ScreenshotTest {
     }
 
     @Test
+    public void renderHelpCenter() throws Exception {
+        Activity a = Robolectric.buildActivity(HelpActivity.class).setup().get();
+        shoot(a, "help");
+    }
+
+    @Test
     public void renderModesScreen() throws Exception {
         Activity a = Robolectric.buildActivity(ModesActivity.class).setup().get();
         shoot(a, "modes");
