@@ -74,28 +74,41 @@ public class Batch99Test {
         ViewGroup rows = a.findViewById(R.id.healthRows);
         assertNotNull(rows);
         assertEquals("أربع بطاقات حالة", 4, rows.getChildCount());
+        int buttons = 0;
         for (int i = 0; i < rows.getChildCount(); i++) {
             ViewGroup card = (ViewGroup) rows.getChildAt(i);
-            Button b = null;
+            assertTrue("كل بطاقة ليها عنوان وشرح", card.getChildCount() >= 2);
             for (int j = 0; j < card.getChildCount(); j++) {
-                if (card.getChildAt(j) instanceof Button) b = (Button) card.getChildAt(j);
+                if (card.getChildAt(j) instanceof Button) {
+                    buttons++;
+                    assertTrue("الزر مش مربوط", card.getChildAt(j).hasOnClickListeners());
+                }
             }
-            assertNotNull("كل بطاقة ليها زر", b);
-            assertTrue("الزر مش مربوط", b.hasOnClickListeners());
         }
+        assertEquals("زرارين حقيقيين: شغّل الحرس الآن + جرّب التنبيهات", 2, buttons);
         TextView summary = a.findViewById(R.id.txtHealthSummary);
         assertNotNull(summary.getText());
         assertTrue(summary.getText().length() > 5);
     }
 
-    @Test public void testButtonPostsARealNotification() {
+    @Test public void singleTestButtonPostsARealNotification() {
         Activity a = Robolectric.buildActivity(HealthActivity.class).setup().get();
         ViewGroup rows = a.findViewById(R.id.healthRows);
-        // أول بطاقة = مساحة التخزين، زرارها «جرّب تنبيه المساحة»
-        ViewGroup card = (ViewGroup) rows.getChildAt(0);
-        Button b = (Button) card.getChildAt(card.getChildCount() - 1);
-        assertTrue(b.getText().toString().contains("جرّب"));
-        b.performClick();
+        // زرار تجربة واحد بس في الشاشة كلها، وتحت آخر بطاقة
+        int tests = 0;
+        Button last = null;
+        for (int i = 0; i < rows.getChildCount(); i++) {
+            ViewGroup card = (ViewGroup) rows.getChildAt(i);
+            for (int j = 0; j < card.getChildCount(); j++) {
+                if (card.getChildAt(j) instanceof Button) {
+                    Button b = (Button) card.getChildAt(j);
+                    if (b.getText().toString().contains("جرّب")) { tests++; last = b; }
+                }
+            }
+        }
+        assertEquals("زرار تجربة واحد بس", 1, tests);
+        assertNotNull(last);
+        last.performClick();
         ShadowNotificationManager nm = Shadows.shadowOf(
                 (NotificationManager) a.getSystemService(Context.NOTIFICATION_SERVICE));
         assertNotNull("التنبيه التجريبي لازم يوصل", nm.getNotification(Health.ID_STORAGE));
@@ -144,10 +157,14 @@ public class Batch99Test {
             if (s.indexOf('\u2014') >= 0 || s.indexOf('\u2013') >= 0) {
                 bad.append('[').append(screen).append(": شرطة] ").append(s).append(' ');
             }
-            // الروابط مستثناة: عنوان السيرفر لازم يفضل زي ما هو
-            if (s.indexOf("://") < 0) {
-                for (int i = 0; i < s.length(); i++) {
-                    char ch = s.charAt(i);
+            // الروابط وأسماء العلامات مستثناة
+            String cleaned = s;
+            for (String brand : new String[] { "GitHub", "Android", "WhatsApp" }) {
+                cleaned = cleaned.replace(brand, "");
+            }
+            if (cleaned.indexOf("://") < 0) {
+                for (int i = 0; i < cleaned.length(); i++) {
+                    char ch = cleaned.charAt(i);
                     if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) {
                         bad.append('[').append(screen).append(": لاتيني] ").append(s).append(' ');
                         break;

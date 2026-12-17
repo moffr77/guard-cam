@@ -151,11 +151,12 @@ public class BioRenderTest {
         p.setUpdateAt(System.currentTimeMillis() - 2 * 3600000L);
         Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
         View btn = a.findViewById(R.id.btnCheckUpdate);
-        Bitmap full = draw(a, 16000);
+        Bitmap full = draw(a, 20000);
+        int h = 480;
         int y0 = btn == null ? 0 : Math.max(0, offsetTop(btn) - 40);
-        y0 = Math.min(y0, Math.max(0, full.getHeight() - 2));
-        int h = btn == null ? 400 : Math.min(full.getHeight() - y0, btn.getHeight() + 160);
-        save(Bitmap.createBitmap(full, 0, y0, 1080, Math.max(1, h)), "settings-update-state");
+        // لو الزر تحت آخر الشاشة، بنسحب المنطقة لفوق بدل ما نقطع صورة فاضية
+        y0 = Math.min(y0, Math.max(0, full.getHeight() - h));
+        save(Bitmap.createBitmap(full, 0, y0, 1080, Math.min(h, full.getHeight())), "settings-update-state");
         p.setUpdate("", "");
         p.setUpdateAt(0L);
     }

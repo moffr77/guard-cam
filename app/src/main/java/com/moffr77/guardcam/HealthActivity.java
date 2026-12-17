@@ -51,14 +51,6 @@ public class HealthActivity extends Activity {
                 !low,
                 low ? "المساحة قرّبت تخلص، التطبيق مش هيقدر يحفظ أدلة جديدة"
                         : "فيه مساحة كافية لحفظ الأدلة");
-        Button testStorage = action(storageRow, "جرّب تنبيه المساحة");
-        testStorage.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                Health.post(HealthActivity.this, Health.ID_STORAGE, "مساحة التخزين قرّبت تخلص",
-                        "ده تنبيه تجريبي، المساحة الفاضية " + Health.storageText(Health.freeBytes(HealthActivity.this)),
-                        HealthActivity.class);
-            }
-        });
 
         // ٢) خدمة الحماية
         boolean running = Watchdog.isRunning(this);
@@ -86,34 +78,34 @@ public class HealthActivity extends Activity {
         String when = errAt > 0 ? fmt.format(new java.util.Date(errAt)) : "لسه محصلش";
         LinearLayout saveRow = row("آخر حفظ للأدلة",
                 when,
-                okSave,
+                okSave ? 0xFFB3A3A7 : 0xFFB3A3A7,
                 okSave
                         ? "كل المحاولات الأخيرة اتحفظت على الجهاز"
-                        : "آخر محاولة " + when + "، فشلت لأن " + err);
-        Button testSave = action(saveRow, "جرّب تنبيه فشل الحفظ");
-        testSave.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                Health.post(HealthActivity.this, Health.ID_SAVE, "دليل ماتحفظش",
-                        "ده تنبيه تجريبي، كده هيوصلك لو حصلت مشكلة حقيقية", HealthActivity.class);
-            }
-        });
+                        : "فشلت لأن " + err);
 
         // ٤) تنبيه تجريبي لتوقف الخدمة
         LinearLayout stopRow = row("تنبيه توقف الخدمة",
                 "بيتبعت لو النظام وقّف خدمة الحماية",
                 true,
                 "لما الخدمة تتوقف، التطبيق بيشغّلها تاني وبيبعتلك تنبيه");
-        Button testStop = action(stopRow, "جرّب التنبيه");
-        testStop.setOnClickListener(new View.OnClickListener() {
+        // زرار تجربة واحد لكل التنبيهات: نفس القناة ونفس المسار
+        Button test = action(stopRow, "جرّب التنبيهات");
+        test.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                Health.post(HealthActivity.this, Health.ID_SERVICE, "خدمة الحماية كانت واقفة",
-                        "ده تنبيه تجريبي، الخدمة الحقيقية شغالة", HealthActivity.class);
+                Health.post(HealthActivity.this, Health.ID_STORAGE, "مساحة التخزين قرّبت تخلص",
+                        "ده تنبيه تجريبي، المساحة الفاضية " + Health.storageText(Health.freeBytes(HealthActivity.this)),
+                        HealthActivity.class);
             }
         });
     }
 
     /** صف حالة: عنوان + قيمة + شرح + زر واحد. */
     private LinearLayout row(String title, String value, boolean good, String note) {
+        return row(title, value, good ? 0xFF3FB950 : 0xFFE05353, note);
+    }
+
+    /** نفس الصف بلون صريح للقيمة (التاريخ مش حالة نجاح ولا فشل). */
+    private LinearLayout row(String title, String value, int valueColor, String note) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackgroundResource(R.drawable.card);
@@ -138,7 +130,7 @@ public class HealthActivity extends Activity {
         TextView mark = new TextView(this);
         mark.setText(value);
         mark.setTextSize(12);
-        mark.setTextColor(good ? 0xFF3FB950 : 0xFFE05353);
+        mark.setTextColor(valueColor);
         top.addView(mark);
         card.addView(top);
 

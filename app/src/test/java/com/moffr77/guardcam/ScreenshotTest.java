@@ -187,6 +187,21 @@ public class ScreenshotTest {
 
     /** المعرض مع البحث والترتيب وشريط التحديد ظاهر. */
     @Test
+    public void renderBackupScreen() throws Exception {
+        File media = seedPhoto("seed-backup.jpg", 0xFFFF2E3F);
+        seedAttempt(media);
+        Backup.create(RuntimeEnvironment.getApplication());
+        Activity a = Robolectric.buildActivity(BackupActivity.class).setup().get();
+        shoot(a, "backup");
+    }
+
+    @Test
+    public void renderBackupEmpty() throws Exception {
+        Activity a = Robolectric.buildActivity(BackupActivity.class).setup().get();
+        shoot(a, "backup-empty");
+    }
+
+    @Test
     public void renderHealthScreen() throws Exception {
         Prefs p = new Prefs(RuntimeEnvironment.getApplication());
         p.setEnabled(true);

@@ -32,9 +32,16 @@ public final class Backup {
     public static File create(Context c, String password) throws Exception {
         boolean enc = password != null && password.length() > 0;
         List<Attempt> list = AttemptStore.load(c);
-        String stamp = new SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(new Date());
-        File out = new File(Store.attemptsDir(c),
-                "guardcam-backup-" + stamp + (enc ? BackupCrypto.EXT : ".zip"));
+        String stamp = new SimpleDateFormat("yyyy-MM-dd-HHmmss", Locale.US).format(new Date());
+        File dir0 = Store.attemptsDir(c);
+        String ext = enc ? BackupCrypto.EXT : ".zip";
+        File out = new File(dir0, "guardcam-backup-" + stamp + ext);
+        // نسختين في نفس الثانية: مانكتبش فوق بعض
+        int n = 2;
+        while (out.exists()) {
+            out = new File(dir0, "guardcam-backup-" + stamp + "-" + n + ext);
+            n++;
+        }
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         FileOutputStream target = enc ? null : new FileOutputStream(out);
         java.io.OutputStream sink = enc ? (java.io.OutputStream) buffer : target;
