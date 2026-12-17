@@ -179,6 +179,24 @@ public class DetailActivity extends Activity {
                     }).start();
                 }
             });
+            Button btnShareLoc = (Button) findViewById(R.id.btnShareLoc);
+            if (btnShareLoc != null) {
+                btnShareLoc.setVisibility(View.VISIBLE);
+                btnShareLoc.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        try {
+                            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                            i.setType("text/plain");
+                            i.putExtra(android.content.Intent.EXTRA_SUBJECT, "موقع محاولة فتح");
+                            i.putExtra(android.content.Intent.EXTRA_TEXT, ShareText.location(attempt));
+                            startActivity(android.content.Intent.createChooser(i, "ابعت الموقع"));
+                        } catch (Throwable t) {
+                            android.widget.Toast.makeText(DetailActivity.this,
+                                    "مش قادر أفتح المشاركة دلوقتي", android.widget.Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
+            }
             btnMap.setEnabled(true);
             btnMap.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
