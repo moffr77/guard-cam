@@ -177,11 +177,21 @@ public class NotificationsActivity extends Activity {
     /** تصدير تقرير أمني من السجل الحالي. */
     private void shareReport() {
         try {
-            String text = SecurityReport.build(AttemptStore.load(this), System.currentTimeMillis(), new Prefs(this).reportDays());
+            java.util.List<Attempt> list = AttemptStore.load(this);
+            long now = System.currentTimeMillis();
+            int days = new Prefs(this).reportDays();
+            String text = SecurityReport.build(list, now, days);
             Intent i = new Intent(Intent.ACTION_SEND);
-            i.setType("text/plain");
             i.putExtra(Intent.EXTRA_SUBJECT, "تقرير أمني — كاشف اللصوص");
             i.putExtra(Intent.EXTRA_TEXT, text);
+            try {
+                java.io.File pdf = ReportPdf.build(this, list, now, days);
+                i.setType("application/pdf");
+                i.putExtra(Intent.EXTRA_STREAM, MediaProvider.uriFor(pdf));
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Throwable t) {
+                i.setType("text/plain");   // لو الـPDF فشل لأي سبب، النص يكفي
+            }
             startActivity(Intent.createChooser(i, "ابعت التقرير"));
         } catch (Throwable t) {
             Toast.makeText(this, "مش قادر أجهّز التقرير دلوقتي", Toast.LENGTH_LONG).show();

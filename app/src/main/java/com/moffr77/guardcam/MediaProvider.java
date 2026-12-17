@@ -45,6 +45,7 @@ public class MediaProvider extends ContentProvider {
         if (n.endsWith(".mp4")) return "video/mp4";
         if (n.endsWith(".zip")) return "application/zip";
         if (n.endsWith(".csv")) return "text/csv";
+        if (n.endsWith(".pdf")) return "application/pdf";
         return "application/octet-stream";
     }
 

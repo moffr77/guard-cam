@@ -79,4 +79,17 @@ public class DomDumpTest {
         p.setFrontCamera(true);
         dump(Robolectric.buildActivity(SettingsActivity.class).setup().get(), "settings");
     }
+
+    @Test
+    public void dumpNotificationsWithPhoto() throws Exception {
+        Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        AttemptStore.clear(RuntimeEnvironment.getApplication());
+        Attempt a = new Attempt();
+        a.id = "dp1"; a.ts = 1765940400000L; a.type = "unlock"; a.status = "sent";
+        a.photoPath = "/tmp/x1.jpg"; a.photoBackPath = "/tmp/x2.jpg"; a.hasLoc = true; a.battery = 64;
+        AttemptStore.add(RuntimeEnvironment.getApplication(), a);
+        dump(Robolectric.buildActivity(NotificationsActivity.class).setup().get(), "notif-photo");
+        AttemptStore.clear(RuntimeEnvironment.getApplication());
+        p.setReportDays(0);
+    }
 }

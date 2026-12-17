@@ -80,6 +80,7 @@ public final class SecurityReport {
             sb.append("• ").append(e.getKey()).append(": ").append(Util.ar(e.getValue())).append('\n');
         }
 
+        sb.append(busiestHours(list, total, now));
         sb.append("\nآخر الأحداث:\n");
         int shown = 0;
         for (int i = 0; i < total && shown < 15; i++) {
@@ -94,6 +95,40 @@ public final class SecurityReport {
         }
         if (total > shown) sb.append("و").append(Util.ar(total - shown)).append(" حدث قبل كده.\n");
         sb.append("\nالتقرير ده من تطبيق كاشف اللصوص على الجهاز نفسه.\n");
+        return sb.toString();
+    }
+
+    /** أكتر الساعات اللي فيها محاولات — أعلى ٣ ساعات بالعدد. */
+    public static String busiestHours(List<Attempt> list, int total, long now) {
+        int[] hours = new int[24];
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        for (int i = 0; i < total; i++) {
+            Attempt a = list.get(i);
+            if (a == null) continue;
+            c.setTimeInMillis(a.ts);
+            int h = c.get(java.util.Calendar.HOUR_OF_DAY);
+            if (h >= 0 && h < 24) hours[h]++;
+        }
+        int[] top = new int[3];
+        int[] topCount = new int[3];
+        for (int h = 0; h < 24; h++) {
+            for (int k = 0; k < 3; k++) {
+                if (hours[h] > topCount[k]) {
+                    for (int m = 2; m > k; m--) { topCount[m] = topCount[m - 1]; top[m] = top[m - 1]; }
+                    topCount[k] = hours[h];
+                    top[k] = h;
+                    break;
+                }
+            }
+        }
+        if (topCount[0] == 0) return "";
+        StringBuilder sb = new StringBuilder();
+        sb.append("\nأكتر الساعات اللي فيها محاولات:\n");
+        for (int k = 0; k < 3; k++) {
+            if (topCount[k] == 0) continue;
+            sb.append("• ").append(Util.hourLabel(top[k])).append(" — ")
+              .append(Util.span(topCount[k], "حدث واحد", "حدثين", "أحداث", "حدث")).append('\n');
+        }
         return sb.toString();
     }
 }

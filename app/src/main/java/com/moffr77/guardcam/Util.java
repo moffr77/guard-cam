@@ -231,6 +231,13 @@ public final class Util {
 
     /** «قبل ٧ دقايق» / «قبل ٣ ساعات» — صياغة عربية قصيرة للوقت اللي فات. */
     /** صياغة عربية صحيحة للعدد: دقيقة، دقيقتين، ٣ دقايق، ١١ دقيقة. */
+    /** ساعة بنظام ١٢ مع ص/م وأرقام عربية: ٢:٠٠ ص */
+    public static String hourLabel(int hour24) {
+        int h = hour24 % 12;
+        if (h == 0) h = 12;
+        return ar(h) + ":\u0660\u0660 " + (hour24 < 12 ? "ص" : "م");
+    }
+
     public static String span(int n, String one, String two, String few, String many) {
         if (n == 1) return one;
         if (n == 2) return two;

@@ -305,6 +305,7 @@ public class ScreenshotTest {
         AttemptStore.clear(RuntimeEnvironment.getApplication());
     }
 
+    @Test
     public void renderNotificationsNoLocation() throws Exception {
         AttemptStore.clear(RuntimeEnvironment.getApplication());
         Attempt a = new Attempt();
@@ -321,6 +322,7 @@ public class ScreenshotTest {
         AttemptStore.clear(RuntimeEnvironment.getApplication());
     }
 
+    @Test
     public void renderNotificationsScreen() throws Exception {
         seedAttempt(seedPhoto("seed-notif.jpg", 0xFFFF2E3F));
         Activity a = Robolectric.buildActivity(NotificationsActivity.class).setup().get();
