@@ -1,6 +1,7 @@
 package com.moffr77.guardcam;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -164,24 +165,33 @@ public class Batch95Test {
         assertTrue(warn.getText().toString().contains("صوت"));
     }
 
-    @Test public void strictEnablesVideoButNeverAudio() {
+    @Test public void strictEnablesVideoAsOverlayWithoutTouchingSettings() {
         Prefs p = prefs();
+        p.setEnabled(true);
         p.setVideo(false);
         p.setAudio(false);
-        ProtectionModes.apply(p, ProtectionModes.STRICT);
-        assertTrue("المشدّد لازم يفعّل الفيديو", p.video());
-        assertTrue("ممنوع أي وضع يفعّل الصوت لوحده", !p.audio());
+        p.setModeManual(ProtectionModes.STRICT);
+        assertTrue("المشدّد لازم يفعّل الفيديو فعليًا", Rules.video(p));
+        assertFalse("إعداد المستخدم نفسه ممنوع يتغيّر", p.video());
+        assertFalse("ممنوع أي وضع يفعّل الصوت لوحده", p.audio());
+        // رجوع للأساسي: الفيديو يرجع لقيمة المستخدم الأصلية (مقفول)
+        p.setModeManual(ProtectionModes.BASIC);
+        assertFalse("أساسي = زي إعداداتك، مش بعد ما الأوضاع عبثت فيها", Rules.video(p));
+        assertFalse(p.video());
+        // والموفّر يقفل الفيديو حتى لو المستخدم شغّله
         p.setVideo(true);
-        ProtectionModes.apply(p, ProtectionModes.SAVER);
-        assertTrue(!p.video());
-        assertTrue(!p.audio());
+        p.setModeManual(ProtectionModes.SAVER);
+        assertFalse(Rules.video(p));
+        p.setModeManual(ProtectionModes.BASIC);
+        assertTrue("الفيديو يرجع زي ما المستخدم حبّه", Rules.video(p));
     }
 
     @Test public void modesTopLineSaysNoScheduleYet() {
         Activity act = Robolectric.buildActivity(ModesActivity.class).create().start().resume().get();
         TextView now = act.findViewById(R.id.txtModeNow);
         assertTrue(now.getText().toString().contains("مفيش جدولة لسه"));
-        assertTrue(!now.getText().toString().contains("حسب الجدولة —"));
+        TextView chip = (TextView) ((ViewGroup) act.findViewById(R.id.modeSourceChips)).getChildAt(0);
+        assertEquals("تلقائي", chip.getText().toString());
     }
 
     @Test public void diagnosticCountsSimAndDeviceAdminAsSoft() {

@@ -412,7 +412,7 @@ public class NotificationsActivity extends Activity {
     /** وصف الوضع الشغال زي ما بيظهر في التقرير. */
     private String modeText(Prefs p) {
         int m = ProtectionModes.active(p);
-        String src = ProtectionModes.source(p);
+        String src = Schedule.statusText(p, System.currentTimeMillis());
         if (m == ProtectionModes.STRICT) return "الوضع: مشدّد (" + src + ") — صور أمامية وخلفية ولحد ٣ صور";
         if (m == ProtectionModes.SAVER) return "الوضع: موفّر (" + src + ") — بدون فيديو ولا صوت، جودة أقل، موقع تقريبي";
         return "الوضع: أساسي (" + src + ")";

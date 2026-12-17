@@ -191,6 +191,43 @@ public class ScreenshotTest {
         shoot(a, "modes");
     }
 
+    /** شاشة الجدولة متظبطة على يومين مختلفين + إثبات إن الوضع بيتغيّر عبر نص الليل. */
+    @Test
+    public void renderModesSchedule() throws Exception {
+        Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        // السبت: مشدّد ١٠ م → ٦ ص (بيعدّي نص الليل)
+        p.setSchMode(0, ProtectionModes.STRICT);
+        p.setSchStart(0, 22 * 60);
+        p.setSchEnd(0, 6 * 60);
+        // الأحد: موفّر ٦ ص → ٨ ص
+        p.setSchMode(1, ProtectionModes.SAVER);
+        p.setSchStart(1, 6 * 60);
+        p.setSchEnd(1, 8 * 60);
+        // النهارده: أساسي من ٨ ص لـ ٨ م عشان سطر الحالة يبان شغال
+        int today = Schedule.dayIndex(java.util.Calendar.getInstance());
+        p.setSchMode(today, ProtectionModes.BASIC);
+        p.setSchStart(today, 8 * 60);
+        p.setSchEnd(today, 20 * 60);
+
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.set(java.util.Calendar.HOUR_OF_DAY, 23); c.set(java.util.Calendar.MINUTE, 30);
+        while (Schedule.dayIndex(c) != 0) c.add(java.util.Calendar.DAY_OF_MONTH, 1);
+        long satLate = c.getTimeInMillis();
+        c.add(java.util.Calendar.HOUR_OF_DAY, 6);      // ٥:٣٠ ص الأحد
+        long sunEarly = c.getTimeInMillis();
+        c.add(java.util.Calendar.HOUR_OF_DAY, 2);      // ٧:٣٠ ص الأحد
+        long sunMorning = c.getTimeInMillis();
+        System.out.println("SCHED sat23:30=" + ProtectionModes.label(ProtectionModes.active(p, satLate))
+                + " sun05:30=" + ProtectionModes.label(ProtectionModes.active(p, sunEarly))
+                + " sun07:30=" + ProtectionModes.label(ProtectionModes.active(p, sunMorning))
+                + " sun12:00=" + ProtectionModes.label(ProtectionModes.active(p, sunMorning + 4L * 3600L * 1000L)));
+
+        Activity a = Robolectric.buildActivity(ModesActivity.class).setup().get();
+        shoot(a, "modes-schedule");
+
+        for (int d = 0; d < 7; d++) p.setSchMode(d, Schedule.NONE);
+    }
+
     @Test
     public void renderDiagnosticScreen() throws Exception {
         Activity a = Robolectric.buildActivity(DiagnosticActivity.class).setup().get();

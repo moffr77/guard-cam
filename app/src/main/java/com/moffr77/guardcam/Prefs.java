@@ -183,6 +183,14 @@ public class Prefs {
     public void setAudio(boolean v) { sp.edit().putBoolean("audio", v).apply(); }
 
     /** تصوير الكاميرا الأمامية وقت الحدث. */
+    // الجدولة الأسبوعية: لكل يوم وضع (-١ = مفيش) وفترة بالدقايق من نص الليل.
+    public int schMode(int day) { return sp.getInt("sch" + day + "mode", -1); }
+    public void setSchMode(int day, int v) { sp.edit().putInt("sch" + day + "mode", v).apply(); }
+    public int schStart(int day) { return sp.getInt("sch" + day + "start", 22 * 60); }
+    public void setSchStart(int day, int v) { sp.edit().putInt("sch" + day + "start", ((v % 1440) + 1440) % 1440).apply(); }
+    public int schEnd(int day) { return sp.getInt("sch" + day + "end", 6 * 60); }
+    public void setSchEnd(int day, int v) { sp.edit().putInt("sch" + day + "end", ((v % 1440) + 1440) % 1440).apply(); }
+
     public int photoQuality() { return sp.getInt("photoQuality", 0); }
     public void setPhotoQuality(int v) { sp.edit().putInt("photoQuality", v < 0 ? 0 : (v > 2 ? 2 : v)).apply(); }
 

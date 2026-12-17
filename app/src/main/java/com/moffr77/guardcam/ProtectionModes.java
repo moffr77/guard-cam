@@ -53,11 +53,16 @@ public final class ProtectionModes {
         return c;
     }
 
-    /** الوضع الشغال دلوقتي: يدوي لو المستخدم اختار، وإلا الأساسي (الجدولة في تحديث لاحق). */
+    /** الوضع الشغال دلوقتي: يدوي لو المستخدم اختار، وإلا الجدولة، وإلا الأساسي. */
     public static int active(Prefs p) {
+        return active(p, System.currentTimeMillis());
+    }
+
+    public static int active(Prefs p, long now) {
         int manual = p.modeManual();
         if (manual >= 0) return manual;
-        return BASIC;
+        int sch = Schedule.modeAt(p, now);
+        return sch >= 0 ? sch : BASIC;
     }
 
     /** الوضع جاي منين — للعرض في سطر الحالة. */
@@ -65,10 +70,16 @@ public final class ProtectionModes {
         return p.modeManual() >= 0 ? "يدوي" : "حسب الجدولة";
     }
 
-    /** تثبيت الوضع: المشدّد بيفعّل الفيديو بصري. الصوت ممنوع أي وضع يفعّله لوحده. */
-    public static void apply(Prefs p, int mode) {
-        if (mode == STRICT) p.setVideo(true);
-        if (mode == SAVER) p.setVideo(false);
+    /**
+     * الفيديو الفعّال وقت التشغيل — الوضع بيعمل overlay على اختيار المستخدم
+     * ومابيكتبش في إعداداته أبدًا: مشدّد = فيديو شغال، موفّر = مقفول،
+     * أساسي = زي ما المستخدم مختار بالظبط.
+     */
+    public static boolean videoOn(Prefs p) {
+        int m = active(p);
+        if (m == STRICT) return true;
+        if (m == SAVER) return false;
+        return p.video();
     }
 
     public static Cfg activeCfg(Prefs p) {

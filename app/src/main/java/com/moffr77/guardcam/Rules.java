@@ -21,7 +21,7 @@ public final class Rules {
         return videoRunning && takePhoto && photoOn;
     }
 
-    public static boolean video(Prefs p) { return p.enabled() && !p.paused() && p.video() && ProtectionModes.activeCfg(p).video; }
+    public static boolean video(Prefs p) { return p.enabled() && !p.paused() && ProtectionModes.videoOn(p) && ProtectionModes.activeCfg(p).video; }
     public static boolean photo(Prefs p) { return p.enabled() && !p.paused() && p.photo() && ProtectionModes.activeCfg(p).photo; }
     public static boolean backCamera(Prefs p) {
         return p.enabled() && !p.paused() && p.photo() && p.backCamera() && ProtectionModes.activeCfg(p).back;
