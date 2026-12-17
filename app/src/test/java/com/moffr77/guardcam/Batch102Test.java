@@ -230,4 +230,71 @@ public class Batch102Test {
     }
 
     private static void assertFalse(String m, boolean b) { org.junit.Assert.assertFalse(m, b); }
+
+    /** كروت الفيديو: بترسم بالنص العربي الحقيقي والخط المضمّرن، مش نص مركّب. */
+    private void card(String name, String title, String line, String small) throws Exception {
+        int W = 1080, H = 1920;
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        c.drawColor(0xFF050506);
+        android.graphics.Paint glow = new android.graphics.Paint();
+        glow.setShader(new android.graphics.RadialGradient(W / 2f, H * 0.34f, W * 0.75f,
+                new int[]{0x33D4AF37, 0x14D4AF37, 0x00000000}, new float[]{0f, 0.55f, 1f},
+                android.graphics.Shader.TileMode.CLAMP));
+        c.drawCircle(W / 2f, H * 0.34f, W * 0.75f, glow);
+
+        android.graphics.drawable.Drawable icon =
+                RuntimeEnvironment.getApplication().getDrawable(R.mipmap.ic_launcher_round);
+        int is = 420;
+        icon.setBounds((W - is) / 2, (int) (H * 0.34f) - is / 2, (W + is) / 2, (int) (H * 0.34f) + is / 2);
+        icon.draw(c);
+
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setTypeface(Fonts.bold(RuntimeEnvironment.getApplication()));
+        p.setColor(0xFFF7F2F3);
+        p.setTextSize(78f);
+        p.setTextAlign(android.graphics.Paint.Align.CENTER);
+        c.drawText(title, W / 2f, H * 0.66f, p);
+
+        p.setTypeface(Fonts.regular(RuntimeEnvironment.getApplication()));
+        p.setTextSize(42f);
+        p.setColor(0xFFD4AF37);
+        c.drawText(line, W / 2f, H * 0.72f, p);
+
+        p.setTextSize(34f);
+        p.setColor(0xFFB3A3A7);
+        c.drawText(small, W / 2f, H * 0.80f, p);
+
+        File keep = new File("/tmp/shots/" + name + ".png");
+        keep.getParentFile().mkdirs();
+        FileOutputStream fos = new FileOutputStream(keep);
+        b.compress(Bitmap.CompressFormat.PNG, 100, fos);
+        fos.close();
+        assertTrue(keep.length() > 5000);
+    }
+
+    @Test
+    public void renderVideoCards() throws Exception {
+        card("card-intro-104", "كاشف اللصوص", "التقط .. اكتشف .. تحميك", "الإصدار ٢٫٩٫١٠٤");
+        card("card-outro-104", "من غير نت. من غير إعلانات.", "التقارير بتتحفظ وبتتبعت لوحدها", "moffr77 / guard-cam");
+    }
+
+    /** أيقونة الإشعارات بالأبيض على شفاف، بنفس أبعادها الحقيقية، عشان تتحط في شريط الحالة. */
+    @Test
+    public void renderNotificationIcon() throws Exception {
+        int px = 72;
+        Bitmap b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        android.graphics.drawable.Drawable d =
+                RuntimeEnvironment.getApplication().getDrawable(R.drawable.ic_notif);
+        d.setBounds(0, 0, px, px);
+        d.setTint(0xFFFFFFFF);
+        d.draw(c);
+        File keep = new File("/tmp/shots/notif-icon-104.png");
+        FileOutputStream fos = new FileOutputStream(keep);
+        b.compress(Bitmap.CompressFormat.PNG, 100, fos);
+        fos.close();
+        assertTrue(keep.length() > 200);
+    }
+
 }
