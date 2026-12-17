@@ -19,6 +19,9 @@ public class ReportsActivity extends Activity {
 
     private LinearLayout chips;
     private TextView summary;
+    private TextView pendingTitle;
+    private TextView pendingBody;
+    private View pendingRetry;
     private Prefs prefs;
 
     @Override
@@ -29,7 +32,15 @@ public class ReportsActivity extends Activity {
         prefs = new Prefs(this);
         chips = (LinearLayout) findViewById(R.id.reportPeriodChips2);
         summary = (TextView) findViewById(R.id.txtReportSummary);
+        pendingTitle = (TextView) findViewById(R.id.txtPendingTitle);
+        pendingBody = (TextView) findViewById(R.id.txtPendingBody);
+        pendingRetry = findViewById(R.id.btnPendingRetry);
 
+        if (pendingRetry != null) {
+            pendingRetry.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { retryNow(); }
+            });
+        }
         findViewById(R.id.btnReportBack).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }
         });
@@ -51,6 +62,67 @@ public class ReportsActivity extends Activity {
         super.onResume();
         buildChips();
         refresh();
+        refreshPending();
+    }
+
+    /**
+     * حالة الطابور على شاشة التقرير: كام تقرير مستني، وإنه محفوظ على الجهاز ومش هيضيع.
+     * الزرار بيحاول يبعت دلوقتي، ولو مفيش نت بيقول كده من غير أي رسالة خطأ.
+     */
+    private void refreshPending() {
+        int n = Queue.pendingCount(this);
+        if (pendingTitle == null || pendingBody == null) return;
+        if (n > 0) {
+            pendingTitle.setText("في الانتظار: " + Util.ar(n) + " " + (n == 1 ? "تقرير" : "تقارير"));
+            String last = "";
+            try {
+                java.util.List<Attempt> all = AttemptStore.load(this);
+                long oldest = 0L;
+                for (int i = 0; i < all.size(); i++) {
+                    Attempt a = all.get(i);
+                    if (a == null || "sent".equals(a.status)) continue;
+                    if (oldest == 0L || a.ts < oldest) oldest = a.ts;
+                }
+                if (oldest > 0L) last = " أقدم واحد من " + Util.ago(oldest) + ".";
+            } catch (Throwable t) { }
+            String why = Net.online(this)
+                    ? "هيتبعت خلال دقائق لوحده."
+                    : "مفيش نت دلوقتي، وهيتبعت لوحده أول ما النت يرجع.";
+            pendingBody.setText("محفوظ على الجهاز ومش هيضيع. " + why + last);
+            pendingRetry.setVisibility(View.VISIBLE);
+            pendingRetry.setEnabled(true);
+            pendingRetry.setAlpha(1f);
+        } else {
+            pendingTitle.setText("مفيش حاجة في الانتظار");
+            pendingBody.setText(Net.online(this)
+                    ? "كل التقارير اتبعتت على بريدك."
+                    : "كل التقارير اتبعتت على بريدك، ومفيش حاجة محفوظة مستنية.");
+            pendingRetry.setVisibility(View.GONE);
+        }
+    }
+
+    /** محاولة إرسال فورية. شغالة في الخلفية، والشاشة بتتحدّث بعدها. */
+    private void retryNow() {
+        if (!Net.online(this)) {
+            Toast.makeText(this, "مفيش نت دلوقتي، التقارير محفوظة وهتتبعت لوحدها", Toast.LENGTH_LONG).show();
+            return;
+        }
+        pendingTitle.setText("بجرّب الإرسال");
+        pendingBody.setText("بستنى رد السيرفر");
+        pendingRetry.setEnabled(false);
+        pendingRetry.setAlpha(0.5f);
+        new Thread(new Runnable() {
+            public void run() {
+                try { Queue.drain(ReportsActivity.this); } catch (Throwable t) { }
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (pendingRetry != null) { pendingRetry.setEnabled(true); pendingRetry.setAlpha(1f); }
+                        refreshPending();
+                        Toast.makeText(ReportsActivity.this, "تمت المحاولة", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        }).start();
     }
 
     private void buildChips() {

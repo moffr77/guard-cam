@@ -24,13 +24,13 @@
             android:orientation="horizontal">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/chip_icon"
-                android:contentDescription="شعار التطبيق"
-                android:padding="6dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_logo_shield" />
+                android:contentDescription="شعار التطبيق: لص مقنّع ماسك كاميرا داخل درع دهبي"
+                android:padding="3dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/art_hero" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -42,11 +42,14 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
                     android:gravity="right"
-                    android:letterSpacing="0.03"
+                    android:letterSpacing="0.01"
+                    android:maxLines="1"
+                    android:singleLine="true"
                     android:text="كاشف اللصوص"
                     android:textColor="@color/text_primary"
-                    android:textSize="21sp"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -63,8 +66,9 @@
                 android:id="@+id/txtEmail"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="middle"
                 android:gravity="left"
-                android:maxWidth="150dp"
+                android:maxWidth="120dp"
                 android:singleLine="true"
                 android:textColor="@color/text_muted"
                 android:textSize="10sp" />
@@ -114,7 +118,7 @@
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
             android:text="إحصائيات المحاولات"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
         <LinearLayout
@@ -489,7 +493,7 @@
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
                 android:text="إيقاف مؤقت (ساعة)"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:visibility="gone" />
 
@@ -508,7 +512,7 @@
                     android:background="@drawable/btn_outline"
                     android:stateListAnimator="@null"
                     android:text="تحديد موقع الجهاز الآن"
-                    android:textColor="@color/gold"
+                    android:textColor="@color/text_primary"
                     android:textSize="13sp" />
 
                 <Button
@@ -578,7 +582,7 @@
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
                 android:text="الشرح"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -698,7 +702,7 @@
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
                 android:text="منح كل الصلاحيات المطلوبة"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
             <LinearLayout
@@ -803,7 +807,7 @@
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
             android:text="عرض المزيد"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_primary"
             android:textSize="14sp"
             android:visibility="gone" />
 
@@ -828,7 +832,7 @@
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
             android:text="فحص شامل  التأكد من عمل كل الميزات"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
         <TextView
@@ -884,7 +888,7 @@
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
                 android:text="الإعدادات"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>

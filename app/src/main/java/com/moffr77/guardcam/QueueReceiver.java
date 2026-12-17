@@ -12,6 +12,7 @@ public class QueueReceiver extends BroadcastReceiver {
         final PendingResult res = goAsync();
         new Thread(new Runnable() {
             public void run() {
+                try { Queue.schedule(context); } catch (Throwable t) { }
                 try { Queue.drain(context); } catch (Throwable t) { }
                 try { res.finish(); } catch (Throwable t) { }
             }

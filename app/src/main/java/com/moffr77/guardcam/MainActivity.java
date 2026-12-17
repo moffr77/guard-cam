@@ -463,7 +463,8 @@ public class MainActivity extends Activity {
             View flush = findViewById(R.id.btnFlushQueue);
             if (flush != null) {
                 if (pend > 0) {
-                    ((android.widget.TextView) flush).setText("إرسال المعلّق (" + pend + ")");
+                    ((android.widget.TextView) flush).setText(
+                            "في الانتظار: " + Util.ar(pend) + "، اضغط للإرسال");
                     flush.setVisibility(View.VISIBLE);
                 } else {
                     flush.setVisibility(View.GONE);
@@ -474,7 +475,9 @@ public class MainActivity extends Activity {
         String mail = prefs.email();
         boolean noMail = mail == null || mail.length() == 0;
         boolean needVerify = !noMail && !prefs.tokenVerified();
-        txtEmail.setText(noMail ? "لا يوجد بريد مُسجّل، اضغط للإعداد" : mail);
+        txtEmail.setText(noMail ? "" : mail);
+        // من غير بريد مفيش داعي نعرض سطر فاضي في الهيدر، البانر اللي تحت بيقول كل حاجة
+        txtEmail.setVisibility(noMail ? View.GONE : View.VISIBLE);
         if (noMail) {
             bannerSetup.setText("لا يوجد بريد مُسجّل، اضغط هنا لإدخاله وتأكيده");
             bannerSetup.setVisibility(View.VISIBLE);

@@ -1,5 +1,8 @@
 package com.moffr77.guardcam;
 
+import android.app.job.JobInfo;
+import android.app.job.JobScheduler;
+import android.content.ComponentName;
 import android.content.Context;
 
 import java.util.List;
@@ -16,6 +19,26 @@ public final class Queue {
     public static final long[] BACKOFF_MS = {
             30000L, 120000L, 480000L, 1800000L, 7200000L, 21600000L
     };
+
+    /** رقم مهمة الخلفية اللي بتفرّغ الطابور لما النت يرجع. */
+    public static final int JOB_ID = 7710;
+
+    /**
+     * بنسجّل مهمة دورية عند النظام بشرط وجود نت: بتفضل موجودة بعد إغلاق التطبيق
+     * وبعد إعادة تشغيل الجهاز، فالتقرير المحفوظ بيتحاول يتبعت لوحده.
+     */
+    public static void schedule(Context c) {
+        try {
+            JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+            if (js == null) return;
+            if (js.getPendingJob(JOB_ID) != null) return;
+            JobInfo.Builder b = new JobInfo.Builder(JOB_ID, new ComponentName(c, QueueJobService.class));
+            b.setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY);
+            b.setPersisted(true);
+            b.setPeriodic(15L * 60L * 1000L);
+            js.schedule(b.build());
+        } catch (Throwable t) { }
+    }
 
     /** أقصى عدد محاولات في الدورة الواحدة عشان ما نضربش السيرفر. */
     public static final int MAX_PER_RUN = 5;
@@ -82,7 +105,7 @@ public final class Queue {
     public static String statusText(Attempt a) {
         if (a == null) return "";
         if ("sent".equals(a.status)) return "تم الإرسال";
-        if (a.retries > 0) return "في الانتظار، إعادة محاولة تلقائية (محاولة " + a.retries + ")";
+        if (a.retries > 0) return "في الانتظار، إعادة محاولة تلقائية (محاولة " + Util.ar(a.retries) + ")";
         return "في الانتظار، هيتبعت أول ما النت يرجع";
     }
 
@@ -113,6 +136,6 @@ public final class Queue {
             try { AttemptStore.update(c, a); } catch (Throwable t) { }
         }
         if (sent == 0 && failed == 0) return "";
-        return "تم إرسال " + sent + (failed > 0 ? " • فشل " + failed : "");
+        return "تم إرسال " + Util.ar(sent) + (failed > 0 ? "، وفشل " + Util.ar(failed) : "");
     }
 }
