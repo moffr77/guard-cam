@@ -17,6 +17,11 @@ public final class Watchdog {
 
     private Watchdog() { }
 
+    /** هل خدمة الحماية شغالة دلوقتي؟ */
+    public static boolean isRunning(Context c) {
+        try { return GuardService.isAlive(c); } catch (Throwable t) { return false; }
+    }
+
     /** هل لازم نحاول نشغّل الحماية تاني؟ */
     public static boolean shouldRestart(Prefs p, boolean running) {
         return p.enabled() && p.consent() && !p.paused() && !running;
@@ -28,12 +33,16 @@ public final class Watchdog {
             Prefs p = new Prefs(c);
             p.setWatchdogAt(System.currentTimeMillis());
             try { schedule(c); } catch (Throwable t) { }
+            // فحص المساحة مع كل دورة حراسة
+            try { Health.storageAlert(c); } catch (Throwable t) { }
             if (!shouldRestart(p, GuardService.isAlive(c))) return false;
             Intent svc = new Intent(c, GuardService.class);
             svc.setAction(GuardService.ACTION_START);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(svc);
             else c.startService(svc);
             Store.logBoot(c, "watchdog-restart");
+            // الخدمة كانت واقفة ولازم المستخدم يعرف
+            try { Health.serviceStoppedAlert(c); } catch (Throwable t) { }
             return true;
         } catch (Throwable t) {
             // مش قادرين نرجّعها من الخلفية — بانر الرئيسية بيبلّغ المستخدم

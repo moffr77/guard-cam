@@ -187,20 +187,34 @@ public class ScreenshotTest {
 
     /** المعرض مع البحث والترتيب وشريط التحديد ظاهر. */
     @Test
+    public void renderHealthScreen() throws Exception {
+        Prefs p = new Prefs(RuntimeEnvironment.getApplication());
+        p.setEnabled(true);
+        p.setLastSaveError("مساحة التخزين اتملّت");
+        Activity a = Robolectric.buildActivity(HealthActivity.class).setup().get();
+        shoot(a, "health");
+        p.setLastSaveError("");
+    }
+
+    @Test
     public void renderGallerySelection() throws Exception {
         File p1 = seedPhoto("seed-gal-1.jpg", 0xFFFF2E3F);
         seedAttempt(p1);
         Activity a = Robolectric.buildActivity(GalleryActivity.class).setup().get();
         android.widget.LinearLayout grid = (android.widget.LinearLayout) a.findViewById(R.id.grid);
         android.view.ViewGroup row = (android.view.ViewGroup) grid.getChildAt(0);
-        // نستنى لحد ما المصغّر يتحمّل فعلًا قبل الرسم
-        android.widget.ImageView thumb = (android.widget.ImageView) ((android.view.ViewGroup) row.getChildAt(0)).findViewById(R.id.mediaThumb);
-        for (int i = 0; i < 60 && thumb.getDrawable() == null; i++) {
+        row.getChildAt(0).performLongClick();
+        // بعد التحديد الشبكة بتترسم تاني، فبنجيب المصغّر الجديد ونستنى تحميله
+        for (int i = 0; i < 80; i++) {
+            android.widget.LinearLayout g2 = (android.widget.LinearLayout) a.findViewById(R.id.grid);
+            if (g2.getChildCount() == 0) break;
+            android.view.ViewGroup r2 = (android.view.ViewGroup) g2.getChildAt(0);
+            android.widget.ImageView th = (android.widget.ImageView) ((android.view.ViewGroup) r2.getChildAt(0)).findViewById(R.id.mediaThumb);
+            if (th != null && th.getDrawable() != null) break;
             org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks();
-            try { Thread.sleep(50); } catch (Exception ignored) { }
+            try { Thread.sleep(25); } catch (Exception ignored) { }
         }
         org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks();
-        row.getChildAt(0).performLongClick();
         shoot(a, "gallery-selection");
     }
 

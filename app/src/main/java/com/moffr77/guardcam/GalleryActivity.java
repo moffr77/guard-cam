@@ -192,10 +192,17 @@ public class GalleryActivity extends Activity {
         boolean any = !selected.isEmpty();
         if (export != null) { export.setEnabled(any); export.setAlpha(any ? 1f : 0.4f); }
         if (delete != null) { delete.setEnabled(any); delete.setAlpha(any ? 1f : 0.4f); }
-        TextView hint = (TextView) findViewById(R.id.txtGallerySelHint);
-        if (hint != null) hint.setText(selecting
-                ? "دوس على الدليل عشان تشيله من التحديد"
-                : "اضغط مطوّل على أي دليل عشان تختاره");
+        // تلميح الاختيار: تحت «محدد» وبس وقت ما فيه تحديد فعلًا
+        TextView selHint = (TextView) findViewById(R.id.txtGallerySelHint);
+        if (selHint != null) {
+            boolean show = selecting && !selected.isEmpty();
+            selHint.setVisibility(show ? View.VISIBLE : View.GONE);
+            selHint.setText(show ? "دوس على أي دليل تاني عشان تشيله من التحديد" : "");
+        }
+        TextView longHint = (TextView) findViewById(R.id.txtGalleryLongHint);
+        if (longHint != null) {
+            longHint.setVisibility(selecting ? View.GONE : View.VISIBLE);
+        }
     }
 
     private void toggleSelect(Cell c) {

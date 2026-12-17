@@ -786,9 +786,18 @@ public class GuardService extends Service implements SensorEventListener {
     }
 
     private void writeFile(File f, byte[] data) throws Exception {
-        FileOutputStream fos = new FileOutputStream(f);
-        fos.write(data);
-        fos.close();
+        try {
+            FileOutputStream fos = new FileOutputStream(f);
+            fos.write(data);
+            fos.close();
+            new Prefs(this).setLastSaveError("");
+        } catch (Exception e) {
+            // سجّل السبب وبلّغ المستخدم مرة واحدة كل فترة
+            String why = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            new Prefs(this).setLastSaveError(why);
+            Health.saveFailedAlert(this, why);
+            throw e;
+        }
     }
 
     private void attachMedia(final File mediaFile, final boolean isVideo) {

@@ -183,6 +183,44 @@ public class Batch98Test {
         assertFalse(export.isEnabled());
     }
 
+    @Test public void thumbnailDecodesThroughTheSamePathTheCellUses() throws Exception {
+        File p1 = photo("thumb.jpg");
+        // نفس المسار اللي الخلية بتستخدمه: MainActivity.decode ثم setImageBitmap
+        Bitmap direct = MainActivity.decode(p1.getAbsolutePath(), 300);
+        assertNotNull("فك الترميز لازم يرجّع صورة", direct);
+        assertTrue("الصورة لازم يكون ليها عرض", direct.getWidth() > 0);
+        assertTrue("الصورة لازم يكون ليها طول", direct.getHeight() > 0);
+
+        seed("th1", System.currentTimeMillis() - 1000, "unlock", "أ", p1);
+        Activity a = open();
+        android.widget.LinearLayout grid = a.findViewById(R.id.grid);
+        android.widget.ImageView thumb = (android.widget.ImageView)
+                ((ViewGroup) ((ViewGroup) grid.getChildAt(0)).getChildAt(0)).findViewById(R.id.mediaThumb);
+        for (int i = 0; i < 100 && thumb.getDrawable() == null; i++) {
+            org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks();
+            Thread.sleep(20);
+        }
+        assertNotNull("الخلية لازم تعرض صورة فعلية مش مربع فاضي", thumb.getDrawable());
+        assertTrue("الصورة المعروضة لازم يكون ليها مقاس حقيقي",
+                thumb.getDrawable().getIntrinsicWidth() > 0 && thumb.getDrawable().getIntrinsicHeight() > 0);
+    }
+
+    @Test public void deleteButtonIsStyledAsDangerAndHintLivesUnderTheCount() throws Exception {
+        seed("x1", System.currentTimeMillis() - 1000, "unlock", "أ", photo("x1.jpg"));
+        Activity a = open();
+        TextView del = a.findViewById(R.id.btnGalleryDelete);
+        assertEquals("حذف نهائي", del.getText().toString());
+        // التلميح جوه شريط التحديد تحت «محدد»، ومخفي قبل التحديد
+        TextView selHint = a.findViewById(R.id.txtGallerySelHint);
+        assertEquals(View.GONE, selHint.getVisibility());
+        android.widget.LinearLayout grid = a.findViewById(R.id.grid);
+        ((ViewGroup) ((ViewGroup) grid.getChildAt(0)).getChildAt(0)).performLongClick();
+        assertEquals(View.VISIBLE, selHint.getVisibility());
+        // التلميح اللي بره (سطر الترتيب) بيختفي وقت التحديد
+        TextView longHint = a.findViewById(R.id.txtGalleryLongHint);
+        assertEquals(View.GONE, longHint.getVisibility());
+    }
+
     @Test public void noDeadButtonsOnGallery() throws Exception {
         seed("n1", System.currentTimeMillis() - 1000, "unlock", "أ", photo("n1.jpg"));
         Activity a = open();

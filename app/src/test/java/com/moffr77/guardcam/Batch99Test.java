@@ -1,0 +1,142 @@
+package com.moffr77.guardcam;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.app.NotificationManager;
+import android.content.Context;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.TextView;
+
+import org.junit.After;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowNotificationManager;
+
+/** المجموعة ٩٩: تنبيهات صحة الحماية + شاشتها. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 33)
+public class Batch99Test {
+
+    private Prefs prefs() { return new Prefs(RuntimeEnvironment.getApplication()); }
+
+    @After
+    public void clean() {
+        prefs().setHealthAlertAt(Health.KIND_STORAGE, 0);
+        prefs().setHealthAlertAt(Health.KIND_SAVE, 0);
+        prefs().setHealthAlertAt(Health.KIND_SERVICE, 0);
+        prefs().setLastSaveError("");
+        prefs().setEnabled(false);
+    }
+
+    @Test public void storageTextReadsInArabic() {
+        assertEquals("٢٥٠ ميجا", Health.storageText(250L * 1024 * 1024));
+        assertTrue(Health.storageText(3L * 1024 * 1024 * 1024).contains("جيجا"));
+        assertEquals("مش معروف", Health.storageText(-1));
+    }
+
+    @Test public void alertsRespectTheSixHourWindow() {
+        Context c = RuntimeEnvironment.getApplication();
+        Prefs p = prefs();
+        long now = System.currentTimeMillis();
+        assertTrue("أول مرة لازم يبعت", Health.due(p, Health.KIND_SAVE, now));
+        p.setHealthAlertAt(Health.KIND_SAVE, now);
+        assertFalse("مش هيبعت تاني في نفس الفترة", Health.due(p, Health.KIND_SAVE, now + 60000));
+        assertTrue("بعد ٦ ساعات يبعت تاني",
+                Health.due(p, Health.KIND_SAVE, now + Health.REPEAT_MS + 1000));
+    }
+
+    @Test public void saveFailurePostsOneNotificationAndRecordsTheReason() {
+        Context c = RuntimeEnvironment.getApplication();
+        assertTrue(Health.saveFailedAlert(c, "مساحة التخزين اتملّت"));
+        ShadowNotificationManager nm = Shadows.shadowOf(
+                (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE));
+        assertEquals("لازم إشعار واحد", 1, nm.size());
+        assertNotNull(nm.getNotification(Health.ID_SAVE));
+        // والتاني في نفس الفترة ما بيتبعتش
+        assertFalse(Health.saveFailedAlert(c, "تاني"));
+        assertEquals(1, nm.size());
+    }
+
+    @Test public void healthScreenShowsFourChecksAndEveryButtonWorks() {
+        prefs().setEnabled(true);
+        Activity a = Robolectric.buildActivity(HealthActivity.class).setup().get();
+        ViewGroup rows = a.findViewById(R.id.healthRows);
+        assertNotNull(rows);
+        assertEquals("أربع بطاقات حالة", 4, rows.getChildCount());
+        for (int i = 0; i < rows.getChildCount(); i++) {
+            ViewGroup card = (ViewGroup) rows.getChildAt(i);
+            Button b = null;
+            for (int j = 0; j < card.getChildCount(); j++) {
+                if (card.getChildAt(j) instanceof Button) b = (Button) card.getChildAt(j);
+            }
+            assertNotNull("كل بطاقة ليها زر", b);
+            assertTrue("الزر مش مربوط", b.hasOnClickListeners());
+        }
+        TextView summary = a.findViewById(R.id.txtHealthSummary);
+        assertNotNull(summary.getText());
+        assertTrue(summary.getText().length() > 5);
+    }
+
+    @Test public void testButtonPostsARealNotification() {
+        Activity a = Robolectric.buildActivity(HealthActivity.class).setup().get();
+        ViewGroup rows = a.findViewById(R.id.healthRows);
+        // أول بطاقة = مساحة التخزين، زرارها «جرّب تنبيه المساحة»
+        ViewGroup card = (ViewGroup) rows.getChildAt(0);
+        Button b = (Button) card.getChildAt(card.getChildCount() - 1);
+        assertTrue(b.getText().toString().contains("جرّب"));
+        b.performClick();
+        ShadowNotificationManager nm = Shadows.shadowOf(
+                (NotificationManager) a.getSystemService(Context.NOTIFICATION_SERVICE));
+        assertNotNull("التنبيه التجريبي لازم يوصل", nm.getNotification(Health.ID_STORAGE));
+    }
+
+    @Test public void healthScreenHasNoLatinTextAndNoDeadButtons() {
+        Activity a = Robolectric.buildActivity(HealthActivity.class).setup().get();
+        assertNoLatin(a.getWindow().getDecorView());
+        assertNoDeadButtons(a.getWindow().getDecorView());
+    }
+
+    @Test public void settingsOpensHealthScreen() {
+        Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        View b = a.findViewById(R.id.btnHealth);
+        assertNotNull(b);
+        assertTrue(b.hasOnClickListeners());
+        b.performClick();
+        android.content.Intent next = Shadows.shadowOf(a).getNextStartedActivity();
+        assertNotNull(next);
+        assertEquals(HealthActivity.class.getName(), next.getComponent().getClassName());
+    }
+
+    private void assertNoLatin(View root) {
+        if (root instanceof TextView) {
+            String s = ((TextView) root).getText().toString();
+            for (int i = 0; i < s.length(); i++) {
+                char ch = s.charAt(i);
+                assertTrue("حرف لاتيني: " + s, !(ch >= 'A' && ch <= 'Z') && !(ch >= 'a' && ch <= 'z'));
+            }
+        }
+        if (root instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) root;
+            for (int i = 0; i < g.getChildCount(); i++) assertNoLatin(g.getChildAt(i));
+        }
+    }
+
+    private void assertNoDeadButtons(View root) {
+        if (root instanceof Button) assertTrue("زر من غير فعل", root.hasOnClickListeners());
+        if (root instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) root;
+            for (int i = 0; i < g.getChildCount(); i++) assertNoDeadButtons(g.getChildAt(i));
+        }
+    }
+}

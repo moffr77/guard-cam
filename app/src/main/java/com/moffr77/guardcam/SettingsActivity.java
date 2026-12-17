@@ -340,6 +340,11 @@ public class SettingsActivity extends Activity {
                 startActivity(new android.content.Intent(SettingsActivity.this, ModesActivity.class));
             }
         });
+        findViewById(R.id.btnHealth).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new android.content.Intent(SettingsActivity.this, HealthActivity.class));
+            }
+        });
         findViewById(R.id.btnHelp).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 startActivity(new android.content.Intent(SettingsActivity.this, HelpActivity.class));

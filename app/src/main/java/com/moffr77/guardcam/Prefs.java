@@ -191,6 +191,14 @@ public class Prefs {
     public int schEnd(int day) { return sp.getInt("sch" + day + "end", 6 * 60); }
     public void setSchEnd(int day, int v) { sp.edit().putInt("sch" + day + "end", ((v % 1440) + 1440) % 1440).apply(); }
 
+    /** آخر مرة اتبعت فيها تنبيه صحة حماية من نوع معين. */
+    public long healthAlertAt(int kind) { return sp.getLong("healthAlert" + kind, 0L); }
+    public void setHealthAlertAt(int kind, long v) { sp.edit().putLong("healthAlert" + kind, v).apply(); }
+
+    /** آخر سبب لفشل حفظ دليل — بيتعرض في شاشة صحة الحماية. */
+    public String lastSaveError() { return sp.getString("lastSaveError", ""); }
+    public void setLastSaveError(String v) { sp.edit().putString("lastSaveError", v == null ? "" : v).apply(); }
+
     public int photoQuality() { return sp.getInt("photoQuality", 0); }
     public void setPhotoQuality(int v) { sp.edit().putInt("photoQuality", v < 0 ? 0 : (v > 2 ? 2 : v)).apply(); }
 

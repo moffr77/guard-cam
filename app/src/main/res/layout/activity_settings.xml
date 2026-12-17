@@ -1773,6 +1773,17 @@
             android:textSize="14sp" />
 
         <Button
+            android:id="@+id/btnHealth"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_outline"
+            android:stateListAnimator="@null"
+            android:text="صحة الحماية والتنبيهات"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
+        <Button
             android:id="@+id/btnHelp"
             android:layout_width="match_parent"
             android:layout_height="50dp"
