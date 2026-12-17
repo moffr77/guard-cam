@@ -831,10 +831,27 @@ public class SettingsActivity extends Activity {
         new Thread(new Runnable() {
             public void run() {
                 int[] r;
+                byte[] raw = null;
                 try {
                     java.io.InputStream in = getContentResolver().openInputStream(uri);
-                    r = Backup.restore(SettingsActivity.this, in);
+                    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
                     if (in != null) in.close();
+                    raw = bo.toByteArray();
+                } catch (Throwable t) {
+                    raw = null;
+                }
+                final byte[] bytes = raw;
+                if (bytes != null && BackupCrypto.looksEncrypted(bytes)) {
+                    runOnUiThread(new Runnable() {
+                        public void run() { askRestorePassword(bytes); }
+                    });
+                    return;
+                }
+                try {
+                    r = bytes == null ? null : Backup.restore(SettingsActivity.this, new java.io.ByteArrayInputStream(bytes), null);
                 } catch (Throwable t) {
                     r = null;
                 }
@@ -851,6 +868,46 @@ public class SettingsActivity extends Activity {
                 });
             }
         }).start();
+    }
+
+    /** النسخة مشفرة: بنطلب كلمة السر وبعدها بنسترجع. */
+    private void askRestorePassword(final byte[] bytes) {
+        final EditText ed = new EditText(this);
+        ed.setHint("كلمة سر النسخة");
+        ed.setSingleLine(true);
+        ed.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("النسخة دي مشفرة")
+                .setMessage("اكتب كلمة السر اللي عملت بيها النسخة.")
+                .setView(ed)
+                .setNegativeButton("إلغاء", null)
+                .setPositiveButton("استرجع", new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        final String pass = String.valueOf(ed.getText()).trim();
+                        new Thread(new Runnable() {
+                            public void run() {
+                                int[] r;
+                                try {
+                                    r = Backup.restore(SettingsActivity.this, new java.io.ByteArrayInputStream(bytes), pass);
+                                } catch (Throwable t) {
+                                    r = null;
+                                }
+                                final int[] rr = r;
+                                runOnUiThread(new Runnable() {
+                                    public void run() {
+                                        if (rr == null) {
+                                            Toast.makeText(SettingsActivity.this, "كلمة السر غلط أو الملف تالف — مفيش حاجة اتغيرت", Toast.LENGTH_LONG).show();
+                                        } else {
+                                            Toast.makeText(SettingsActivity.this,
+                                                    "اتسترجع " + Util.ar(rr[0]) + " حدث و" + Util.ar(rr[1]) + " ملف", Toast.LENGTH_LONG).show();
+                                        }
+                                    }
+                                });
+                            }
+                        }).start();
+                    }
+                })
+                .show();
     }
 
     /** بيحفظ كل صور الأحداث في معرض الجهاز. بيرجع {نجح، فشل}. */
@@ -1118,24 +1175,52 @@ public class SettingsActivity extends Activity {
         });
 
         findViewById(R.id.btnBackup).setOnClickListener(new View.OnClickListener() {
-            public void onClick(final View v) {
-                v.setEnabled(false);
-                Toast.makeText(SettingsActivity.this, "بنجهّز النسخة الاحتياطية…", Toast.LENGTH_SHORT).show();
-                new Thread(new Runnable() {
-                    public void run() {
-                        File zip = null;
-                        try { zip = Backup.create(SettingsActivity.this); } catch (Throwable t) { zip = null; }
+            public void onClick(View v) {
+                askBackupPassword();
+            }
+        });
+    }
+
+    /** كلمة سر اختيارية للنسخة الاحتياطية: فاضية = نسخة عادية، ٦ حروف أو أكتر = مشفرة. */
+    private void askBackupPassword() {
+        final EditText ed = new EditText(this);
+        ed.setHint("كلمة السر (اختياري)");
+        ed.setSingleLine(true);
+        ed.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("نسخة احتياطية")
+                .setMessage("لو كتبت كلمة سر (٦ حروف على الأقل) الملف بيتشفر AES-256 قبل ما يتكتب. لو سبتها فاضية النسخة عادية.\nكلمة السر مش بتتخزن في أي مكان — من غيرها النسخة المشفرة مش بتتفتح.")
+                .setView(ed)
+                .setNegativeButton("إلغاء", null)
+                .setPositiveButton("اعمل النسخة", new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        String pass = String.valueOf(ed.getText()).trim();
+                        if (pass.length() > 0 && pass.length() < 6) {
+                            Toast.makeText(SettingsActivity.this, "كلمة السر ٦ حروف على الأقل", Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        exportBackup(pass);
+                    }
+                })
+                .show();
+    }
+
+    private void exportBackup(final String password) {
+        Toast.makeText(SettingsActivity.this, "بنجهّز النسخة الاحتياطية…", Toast.LENGTH_SHORT).show();
+        new Thread(new Runnable() {
+            public void run() {
+                File zip = null;
+                try { zip = Backup.create(SettingsActivity.this, password); } catch (Throwable t) { zip = null; }
                         final File f = zip;
                         runOnUiThread(new Runnable() {
                             public void run() {
-                                v.setEnabled(true);
                                 if (f == null) {
                                     Toast.makeText(SettingsActivity.this, "مش قادر أعمل النسخة دلوقتي", Toast.LENGTH_LONG).show();
                                     return;
                                 }
                                 try {
                                     Intent i = new Intent(Intent.ACTION_SEND);
-                                    i.setType("application/zip");
+                                    i.setType(f.getName().endsWith(BackupCrypto.EXT) ? "application/octet-stream" : "application/zip");
                                     i.putExtra(Intent.EXTRA_STREAM, MediaProvider.uriFor(f));
                                     i.putExtra(Intent.EXTRA_SUBJECT, "نسخة احتياطية — كاشف اللصوص");
                                     i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -1147,8 +1232,6 @@ public class SettingsActivity extends Activity {
                         });
                     }
                 }).start();
-            }
-        });
     }
 
     private void hide(int id) {

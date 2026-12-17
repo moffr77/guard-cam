@@ -25,10 +25,20 @@ public final class Backup {
     private Backup() { }
 
     public static File create(Context c) throws Exception {
+        return create(c, null);
+    }
+
+    /** نفس النسخة، ولو فيه كلمة سر بتتشفّر AES-256-GCM قبل ما تتكتب على القرص. */
+    public static File create(Context c, String password) throws Exception {
+        boolean enc = password != null && password.length() > 0;
         List<Attempt> list = AttemptStore.load(c);
         String stamp = new SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(new Date());
-        File out = new File(Store.attemptsDir(c), "guardcam-backup-" + stamp + ".zip");
-        ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(out));
+        File out = new File(Store.attemptsDir(c),
+                "guardcam-backup-" + stamp + (enc ? BackupCrypto.EXT : ".zip"));
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        FileOutputStream target = enc ? null : new FileOutputStream(out);
+        java.io.OutputStream sink = enc ? (java.io.OutputStream) buffer : target;
+        ZipOutputStream zip = new ZipOutputStream(sink);
         try {
             JSONArray arr = new JSONArray();
             for (Attempt a : list) arr.put(a.toJson());
@@ -39,11 +49,21 @@ public final class Backup {
             for (Attempt a : list) {
                 add(zip, a.photoPath);
                 add(zip, a.photoBackPath);
+                add(zip, a.photoPath2);
+                add(zip, a.photoPath3);
                 add(zip, a.videoPath);
                 add(zip, a.audioPath);
             }
         } finally {
             zip.close();
+        }
+        if (enc) {
+            byte[] plain = buffer.toByteArray();
+            byte[] sealed = BackupCrypto.encrypt(plain, password);
+            FileOutputStream fos = new FileOutputStream(out);
+            fos.write(sealed);
+            fos.flush();
+            fos.close();
         }
         try { new Prefs(c).setLastBackupAt(System.currentTimeMillis()); } catch (Throwable t) { }
         return out;
@@ -79,6 +99,24 @@ public final class Backup {
 
     /** استرجاع: بيقرا events.json ويرجّع الملفات، وبيتجاهل الأحداث المكررة. */
     public static int[] restore(Context c, InputStream in) throws Exception {
+        return restore(c, in, null);
+    }
+
+    /** استرجاع بيدعم النسخة المشفرة: بيفك التشفير الأول لو الملف عليه علامة GCBK1. */
+    public static int[] restore(Context c, InputStream in, String password) throws Exception {
+        ByteArrayOutputStream all = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384];
+        int n;
+        while ((n = in.read(buf)) > 0) all.write(buf, 0, n);
+        byte[] data = all.toByteArray();
+        if (BackupCrypto.looksEncrypted(data)) {
+            if (password == null || password.length() == 0) throw new IllegalStateException("النسخة دي محتاجة كلمة سر");
+            data = BackupCrypto.decrypt(data, password);
+        }
+        return restoreZip(c, new java.io.ByteArrayInputStream(data));
+    }
+
+    private static int[] restoreZip(Context c, InputStream in) throws Exception {
         List<Attempt> existing = AttemptStore.load(c);
         Set<String> ids = new HashSet<String>();
         for (Attempt a : existing) ids.add(a.id);

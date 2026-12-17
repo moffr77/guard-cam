@@ -323,6 +323,27 @@ public class ScreenshotTest {
     }
 
     @Test
+    public void renderBackupPasswordDialog() throws Exception {
+        Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        a.findViewById(R.id.btnBackup).performClick();
+        android.app.AlertDialog d = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+        if (d == null) return;
+        android.view.View root = d.getWindow().getDecorView();
+        root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(900, android.view.View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 1080, 900);
+        Bitmap bmp = Bitmap.createBitmap(1080, 900, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        c.drawColor(0xFF050506);
+        root.draw(c);
+        File keep = new File("/tmp/shots/backup-password-dialog.png");
+        keep.getParentFile().mkdirs();
+        FileOutputStream fos = new FileOutputStream(keep);
+        bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
+        fos.close();
+    }
+
+    @Test
     public void renderPrivacyScreen() throws Exception {
         Activity a = Robolectric.buildActivity(PrivacyActivity.class).setup().get();
         shoot(a, "privacy");
