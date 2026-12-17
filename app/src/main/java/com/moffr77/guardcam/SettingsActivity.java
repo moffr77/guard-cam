@@ -879,7 +879,7 @@ public class SettingsActivity extends Activity {
         new android.app.AlertDialog.Builder(this)
                 .setTitle("النسخة دي مشفرة")
                 .setMessage("اكتب كلمة السر اللي عملت بيها النسخة.")
-                .setView(ed)
+                .setView(passwordBox(ed))
                 .setNegativeButton("إلغاء", null)
                 .setPositiveButton("استرجع", new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
@@ -1181,6 +1181,50 @@ public class SettingsActivity extends Activity {
         });
     }
 
+
+    /** حقل كلمة سر بحدود واضحة وزر إظهار/إخفاء — عشان المستخدم يشوف اللي بيكتبه لو حب. */
+    private android.view.View passwordBox(final EditText ed) {
+        int dp = (int) getResources().getDisplayMetrics().density;
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        box.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        box.setBackgroundResource(R.drawable.field);
+        box.setPadding(12 * dp, 2 * dp, 12 * dp, 2 * dp);
+        android.widget.LinearLayout.LayoutParams blp = new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = 10 * dp;
+        box.setLayoutParams(blp);
+
+        ed.setBackground(null);
+        ed.setTextColor(0xFFF2EDEA);
+        ed.setTextSize(15);
+        ed.setPadding(0, 12 * dp, 0, 12 * dp);
+        box.addView(ed, new android.widget.LinearLayout.LayoutParams(
+                0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        final android.widget.TextView toggle = new android.widget.TextView(this);
+        toggle.setText("إظهار");
+        toggle.setTextColor(0xFFD4AF37);
+        toggle.setTextSize(13);
+        toggle.setPadding(10 * dp, 10 * dp, 4 * dp, 10 * dp);
+        toggle.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean hidden = (ed.getInputType() & android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD) != 0;
+                if (hidden) {
+                    ed.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                    toggle.setText("إخفاء");
+                } else {
+                    ed.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                    toggle.setText("إظهار");
+                }
+                ed.setSelection(ed.getText().length());
+            }
+        });
+        box.addView(toggle);
+        return box;
+    }
+
     /** كلمة سر اختيارية للنسخة الاحتياطية: فاضية = نسخة عادية، ٦ حروف أو أكتر = مشفرة. */
     private void askBackupPassword() {
         final EditText ed = new EditText(this);
@@ -1190,7 +1234,7 @@ public class SettingsActivity extends Activity {
         new android.app.AlertDialog.Builder(this)
                 .setTitle("نسخة احتياطية")
                 .setMessage("لو كتبت كلمة سر (٦ حروف على الأقل) الملف بيتشفر AES-256 قبل ما يتكتب. لو سبتها فاضية النسخة عادية.\nكلمة السر مش بتتخزن في أي مكان — من غيرها النسخة المشفرة مش بتتفتح.")
-                .setView(ed)
+                .setView(passwordBox(ed))
                 .setNegativeButton("إلغاء", null)
                 .setPositiveButton("اعمل النسخة", new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {

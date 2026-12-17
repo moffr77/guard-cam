@@ -69,17 +69,21 @@ public class PrivacyActivity extends Activity {
             Toast.makeText(this, "مفيش أدلة تتمسح أصلًا", Toast.LENGTH_SHORT).show();
             return;
         }
-        new AlertDialog.Builder(this)
+        AlertDialog d = new AlertDialog.Builder(this)
                 .setTitle("مسح كل الأدلة؟")
                 .setMessage("هيتمسح " + Util.span(n, "حدث واحد", "حدثين", "أحداث", "حدث")
                         + " وكل صورهم وفيديوهاتهم وتسجيلاتهم وتقاريرهم من الجهاز. الخطوة دي مفيش رجوع فيها.")
                 .setNegativeButton("إلغاء", null)
                 .setPositiveButton("امسح", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int which) {
+                    public void onClick(DialogInterface dlg, int which) {
                         wipeAll();
                     }
                 })
-                .show();
+                .create();
+        d.show();
+        // المسح إجراء خطر: الزرار الموجب أحمر مش ذهبي
+        android.widget.Button pos = d.getButton(DialogInterface.BUTTON_POSITIVE);
+        if (pos != null) pos.setTextColor(0xFFFF2E3F);
     }
 
     private void wipeAll() {

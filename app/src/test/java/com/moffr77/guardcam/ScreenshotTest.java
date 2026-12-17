@@ -322,25 +322,49 @@ public class ScreenshotTest {
         AttemptStore.clear(RuntimeEnvironment.getApplication());
     }
 
-    @Test
-    public void renderBackupPasswordDialog() throws Exception {
-        Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
-        a.findViewById(R.id.btnBackup).performClick();
-        android.app.AlertDialog d = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+    private void shootDialog(android.app.AlertDialog d, String name) throws Exception {
         if (d == null) return;
         android.view.View root = d.getWindow().getDecorView();
         root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY),
-                android.view.View.MeasureSpec.makeMeasureSpec(900, android.view.View.MeasureSpec.EXACTLY));
-        root.layout(0, 0, 1080, 900);
-        Bitmap bmp = Bitmap.createBitmap(1080, 900, Bitmap.Config.ARGB_8888);
+                android.view.View.MeasureSpec.makeMeasureSpec(1000, android.view.View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 1080, 1000);
+        Bitmap bmp = Bitmap.createBitmap(1080, 1000, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
-        c.drawColor(0xFF050506);
+        c.drawColor(0xFF0A0A0D);
         root.draw(c);
-        File keep = new File("/tmp/shots/backup-password-dialog.png");
+        File keep = new File("/tmp/shots/" + name + ".png");
         keep.getParentFile().mkdirs();
         FileOutputStream fos = new FileOutputStream(keep);
         bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
         fos.close();
+    }
+
+    @Test
+    public void renderBackupPasswordDialog() throws Exception {
+        Activity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        a.findViewById(R.id.btnBackup).performClick();
+        shootDialog(org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog(), "backup-password-dialog");
+    }
+
+    @Test
+    public void renderWipeConfirmDialog() throws Exception {
+        File dir = Store.attemptsDir(RuntimeEnvironment.getApplication());
+        dir.mkdirs();
+        File photo = new File(dir, "shot-wipe.jpg");
+        FileOutputStream o = new FileOutputStream(photo);
+        o.write(new byte[] { 1, 2, 3 });
+        o.close();
+        Attempt at = new Attempt();
+        at.id = "shot-wipe";
+        at.ts = System.currentTimeMillis();
+        at.type = "unlock";
+        at.status = "sent";
+        at.photoPath = photo.getAbsolutePath();
+        AttemptStore.add(RuntimeEnvironment.getApplication(), at);
+        Activity a = Robolectric.buildActivity(PrivacyActivity.class).setup().get();
+        a.findViewById(R.id.btnPrivacyWipe).performClick();
+        shootDialog(org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog(), "wipe-confirm-dialog");
+        AttemptStore.clear(RuntimeEnvironment.getApplication());
     }
 
     @Test
