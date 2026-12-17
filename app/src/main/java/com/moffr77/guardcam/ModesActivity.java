@@ -42,7 +42,7 @@ public class ModesActivity extends Activity {
         boolean manual = prefs.modeManual() >= 0;
 
         now.setText("الوضع الشغال دلوقتي: " + ProtectionModes.label(active)
-                + " — " + (manual ? "اختيار يدوي" : "حسب الجدولة"));
+                + " — " + (manual ? "اختيار يدوي" : "مفيش جدولة لسه"));
 
         // مصدر الاختيار
         sourceChips.removeAllViews();
@@ -125,6 +125,7 @@ public class ModesActivity extends Activity {
             card.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     prefs.setModeManual(mode);
+                    ProtectionModes.apply(prefs, mode);
                     render();
                 }
             });

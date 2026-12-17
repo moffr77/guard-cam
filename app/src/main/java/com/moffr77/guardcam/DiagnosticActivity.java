@@ -174,19 +174,33 @@ public class DiagnosticActivity extends Activity {
             summary.setText("كل الفحوصات سليمة (" + Util.ar(ok) + " فحص)");
             summary.setTextColor(0xFF3FB950);
         } else {
-            summary.setText("فيه " + Util.ar(bad) + " بنود محتاجة ضبط من أصل " + Util.ar(ok + bad));
+            StringBuilder line = new StringBuilder();
+            line.append(Util.ar(bad)).append(bad == 1 ? " بند محتاج ضبط" : " بنود محتاجة ضبط");
+            if (soft > 0) {
+                line.append("، و").append(Util.ar(soft)).append(soft == 1 ? " بند مستحسن" : " بنود مستحسنة");
+            }
+            summary.setText(line.toString());
             summary.setTextColor(0xFFE05353);
-            if (soft > 0) summary.setText(summary.getText() + "\nو" + Util.ar(soft)
-                    + (soft == 1 ? " بند مستحسن" : " بنود مستحسنة") + " مش هتمنع الحماية من الشغل");
+            if (soft > 0) {
+                summary.append("\n");
+                android.text.SpannableString gold = new android.text.SpannableString(
+                        "إجمالي " + Util.ar(ok + bad + soft) + " فحوصات — المستحسن مش بيمنع الحماية");
+                gold.setSpan(new android.text.style.ForegroundColorSpan(0xFFD4AF37), 0, gold.length(), 0);
+                summary.append(gold);
+            }
         }
     }
 
-    /** البند اللي بيوقف الحماية فعلاً (صلاحية أو خدمة أساسية) — الباقي مستحسن. */
+    /** البنود اللي فعلاً بتمنع الحماية من الشغل — دي بس اللي بتتحسب «محتاجة ضبط». */
+    private static final String[] BLOCKING = {
+            "توكن الجهاز", "صلاحية الكاميرا", "صلاحية المايك", "صلاحية الموقع",
+            "صلاحية الإشعارات", "الخدمة تعمل"
+    };
+
     private boolean isBlocking(Row r) {
         if (r == null || r.title == null) return false;
-        String t = r.title;
-        return t.contains("صلاحية") || t.contains("خدمة الحماية") || t.contains("الإنترنت")
-                || t.contains("خادم الإرسال") || t.contains("توكن");
+        for (int i = 0; i < BLOCKING.length; i++) if (BLOCKING[i].equals(r.title)) return true;
+        return false;
     }
 
     private boolean has(String perm) {

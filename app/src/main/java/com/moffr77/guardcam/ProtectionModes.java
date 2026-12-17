@@ -20,15 +20,15 @@ public final class ProtectionModes {
     }
 
     public static String desc(int mode) {
-        if (mode == STRICT) return "صورتين (أمامية وخلفية) + لحد ٣ صور + تنبيه من أول محاولة. بيسجّل فيديو وصوت لو مفعّلين في الإعدادات.";
-        if (mode == SAVER) return "صورة واحدة بجودة أقل، بدون فيديو ولا صوت، وموقع تقريبي. الإرسال بيتجمّع لما النت يرجع.";
+        if (mode == STRICT) return "صورة أمامية وخلفية لكل محاولة، بحد أقصى ٣ صور. بيفعّل الفيديو. الصوت محتاج تفعيل منفصل من الإعدادات.";
+        if (mode == SAVER) return "صورة واحدة بجودة أقل، بدون فيديو، وموقع تقريبي. الإرسال بيتجمّع لما النت يرجع.";
         return "زي إعداداتك بالظبط: صورة أمامية، والموقع، والإرسال على بريدك.";
     }
 
     /** إعدادات الوضع الفعّالة = إعدادات المستخدم العامة مقيّدة بالوضع. */
     public static final class Cfg {
         public boolean photo = true;
-        public boolean back = false;
+        public boolean back = true;   // الأساسي مابيمنعش الكاميرا الخلفية
         public boolean video = true;
         public boolean audio = true;
         public boolean location = true;
@@ -63,6 +63,12 @@ public final class ProtectionModes {
     /** الوضع جاي منين — للعرض في سطر الحالة. */
     public static String source(Prefs p) {
         return p.modeManual() >= 0 ? "يدوي" : "حسب الجدولة";
+    }
+
+    /** تثبيت الوضع: المشدّد بيفعّل الفيديو بصري. الصوت ممنوع أي وضع يفعّله لوحده. */
+    public static void apply(Prefs p, int mode) {
+        if (mode == STRICT) p.setVideo(true);
+        if (mode == SAVER) p.setVideo(false);
     }
 
     public static Cfg activeCfg(Prefs p) {

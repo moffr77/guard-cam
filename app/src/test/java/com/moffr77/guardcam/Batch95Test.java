@@ -27,7 +27,17 @@ public class Batch95Test {
     @After
     public void clean() {
         AttemptStore.clear(RuntimeEnvironment.getApplication());
-        prefs().setModeManual(-1);
+        // نرجّع الإعدادات زي ما كانت عشان مانلوّثش اختبارات تانية
+        Prefs p = prefs();
+        p.setModeManual(-1);
+        p.setVideo(true);
+        p.setAudio(true);
+        p.setAmbientAudio(true);
+        p.setBackCamera(true);
+        p.setClipMode(false);
+        p.setPhotoQuality(2);
+        p.setMaxPhotos(3);
+        p.setEnabled(false);
     }
 
     @Test public void threeModesHaveLabelsAndDescriptions() {
@@ -152,6 +162,33 @@ public class Batch95Test {
         TextView warn = act.findViewById(R.id.txtVoiceCaveat);
         assertNotNull(warn);
         assertTrue(warn.getText().toString().contains("صوت"));
+    }
+
+    @Test public void strictEnablesVideoButNeverAudio() {
+        Prefs p = prefs();
+        p.setVideo(false);
+        p.setAudio(false);
+        ProtectionModes.apply(p, ProtectionModes.STRICT);
+        assertTrue("المشدّد لازم يفعّل الفيديو", p.video());
+        assertTrue("ممنوع أي وضع يفعّل الصوت لوحده", !p.audio());
+        p.setVideo(true);
+        ProtectionModes.apply(p, ProtectionModes.SAVER);
+        assertTrue(!p.video());
+        assertTrue(!p.audio());
+    }
+
+    @Test public void modesTopLineSaysNoScheduleYet() {
+        Activity act = Robolectric.buildActivity(ModesActivity.class).create().start().resume().get();
+        TextView now = act.findViewById(R.id.txtModeNow);
+        assertTrue(now.getText().toString().contains("مفيش جدولة لسه"));
+        assertTrue(!now.getText().toString().contains("حسب الجدولة —"));
+    }
+
+    @Test public void diagnosticCountsSimAndDeviceAdminAsSoft() {
+        Activity act = Robolectric.buildActivity(DiagnosticActivity.class).create().start().resume().get();
+        String sum = ((TextView) act.findViewById(R.id.txtDiagSummary)).getText().toString();
+        assertTrue("البانر لازم يقول «محتاجة ضبط» من غير «من أصل»", !sum.contains("من أصل"));
+        assertTrue(sum.contains("مستحسن"));
     }
 
     @Test public void choosingSaverPersistsManualOverride() {
