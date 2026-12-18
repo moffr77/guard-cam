@@ -13,6 +13,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /** ٢٫٩٫١٠٧: تنبيه «الجهاز اتفتح»، الملخص الأسبوعي، وأوضح لقطة في الضلمة. */
@@ -117,6 +118,24 @@ public class Batch120Test {
         assertTrue(s, s.contains("١٥"));
         assertTrue(s, s.contains("ص"));
         assertTrue("مفيش رقم لاتيني: " + s, !s.matches(".*[0-9].*"));
+    }
+
+    // ---------- رقم الإصدار ----------
+
+    @Test
+    public void versionFileMatchesTheBuild() throws Exception {
+        java.io.File dir = new java.io.File("").getAbsoluteFile();
+        java.io.File f = null;
+        for (int i = 0; i < 4 && dir != null; i++) {
+            java.io.File c = new java.io.File(dir, "VERSION");
+            if (c.exists()) { f = c; break; }
+            dir = dir.getParentFile();
+        }
+        assertNotNull("لازم يكون فيه ملف VERSION في الريبو", f);
+        java.util.List<String> lines = java.nio.file.Files.readAllLines(f.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue("الملف لازم يكون فيه سطرين على الأقل", lines.size() >= 2);
+        assertEquals("اسم الإصدار في VERSION لازم يطابق اللي في الـAPK", BuildConfig.VERSION_NAME, lines.get(0).trim());
+        assertEquals("رقم البناء في VERSION لازم يطابق اللي في الـAPK", String.valueOf(BuildConfig.VERSION_CODE), lines.get(1).trim());
     }
 
     // ---------- المفاتيح ----------

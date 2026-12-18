@@ -9,8 +9,12 @@ PLATFORM="$SDK/platforms/android-34/android.jar"
 MIN_SDK=23
 TARGET_SDK=34
 OUT=build
-VERSION_NAME="${1:-1.0}"
-VERSION_CODE="${2:-1}"
+# رقم الإصدار من ملف VERSION في الريبو، وأي وسيط بيتغلب عليه (للتجارب بس)
+VF="$(dirname "$0")/VERSION"
+DEF_NAME="$( [ -f "$VF" ] && sed -n '1p' "$VF" | tr -d '[:space:]' || echo 1.0 )"
+DEF_CODE="$( [ -f "$VF" ] && sed -n '2p' "$VF" | tr -d '[:space:]' || echo 1 )"
+VERSION_NAME="${1:-${DEF_NAME:-1.0}}"
+VERSION_CODE="${2:-${DEF_CODE:-1}}"
 
 rm -rf "$OUT"
 mkdir -p "$OUT/res" "$OUT/gen" "$OUT/classes" "$OUT/dex" dist

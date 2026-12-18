@@ -5,6 +5,12 @@ plugins {
 def endpointFile = rootProject.file('endpoint.txt')
 def endpoint = endpointFile.exists() ? endpointFile.text.trim() : '__ENDPOINT__'
 def ksPass = rootProject.file('keystore/ks.pass').text.trim()
+// رقم الإصدار مكتوب في ملف VERSION في جذر الريبو — مصدر واحد للبناء ولـbuild.sh
+// وللاختبار اللي بيتأكد إن الملف والناس مش مختلفين. القيمة القديمة احتياطي لو الملف اتمسح.
+def versionFile = rootProject.file('VERSION')
+def versionLines = versionFile.exists() ? versionFile.readLines() : []
+def repoVersionName = versionLines.size() > 0 && versionLines[0].trim() ? versionLines[0].trim() : '2.9.107'
+def repoVersionCode = versionLines.size() > 1 && versionLines[1].trim() ? versionLines[1].trim().toInteger() : 126
 
 android {
     namespace 'com.moffr77.guardcam'
@@ -14,8 +20,8 @@ android {
         applicationId 'com.moffr77.guardcam'
         minSdk 23
         targetSdk 34
-        versionCode 126
-        versionName '2.9.107'
+        versionCode repoVersionCode
+        versionName repoVersionName
         buildConfigField 'String', 'ENDPOINT', '"' + endpoint + '"'
     }
 
