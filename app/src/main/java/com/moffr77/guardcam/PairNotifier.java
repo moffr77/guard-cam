@@ -63,6 +63,7 @@ public final class PairNotifier {
                     : new Notification.Builder(c);
             NotifChannels.applyDefaults(b, mode);
             b.setSmallIcon(R.drawable.ic_notif)
+                    .setLargeIcon(Notify.large(c))
                     .setContentTitle("كاشف اللصوص")
                     .setContentText(text(times, System.currentTimeMillis()))
                     .setContentIntent(pi)

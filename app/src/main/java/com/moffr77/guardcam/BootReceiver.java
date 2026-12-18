@@ -60,9 +60,10 @@ public class BootReceiver extends BroadcastReceiver {
             Notification.Builder b = Build.VERSION.SDK_INT >= 26
                     ? new Notification.Builder(context, GuardService.CHANNEL_ID)
                     : new Notification.Builder(context);
-            b.setContentTitle("الحماية رجعت شغالة")
-                .setContentText("التطبيق شغال بعد إعادة تشغيل الجهاز")
+            b.setContentTitle("الحماية شغالة")
+                .setContentText("شغالة تاني لوحدها بعد ما الجهاز اتقفل واتفتح")
                 .setSmallIcon(R.drawable.ic_notif)
+                    .setLargeIcon(Notify.large(context))
                 .setContentIntent(pi)
                 .setAutoCancel(true);
             nm.notify(8000, b.build());
@@ -85,6 +86,7 @@ public class BootReceiver extends BroadcastReceiver {
                         ? "التليفون اتقفل قبل ما الخدمة تقوم، افتح التطبيق مرة واحدة"
                         : "افتح التطبيق مرة واحدة بعد تشغيل التليفون")
                 .setSmallIcon(R.drawable.ic_notif)
+                    .setLargeIcon(Notify.large(context))
                 .setContentIntent(pi)
                 .setAutoCancel(true);
             nm.notify(1003, b.build());

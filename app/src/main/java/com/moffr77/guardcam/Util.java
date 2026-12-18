@@ -184,6 +184,7 @@ public final class Util {
             b.setContentTitle("إشعار تجريبي")
                     .setContentText("كده التنبيهات بتوصلك، لو مش شايفه، اسمح بالإشعارات من الإعدادات")
                     .setSmallIcon(R.drawable.ic_notif)
+                    .setLargeIcon(Notify.large(c))
                     .setContentIntent(pi)
                     .setAutoCancel(true);
             nm.notify(8001, b.build());

@@ -338,9 +338,10 @@ public class GuardService extends Service implements SensorEventListener {
         Intent open = new Intent(this, MainActivity.class);
         PendingIntent pi = PendingIntent.getActivity(this, 0, open, pendingFlags());
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
-        b.setContentTitle("كاشف اللصوص يعمل")
+        b.setContentTitle("الحماية شغالة")
             .setContentText("بيصوّر لما حد يحاول يفتح الجهاز بكلمة سر غلط")
             .setSmallIcon(R.drawable.ic_notif)
+                    .setLargeIcon(Notify.large(this))
             .setContentIntent(pi)
             .setOngoing(true);
         try {
@@ -415,6 +416,7 @@ public class GuardService extends Service implements SensorEventListener {
             b.setContentTitle(Util.pendingTitle(pending))
                     .setContentText("التنبيهات محفوظة على الجهاز بس مش بتتبعت، اضغط للمراجعة")
                     .setSmallIcon(R.drawable.ic_notif)
+                    .setLargeIcon(Notify.large(this))
                     .setContentIntent(pi)
                     .setAutoCancel(true);
             nm.notify(8003, b.build());
@@ -432,9 +434,10 @@ public class GuardService extends Service implements SensorEventListener {
             Notification.Builder b = Build.VERSION.SDK_INT >= 26
                     ? new Notification.Builder(this, CHANNEL_ID)
                     : new Notification.Builder(this);
-            b.setContentTitle("الحماية رجعت شغالة")
-                    .setContentText("الإيقاف المؤقت خلص، التطبيق شغال تاني")
+            b.setContentTitle("الحماية شغالة")
+                    .setContentText("الإيقاف المؤقت خلص ورجعت لوحدها")
                     .setSmallIcon(R.drawable.ic_notif)
+                    .setLargeIcon(Notify.large(this))
                     .setContentIntent(pi)
                     .setAutoCancel(true);
             nm.notify(8002, b.build());
@@ -492,6 +495,7 @@ public class GuardService extends Service implements SensorEventListener {
             b.setContentTitle("الحماية محتاجة تفتح التطبيق")
                 .setContentText("النظام منع تشغيلها في الخلفية، افتح التطبيق ودوس «تشغيل الحماية».")
                 .setSmallIcon(R.drawable.ic_notif)
+                    .setLargeIcon(Notify.large(this))
                 .setContentIntent(pi)
                 .setAutoCancel(true);
             nm.notify(7000, b.build());
@@ -949,6 +953,7 @@ public class GuardService extends Service implements SensorEventListener {
             b.setContentTitle(Util.ar(count) + " محاولات في آخر ١٠ دقايق")
                 .setContentText("افتح السجل تشوف التفاصيل")
                 .setSmallIcon(R.drawable.ic_notif)
+                    .setLargeIcon(Notify.large(this))
                 .setContentIntent(pi)
                 .setAutoCancel(true);
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
@@ -1009,6 +1014,7 @@ public class GuardService extends Service implements SensorEventListener {
             b.setContentTitle(title)
                 .setContentText(place)
                 .setSmallIcon(R.drawable.ic_notif)
+                    .setLargeIcon(Notify.large(this))
                 .setContentIntent(pi)
                 .addAction(0, "افتح السجل", logPi)
                 .setAutoCancel(true);
@@ -1046,6 +1052,7 @@ public class GuardService extends Service implements SensorEventListener {
             b.setContentTitle("الحدث لسه مااتبعتش")
                 .setContentText("هيعيد المحاولة لوحده. لو استمر، اتأكد من الإعدادات والبريد.")
                 .setSmallIcon(R.drawable.ic_notif)
+                    .setLargeIcon(Notify.large(this))
                 .setContentIntent(pi)
                 .setAutoCancel(true);
             nm.notify(9000 + (a.id == null ? 0 : Math.abs(a.id.hashCode() % 1000)), b.build());

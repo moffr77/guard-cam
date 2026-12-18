@@ -91,6 +91,7 @@ public final class Health {
             b.setContentTitle(title)
                     .setContentText(body)
                     .setSmallIcon(R.drawable.ic_notif)
+                    .setLargeIcon(Notify.large(c))
                     .setContentIntent(pi)
                     .setAutoCancel(true);
             nm.notify(id, b.build());

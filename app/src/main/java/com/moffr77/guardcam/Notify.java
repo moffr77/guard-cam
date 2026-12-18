@@ -1,5 +1,7 @@
 package com.moffr77.guardcam;
 
+import android.content.Context;
+
 /** سياسة الإشعارات: لما المحاولات تتكرر بسرعة، بنبعت إشعار واحد مجمّع بدل زحمة إشعارات. */
 public final class Notify {
 
@@ -10,6 +12,15 @@ public final class Notify {
     public enum Kind { POST, SUMMARY, SILENT }
 
     private Notify() { }
+
+    /** صورة التطبيق الكاملة بالألوان: هي اللي بتظهر جوه جسم الإشعار. */
+    public static android.graphics.Bitmap large(Context c) {
+        try {
+            return android.graphics.BitmapFactory.decodeResource(c.getResources(), R.drawable.notif_large);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
 
     /**
      * @param count       عدد المحاولات في النافذة الحالية

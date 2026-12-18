@@ -1127,6 +1127,7 @@ public class MainActivity extends Activity {
             b.setContentTitle("الحماية اتوقفت")
                     .setContentText("اضغط لتشغيلها تاني")
                     .setSmallIcon(R.drawable.ic_notif)
+                    .setLargeIcon(Notify.large(this))
                     .setAutoCancel(true);
             nm.notify(6000, b.build());
         } catch (Throwable t) { }

@@ -27,6 +27,7 @@ public class LockNowReceiver extends BroadcastReceiver {
             b.setContentTitle("مش قادر أقفل الجهاز")
                     .setContentText("محتاج تفعّل «مدير الجهاز» الأول، اضغط وافتح التطبيق والصلاحيات")
                     .setSmallIcon(R.drawable.ic_notif)
+                    .setLargeIcon(Notify.large(context))
                     .setContentIntent(pi)
                     .setAutoCancel(true);
             nm.notify(8004, b.build());
