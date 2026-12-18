@@ -54,10 +54,35 @@ cp "$OUT/base.apk" "$OUT/unsigned.apk"
 "$BT/zipalign" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 
 echo "== sign"
-KS_PASS="$(cat keystore/ks.pass)"
-"$BT/apksigner" sign --ks keystore/guardcam.jks --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
-  --min-sdk-version $MIN_SDK \
-  --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
-  --out "dist/guardcam-$VERSION_NAME.apk" "$OUT/aligned.apk"
-"$BT/apksigner" verify --verbose --print-certs "dist/guardcam-$VERSION_NAME.apk" | head -10
-ls -la "dist/guardcam-$VERSION_NAME.apk"
+# The key comes from the environment, never from the repo: SIGNING_B64 (a JSON
+# bundle, or a base64 of one) as CI holds it, or KEYSTORE + KS_PASS + KEY_ALIAS.
+# With no key the same APK is written unsigned — a clean clone must still build.
+APK="dist/guardcam-$VERSION_NAME.apk"
+KS=""; KSPASS=""; KPASS=""; ALIAS=""
+if [ -n "${SIGNING_B64:-}" ]; then
+  mkdir -p "$OUT/sign"
+  case "$SIGNING_B64" in
+    \{*) printf '%s' "$SIGNING_B64" > "$OUT/sign/bundle.json" ;;
+    *) printf '%s' "$SIGNING_B64" | base64 -d > "$OUT/sign/bundle.json" ;;
+  esac
+  if python3 tools/read-signing.py "$OUT/sign/bundle.json"; then
+    KS="$OUT/sign/ks.jks"; KSPASS="file:$OUT/sign/kspass"; KPASS="file:$OUT/sign/keypass"; ALIAS="$(cat "$OUT/sign/alias")"
+  elif [ -n "${KS_PASS:-}" ] && [ -n "${KEY_ALIAS:-}" ]; then
+    KS="$OUT/sign/bundle.json"; KSPASS="pass:$KS_PASS"; KPASS="pass:${KEY_PASS:-$KS_PASS}"; ALIAS="$KEY_ALIAS"
+  fi
+elif [ -n "${KEYSTORE:-}" ]; then
+  KS="$KEYSTORE"; KSPASS="pass:${KS_PASS:?set KS_PASS}"; KPASS="pass:${KEY_PASS:-$KS_PASS}"; ALIAS="${KEY_ALIAS:?set KEY_ALIAS}"
+fi
+
+if [ -n "$KS" ]; then
+  "$BT/apksigner" sign --ks "$KS" --ks-pass "$KSPASS" --key-pass "$KPASS" --ks-key-alias "$ALIAS" \
+    --min-sdk-version $MIN_SDK \
+    --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+    --out "$APK" "$OUT/aligned.apk"
+  "$BT/apksigner" verify --print-certs "$APK" | head -5
+else
+  echo "no keystore in the environment: the same APK, unsigned"
+  cp "$OUT/aligned.apk" "$APK"
+fi
+ls -la "$APK"
+sha256sum "$APK" | tee dist/SHA256SUMS
