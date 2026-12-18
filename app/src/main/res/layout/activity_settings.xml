@@ -1674,7 +1674,7 @@
                 android:layout_marginTop="10dp"
                 android:gravity="right"
                 android:lineSpacingExtra="3dp"
-                android:text="الصور والتسجيلات محفوظة على جهازك، والرفع يتم إلى بريدك أنت فقط. لا إعلانات ولا تتبّع."
+                android:text="الصور والتسجيلات محفوظة على جهازك، والرفع بيروح على بريدك إنت بس. مفيش إعلانات ولا تتبّع."
                 android:textColor="@color/text_primary"
                 android:textSize="12sp" />
             <TextView

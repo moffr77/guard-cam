@@ -285,7 +285,7 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 AttemptStore.clear(MainActivity.this);
                 refresh();
-                Toast.makeText(MainActivity.this, "تم مسح السجلات", Toast.LENGTH_SHORT).show();
+                Toast.makeText(MainActivity.this, "السجلات اتمسحت", Toast.LENGTH_SHORT).show();
             }
         });
         findViewById(R.id.btnAlbum).setOnClickListener(new View.OnClickListener() {
@@ -348,7 +348,7 @@ public class MainActivity extends Activity {
         try {
             String s = AutoCheck.summary(this);
             txtAutoCheck.setText(s.length() == 0
-                    ? "الفحص التلقائي: لم يُنفَّذ بعد، اضغط هنا لفتح الفحص الشامل"
+                    ? "الفحص التلقائي: لسه ما اتعملش، اضغط هنا تفتح الفحص الشامل"
                     : ("الفحص التلقائي: " + s + "، اضغط لعرض التفاصيل"));
         } catch (Throwable t) { }
     }
@@ -470,7 +470,7 @@ public class MainActivity extends Activity {
         // من غير بريد مفيش داعي نعرض سطر فاضي في الهيدر، البانر اللي تحت بيقول كل حاجة
         txtEmail.setVisibility(noMail ? View.GONE : View.VISIBLE);
         if (noMail) {
-            bannerSetup.setText("لا يوجد بريد مُسجّل، اضغط هنا لإدخاله وتأكيده");
+            bannerSetup.setText("لسه مفيش بريد مسجّل، اضغط هنا تحطه وتأكده");
             bannerSetup.setVisibility(View.VISIBLE);
         } else if (needVerify) {
             bannerSetup.setText("البريد بحاجة إلى تأكيد، اضغط هنا وأدخل الرمز المُرسل إليك");
@@ -503,7 +503,7 @@ public class MainActivity extends Activity {
                 if (last == null || a2.ts > last.ts) last = a2;
             }
             if (txtStatLast != null) {
-                if (last == null) txtStatLast.setText("لا يوجد");
+                if (last == null) txtStatLast.setText("لسه مفيش محاولة");
                 else {
                     long mins = Math.max(0, (System.currentTimeMillis() - last.ts) / 60000L);
                     txtStatLast.setText(mins < 1 ? "الآن" : ("منذ " + Util.duration((int) Math.max(1L, mins))));
@@ -568,7 +568,7 @@ public class MainActivity extends Activity {
                     : String.format(Locale.US, "%.5f, %.5f", prefs.lastLat(), prefs.lastLon());
             txtLastLoc.setText(f.format(new Date(ts)) + "، " + where);
         } else {
-            txtLastLoc.setText("لا يوجد موقع مُسجّل بعد. فعّل الحماية واتركه يُسجّل.");
+            txtLastLoc.setText("لسه مفيش موقع مسجّل. فعّل الحماية وسيبه يسجّل.");
         }
 
         showPraise();
@@ -1043,7 +1043,7 @@ public class MainActivity extends Activity {
                 status.setText("أُرسلت إلى البريد");
                 status.setTextColor(Color.parseColor("#4ED07A"));
             } else if ("sms".equals(a.status)) {
-                status.setText("أُرسلت رسالة نصية (لا يوجد إنترنت)");
+                status.setText("اتبعتت رسالة نصية (مفيش نت)");
                 status.setTextColor(Color.parseColor("#E8C86A"));
             } else if ("failed".equals(a.status)) {
                 status.setText("فشل الإرسال: " + (a.error == null ? "" : a.error));
@@ -1334,7 +1334,7 @@ public class MainActivity extends Activity {
                     && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             if (granted && pendingSetter != null) {
                 pendingSetter.set(true);
-                Toast.makeText(this, "تم تفعيل الميزة", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "الميزة اتفعّلت", Toast.LENGTH_SHORT).show();
             } else if (!granted) {
                 Toast.makeText(this, "لن تعمل الميزة دون منح الإذن", Toast.LENGTH_LONG).show();
             }

@@ -113,9 +113,9 @@ public class SetupActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     public void run() {
                         if (err == null) {
-                            hint.setText("أُرسل إليك رمز من ٦ أرقام على " + mail + "، أدخله أدناه. إن لم تجده، اضغط «إعادة إرسال الرمز».");
+                            hint.setText("أُرسل إليك رمز من ٦ أرقام على " + mail + "، دخّله تحت. لو مالقيتوش، اضغط «إعادة إرسال الرمز».");
                         } else {
-                            hint.setText("تعذّر إرسال الرمز: " + err + "\nإذا كان الاتصال يعمل فجرّب «إعادة إرسال الرمز».");
+                            hint.setText("تعذّر إرسال الرمز: " + err + "\nلو النت شغال جرّب «إعادة إرسال الرمز».");
                         }
                     }
                 });
@@ -148,7 +148,7 @@ public class SetupActivity extends Activity {
                             } catch (Throwable t) { }
                             // Uploader.verify ظبّط الإيميل والتوكن على نفس القيمة
                             Toast.makeText(SetupActivity.this,
-                                    "تم تأكيد البريد، ستصل الأحداث إلى " + boundEmail, Toast.LENGTH_LONG).show();
+                                    "البريد اتأكد، الأحداث هتوصل على " + boundEmail, Toast.LENGTH_LONG).show();
                             startActivity(new Intent(SetupActivity.this, MainActivity.class));
                             finish();
                         } else {

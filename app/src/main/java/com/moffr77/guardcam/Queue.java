@@ -104,7 +104,7 @@ public final class Queue {
 
     public static String statusText(Attempt a) {
         if (a == null) return "";
-        if ("sent".equals(a.status)) return "تم الإرسال";
+        if ("sent".equals(a.status)) return "اتبعتت";
         if (a.retries > 0) return "في الانتظار، إعادة محاولة تلقائية (محاولة " + Util.ar(a.retries) + ")";
         return "في الانتظار، هيتبعت أول ما النت يرجع";
     }
@@ -136,6 +136,6 @@ public final class Queue {
             try { AttemptStore.update(c, a); } catch (Throwable t) { }
         }
         if (sent == 0 && failed == 0) return "";
-        return "تم إرسال " + Util.ar(sent) + (failed > 0 ? "، وفشل " + Util.ar(failed) : "");
+        return "اتبعت " + Util.ar(sent) + (failed > 0 ? "، وفشل " + Util.ar(failed) : "");
     }
 }

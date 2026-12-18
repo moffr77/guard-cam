@@ -39,9 +39,9 @@ public class NotificationsActivity extends Activity {
     }
 
     private static String titleFor(String type) {
-        if ("sim".equals(type)) return "تم تغيير الشريحة";
-        if ("motion".equals(type)) return "تم تحرّك الجهاز أثناء القفل";
-        if ("charger".equals(type)) return "تم فصل الشاحن";
+        if ("sim".equals(type)) return "الشريحة اتغيرت";
+        if ("motion".equals(type)) return "الجهاز اتحرك وهو مقفول";
+        if ("charger".equals(type)) return "الشاحن اتفصل";
         if ("locate".equals(type)) return "طلب موقع الجهاز";
         if ("repeat".equals(type)) return "محاولات فتح متكررة";
         if ("shutdown".equals(type)) return "إيقاف تشغيل الجهاز";
@@ -74,7 +74,7 @@ public class NotificationsActivity extends Activity {
         if (a.audioPath != null && a.audioPath.length() > 0) parts.add("صوت");
         if (a.hasLoc) parts.add("موقع");
         else if (a.locMissing) parts.add("الموقع مش متاح");
-        if ("sent".equals(a.status)) parts.add("تم الإرسال للبريد");
+        if ("sent".equals(a.status)) parts.add("اتبعتت على البريد");
         else if ("sms".equals(a.status)) parts.add("أُرسل برسالة نصية");
         else if ("failed".equals(a.status)) parts.add("الإرسال فشل");
         else parts.add("جارٍ الإرسال");

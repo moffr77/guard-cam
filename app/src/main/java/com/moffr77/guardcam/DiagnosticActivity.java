@@ -226,7 +226,7 @@ public class DiagnosticActivity extends Activity {
         addRow("توكن الجهاز",
                 prefs.tokenVerified()
                         ? ("مؤكَّد على " + prefs.tokenEmail() + "، تُرسَل الأحداث إليه فقط")
-                        : "لم يُؤكَّد بعد، من الإعدادات ← الإعداد الأولي، أدخل رمز التأكيد",
+                        : "لسه ما اتأكدش، من الإعدادات ← الإعداد الأولي، دخّل رمز التأكيد",
                 prefs.tokenVerified() ? Boolean.TRUE : null, null, null);
 
         statusStart = rows.size();
@@ -407,7 +407,7 @@ public class DiagnosticActivity extends Activity {
             store.detail.setText(storageInfo());
             Row net = rows.get(t++);
             boolean online = Net.online(this);
-            net.detail.setText(online ? ("متصل • " + Net.describe(this)) : "لا يوجد إنترنت الآن");
+            net.detail.setText(online ? ("متصل • " + Net.describe(this)) : "مفيش نت دلوقتي");
             paint(net, online);
             Row ver = rows.get(t);
             ver.detail.setText(versionInfo());
@@ -571,7 +571,7 @@ public class DiagnosticActivity extends Activity {
                                 paint(row, Boolean.FALSE);
                                 return;
                             }
-                            row.detail.setText("تعمل، سجّلت " + Util.ar(size / 1024) + " كيلوبايت، يتم تشغيله الآن");
+                            row.detail.setText("تعمل، سجّلت " + Util.ar(size / 1024) + " كيلوبايت، بيتشغّل دلوقتي");
                             paint(row, Boolean.TRUE);
                         }
                     });

@@ -54,13 +54,13 @@ public class Batch81Test {
 
     @Test
     public void sixPartsNeverSplit() {
-        assertNoSplitParts(parts("صورة الوجه", "صورة المحيط", "فيديو", "صوت", "موقع", "تم الإرسال للبريد", "البطارية ٦٤٪"));
+        assertNoSplitParts(parts("صورة الوجه", "صورة المحيط", "فيديو", "صوت", "موقع", "اتبعتت على البريد", "البطارية ٦٤٪"));
     }
 
     @Test
     public void sevenPartsWithLongAddressNeverSplit() {
         assertNoSplitParts(parts("صورة الوجه", "صورة المحيط", "فيديو", "صوت",
-                "الموقع مش متاح", "تم الإرسال للبريد", "البطارية ٦٤٪", "Wi-Fi"));
+                "الموقع مش متاح", "اتبعتت على البريد", "البطارية ٦٤٪", "Wi-Fi"));
     }
 
     @Test

@@ -101,7 +101,7 @@ public final class AutoCheck {
         add(out, "استثناء البطارية", batt, batt ? "مفعّل" : "غير مفعّل");
 
         boolean online = Net.online(ctx);
-        add(out, "الإنترنت", online, online ? Net.describe(ctx) : "لا يوجد اتصال");
+        add(out, "الإنترنت", online, online ? Net.describe(ctx) : "مفيش نت");
 
         String perr = Uploader.ping(ctx);
         add(out, "قناة التنبيه الأساسية", true, "البريد الإلكتروني عبر السيرفر (مش محتاجة إذن رسالة نصية)");
@@ -179,7 +179,7 @@ public final class AutoCheck {
             add(out, "فيديو الشرح", false, shortMsg(t));
         }
         add(out, "رمز الجهاز", p.tokenVerified(), p.tokenVerified()
-                ? ("مؤكَّد على " + p.tokenEmail()) : "لم يُؤكَّد بعد");
+                ? ("مؤكَّد على " + p.tokenEmail()) : "لسه ما اتأكدش");
 
         save(ctx, out);
         try { Uploader.postDiag(ctx, out); } catch (Throwable t) { }

@@ -199,7 +199,7 @@ public class SettingsActivity extends Activity {
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 Toast.makeText(SettingsActivity.this,
-                                        err == null ? "تم إرسال الرسالة، راجع تليفونك" : ("فشل: " + err),
+                                        err == null ? "الرسالة اتبعتت، بص على تليفونك" : ("فشل: " + err),
                                         Toast.LENGTH_LONG).show();
                             }
                         });
@@ -217,7 +217,7 @@ public class SettingsActivity extends Activity {
                     return;
                 }
                 prefs.setSmsNumber(num);
-                Toast.makeText(SettingsActivity.this, "تم حفظ رقم الأمان", Toast.LENGTH_SHORT).show();
+                Toast.makeText(SettingsActivity.this, "رقم الأمان اتحفظ", Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -375,7 +375,7 @@ public class SettingsActivity extends Activity {
         findViewById(R.id.btnClearAll).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 AttemptStore.clear(SettingsActivity.this);
-                Toast.makeText(SettingsActivity.this, "تم مسح جميع السجلات والصور", Toast.LENGTH_SHORT).show();
+                Toast.makeText(SettingsActivity.this, "كل السجلات والصور اتمسحت", Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -401,7 +401,7 @@ public class SettingsActivity extends Activity {
         binding = true;
         swSms.setChecked(ok);
         binding = false;
-        Toast.makeText(this, ok ? "تم تفعيل الرسائل النصية" : "لا يمكن إرسال رسالة دون صلاحية الرسائل النصية", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, ok ? "الرسائل النصية اتفعّلت" : "لا يمكن إرسال رسالة دون صلاحية الرسائل النصية", Toast.LENGTH_LONG).show();
     }
 
     /** اختيار عدد المحاولات قبل التنبيه بشرائح واضحة بدل العجلة. */
@@ -1390,7 +1390,7 @@ public class SettingsActivity extends Activity {
                 else if (rest.contains("secret-code")) how = "، فُتح بالرمز السري";
             }
             txtBootInfo.setText(last.length() == 0
-                    ? "آخر تشغيل تلقائي: لم يحدث بعد، الحالة: " + state
+                    ? "آخر تشغيل تلقائي: لسه ما حصلش، الحالة: " + state
                     : "آخر تشغيل تلقائي: " + when + how + "\nالحالة: " + state
                       + (unl ? "" : " • الجهاز مقفل الآن"));
         } catch (Throwable t) { }

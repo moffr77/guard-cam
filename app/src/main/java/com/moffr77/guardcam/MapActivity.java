@@ -62,7 +62,7 @@ public class MapActivity extends Activity {
             place.setText("فعّل الحماية واترك التطبيق يسجّل الموقع مع كل حدث.");
             meta.setText("عدد النقاط: صفر");
             open.setEnabled(false);
-            open.setText("لا يوجد موقع لفتحه بعد");
+            open.setText("مفيش موقع يتفتح لسه");
             open.setAlpha(0.45f);
         } else {
             coords.setText(Util.ar(String.format(Locale.US, "%.5f, %.5f", lastLat, lastLon)));

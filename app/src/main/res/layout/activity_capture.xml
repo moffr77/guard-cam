@@ -37,7 +37,7 @@
                 android:layout_weight="1"
                 android:gravity="right"
                 android:letterSpacing="0.02"
-                android:text="تم التقاط الصور بنجاح"
+                android:text="الصور اتصوّرت"
                 android:textColor="@color/text_primary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -154,7 +154,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:lineSpacingExtra="3dp"
-                android:text="تم حفظ الصور وإرسالها بنجاح"
+                android:text="الصور اتحفظت واتبعتت"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>

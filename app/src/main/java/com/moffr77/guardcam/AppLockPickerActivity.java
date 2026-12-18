@@ -82,7 +82,7 @@ public class AppLockPickerActivity extends Activity {
                 }
                 prefs.setLockedApps(sb.toString());
                 prefs.setAppLock(sb.length() > 0);
-                Toast.makeText(AppLockPickerActivity.this, "تم الحفظ: " + Util.ar(countChecked()) + " تطبيق", Toast.LENGTH_SHORT).show();
+                Toast.makeText(AppLockPickerActivity.this, "اتحفظ: " + Util.ar(countChecked()) + " تطبيق", Toast.LENGTH_SHORT).show();
                 finish();
             }
         });

@@ -85,7 +85,7 @@ public class DetailActivity extends Activity {
             String note = attempt.note == null || attempt.note.length() == 0 ? "" : attempt.note + "\n";
             place.setText(note + attempt.address);
         } else if (attempt.note == null || attempt.note.length() == 0) {
-            place.setText(attempt.hasLoc ? "العنوان التقديري غير متاح" : "مكان غير معروف");
+            place.setText(attempt.hasLoc ? "العنوان التقريبي مش متاح" : "مكان غير معروف");
         }
 
         if (attempt.hasLoc) {
@@ -96,10 +96,10 @@ public class DetailActivity extends Activity {
             }
             coords.setText(Util.ar(String.format(Locale.US, "الإحداثيات: %.6f, %.6f", attempt.lat, attempt.lon)) + extra);
         } else {
-            coords.setText("الإحداثيات: غير متاحة");
+            coords.setText("الإحداثيات: مش متاحة");
         }
 
-        if ("sms".equals(attempt.status)) state.setText("الحالة: أُرسلت رسالة نصية لرقم الأمان (لا يوجد إنترنت)، " + attempt.error);
+        if ("sms".equals(attempt.status)) state.setText("الحالة: اتبعتت رسالة نصية لرقم الأمان (مفيش نت)، " + attempt.error);
         else if ("sent".equals(attempt.status)) state.setText("الحالة: أُرسلت إلى البريد الإلكتروني"
                 + (attempt.error != null && attempt.error.length() > 0 ? "، " + attempt.error : ""));
         else if ("failed".equals(attempt.status)) state.setText("الحالة: " + Queue.statusText(attempt)
@@ -135,7 +135,7 @@ public class DetailActivity extends Activity {
             btnSave.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     boolean ok = MediaSaver.save(DetailActivity.this, photoFile);
-                    Toast.makeText(DetailActivity.this, ok ? "تم الحفظ في المعرض" : "فشل الحفظ", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(DetailActivity.this, ok ? "اتحفظت في المعرض" : "فشل الحفظ", Toast.LENGTH_SHORT).show();
                 }
             });
             btnShare.setOnClickListener(new View.OnClickListener() {

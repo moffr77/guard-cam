@@ -169,7 +169,7 @@ public class LockActivity extends Activity {
                         capturing = false;
                         if (bmp == null || overlay == null) return;
                         if (shot != null) shot.setImageBitmap(bmp);
-                        if (shotMsg != null) shotMsg.setText("تم التصوير");
+                        if (shotMsg != null) shotMsg.setText("اتصوّرت");
                         overlay.setVisibility(View.VISIBLE);
                         ui.removeCallbacks(hideOverlay);
                         ui.postDelayed(hideOverlay, new Prefs(LockActivity.this).overlayMs());

@@ -67,7 +67,7 @@ public class CaptureResultActivity extends Activity {
             boolean hasPhoto = (a.photoPath != null && a.photoPath.length() > 0)
                     || (a.photoBackPath != null && a.photoBackPath.length() > 0);
             boolean sent = "sent".equals(a.status);
-            state.setText(sent ? "تم حفظ الصور وإرسالها بنجاح" : ("تم حفظ الصور، " + Queue.statusText(a)));
+            state.setText(sent ? "الصور اتحفظت واتبعتت" : ("الصور اتحفظت، " + Queue.statusText(a)));
             if (hasPhoto) {
                 praise.setText("صورتك حلوة يا معلم");
                 praise.setVisibility(View.VISIBLE);

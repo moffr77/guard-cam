@@ -30,8 +30,8 @@ public final class Uploader {
     public static String send(Context ctx, Attempt a, int connectMs, int readMs) {
         if (isTest()) return null;
         String endpoint = new Prefs(ctx).endpoint();
-        if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "لا يوجد عنوان خادم مضبوط";
-        if (!endpoint.toLowerCase(java.util.Locale.US).startsWith("https://")) return "يجب أن يكون عنوان الخادم https";
+        if (endpoint == null || endpoint.length() == 0 || endpoint.startsWith("__")) return "مفيش عنوان خادم مضبوط";
+        if (!endpoint.toLowerCase(java.util.Locale.US).startsWith("https://")) return "عنوان الخادم لازم يكون https";
         HttpURLConnection conn = null;
         try {
             JSONObject body = new JSONObject();
@@ -46,7 +46,7 @@ public final class Uploader {
                     if (bound.length() > 0) to = bound;
                 }
             }
-            if (to == null || to.trim().length() == 0) return "لا يوجد بريد مسجّل في التطبيق";
+            if (to == null || to.trim().length() == 0) return "مفيش بريد مسجّل في التطبيق";
             body.put("app", "guardcam");
             body.put("version", Config.VERSION);
             body.put("to", to.trim());
@@ -179,7 +179,7 @@ public final class Uploader {
             JSONObject o = new JSONObject(body[0] == null ? "{}" : body[0]);
             email = o.optString("email", "");
         } catch (Throwable t) { }
-        if (email.length() == 0) return new String[] { "لم يُعِد الخادم البريد الإلكتروني", "" };
+        if (email.length() == 0) return new String[] { "الخادم مرجّعش البريد", "" };
         // مصدر واحد للحقيقة: الإرسال يروح على نفس الإيميل اللي التوكن اتقفل عليه
         Prefs p = new Prefs(ctx);
         p.setEmail(email);
@@ -193,9 +193,9 @@ public final class Uploader {
         if (serverError == null) return "";
         String e = serverError;
         if (e.contains("bound to a different email")) return "تغيّر البريد، أعد تأكيد الرمز من الإعدادات";
-        if (e.contains("no pending code")) return "لا يوجد رمز صالح، اضغط «إعادة إرسال الرمز»";
+        if (e.contains("no pending code")) return "مفيش رمز صالح، اضغط «إعادة إرسال الرمز»";
         if (e.contains("wrong code")) return "الرمز غير صحيح، حاول مرة أخرى";
-        if (e.contains("invalid code format")) return "يجب أن يتكون الرمز من ٦ أرقام";
+        if (e.contains("invalid code format")) return "الرمز لازم يكون ٦ أرقام";
         if (e.contains("too many")) return "محاولات كثيرة، انتظر قليلاً ثم حاول مرة أخرى";
         if (e.contains("invalid email") || e.contains("invalid recipient")) return "البريد الإلكتروني غير صحيح";
         return e;

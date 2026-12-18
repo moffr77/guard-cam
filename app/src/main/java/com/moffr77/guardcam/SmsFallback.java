@@ -92,7 +92,7 @@ public final class SmsFallback {
                   .append(Util.ar(String.format(Locale.US, "%.6f,%.6f", p.lastLat(), p.lastLon())))
                   .append("\nوقته: ").append(f.format(new Date(ts)));
             } else {
-                sb.append("\nلا يوجد موقع متاح");
+                sb.append("\nمفيش موقع متاح");
             }
         }
         if ((a.photoPath != null && a.photoPath.length() > 0) || (a.audioPath != null && a.audioPath.length() > 0)) {
@@ -106,7 +106,7 @@ public final class SmsFallback {
         try {
             if (!canSend(c)) {
                 if (c.checkSelfPermission(android.Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return "صلاحية الرسائل النصية غير ممنوحة";
-                return "لا يوجد رقم أمان مسجّل";
+                return "مفيش رقم أمان مسجّل";
             }
             String num = normalizeNumber(new Prefs(c).smsNumber());
             if (num.length() < 7) return "رقم الأمان غير صحيح";

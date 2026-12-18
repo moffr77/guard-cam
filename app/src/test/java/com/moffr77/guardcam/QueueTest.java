@@ -71,6 +71,6 @@ public class QueueTest {
         assertTrue(Queue.statusText(a).contains("محاولة ٢"));
         assertFalse("ممنوع أرقام لاتينية", Queue.statusText(a).matches(".*[0-9].*"));
         a.status = "sent";
-        assertEquals("تم الإرسال", Queue.statusText(a));
+        assertEquals("اتبعتت", Queue.statusText(a));
     }
 }
