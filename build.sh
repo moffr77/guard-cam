@@ -46,6 +46,23 @@ grep -q "package=\"$APPID\"" "$OUT/manifest/AndroidManifest.xml" || { echo "coul
   --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" \
   --auto-add-overlay
 
+# gradle generates BuildConfig from the build file; aapt2 does not, so write the
+# fields the app reads from it.
+echo "== BuildConfig"
+mkdir -p "$OUT/gen/com/moffr77/guardcam"
+EP_VALUE="$( [ -f endpoint.txt ] && cat endpoint.txt || echo '' )"
+cat > "$OUT/gen/com/moffr77/guardcam/BuildConfig.java" <<JAVA
+package com.moffr77.guardcam;
+
+public final class BuildConfig {
+    public static final String APPLICATION_ID = "$APPID";
+    public static final int VERSION_CODE = $VERSION_CODE;
+    public static final String VERSION_NAME = "$VERSION_NAME";
+    public static final String ENDPOINT = "$EP_VALUE";
+    public static final boolean STORE_EDITION = ${STORE_EDITION:-false};
+}
+JAVA
+
 echo "== javac"
 find "$OUT/src" "$OUT/gen" -name '*.java' > "$OUT/sources.txt"
 javac -encoding UTF-8 -source 8 -target 8 -nowarn -bootclasspath "$PLATFORM" -classpath "$PLATFORM" \
