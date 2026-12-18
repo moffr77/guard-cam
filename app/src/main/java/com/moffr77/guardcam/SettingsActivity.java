@@ -28,7 +28,7 @@ public class SettingsActivity extends Activity {
     private static final int REQ_RESTORE = 2001;
     private Prefs prefs;
     private Toggle swEnabled, swVideo, swMotion, swCharger, swAppLock, swAutoStart;
-    private Toggle swShutdown, swRepeat, swSms;
+    private Toggle swShutdown, swRepeat, swSms, swEntry, swWeekly;
     private EditText edSmsNumber;
     private TextView txtBootInfo;
     private TextView txtAppLock, txtVideoHint;
@@ -67,6 +67,8 @@ public class SettingsActivity extends Activity {
         swAutoStart = (Toggle) findViewById(R.id.swAutoStart);
         swShutdown = (Toggle) findViewById(R.id.swShutdown);
         swRepeat = (Toggle) findViewById(R.id.swRepeat);
+        swEntry = (Toggle) findViewById(R.id.swEntry);
+        swWeekly = (Toggle) findViewById(R.id.swWeekly);
         swSms = (Toggle) findViewById(R.id.swSms);
         edSmsNumber = (EditText) findViewById(R.id.edSmsNumber);
         txtBootInfo = (TextView) findViewById(R.id.txtBootInfo);
@@ -101,6 +103,8 @@ public class SettingsActivity extends Activity {
         swAutoStart.setChecked(prefs.autoStart());
         swShutdown.setChecked(prefs.shutdownAlert());
         swRepeat.setChecked(prefs.repeatAlert());
+        swEntry.setChecked(prefs.entryAlert());
+        swWeekly.setChecked(prefs.weeklySummary());
         swSms.setChecked(prefs.smsFallback());
         edSmsNumber.setText(prefs.smsNumber());
         binding = false;
@@ -161,6 +165,16 @@ public class SettingsActivity extends Activity {
         swRepeat.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton b, boolean checked) {
                 if (!binding) prefs.setRepeatAlert(checked);
+            }
+        });
+        swEntry.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                if (!binding) prefs.setEntryAlert(checked);
+            }
+        });
+        swWeekly.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                if (!binding) prefs.setWeeklySummary(checked);
             }
         });
         swSms.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {

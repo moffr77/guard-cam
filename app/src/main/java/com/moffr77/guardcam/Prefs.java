@@ -174,6 +174,14 @@ public class Prefs {
     public void setShutdownAlert(boolean v) { sp.edit().putBoolean("shutdownAlert", v).apply(); }
 
     /** تنبيه لما حد يجرّب يفتح ١٠ مرات أو أكتر في ١٠ دقايق. */
+    /** تنبيه «الجهاز اتفتح» بعد محاولات فاشلة أو في وقت غريب. */
+    public boolean entryAlert() { return sp.getBoolean("entryAlert", true); }
+    public void setEntryAlert(boolean v) { sp.edit().putBoolean("entryAlert", v).apply(); }
+    /** الملخص الأسبوعي في إشعار واحد. */
+    public boolean weeklySummary() { return sp.getBoolean("weeklySummary", true); }
+    public void setWeeklySummary(boolean v) { sp.edit().putBoolean("weeklySummary", v).apply(); }
+    public long weeklyAt() { return sp.getLong("weeklyAt", 0L); }
+    public void setWeeklyAt(long v) { sp.edit().putLong("weeklyAt", v).apply(); }
     public boolean repeatAlert() { return sp.getBoolean("repeatAlert", true); }
     public void setRepeatAlert(boolean v) { sp.edit().putBoolean("repeatAlert", v).apply(); }
 

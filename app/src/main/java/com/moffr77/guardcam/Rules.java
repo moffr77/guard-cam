@@ -36,6 +36,8 @@ public final class Rules {
     public static boolean motion(Prefs p) { return p.enabled() && !p.paused() && p.motion(); }
     public static boolean chargerAlert(Prefs p) { return p.enabled() && !p.paused() && p.chargerAlert(); }
     public static boolean bootStart(Prefs p) { return p.enabled() && !p.paused() && p.autoStart(); }
+    public static boolean entryAlert(Prefs p) { return p.enabled() && !p.paused() && p.entryAlert(); }
+    public static boolean weeklySummary(Prefs p) { return p.weeklySummary(); }
     public static boolean repeatAlert(Prefs p) { return p.enabled() && !p.paused() && p.repeatAlert(); }
     public static boolean batteryAlert(Prefs p) { return p.enabled() && !p.paused() && p.batteryAlert(); }
 

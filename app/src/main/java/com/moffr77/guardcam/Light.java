@@ -44,6 +44,16 @@ public final class Light {
         }
     }
 
+    /** أوضح لقطة من مجموعة: أعلى سطوع. بيرجّع ٠ لو كلهم فشلوا في القياس. */
+    public static int bestIndex(int[] lumas) {
+        if (lumas == null || lumas.length == 0) return 0;
+        int best = -1, idx = 0;
+        for (int i = 0; i < lumas.length; i++) {
+            if (lumas[i] > best) { best = lumas[i]; idx = i; }
+        }
+        return best < 0 ? 0 : idx;
+    }
+
     /** لو الصورة ضلمة، بترجع نسخة أوضح. غير كده بترجع الأصل. */
     public static byte[] boost(byte[] jpeg) {
         int l = luma(jpeg);

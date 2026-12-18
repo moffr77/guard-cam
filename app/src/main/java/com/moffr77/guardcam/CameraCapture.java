@@ -6,6 +6,7 @@ import android.graphics.SurfaceTexture;
 import android.hardware.camera2.CameraCaptureSession;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraDevice;
+import android.hardware.camera2.CameraMetadata;
 import android.hardware.camera2.CameraManager;
 import android.hardware.camera2.CaptureRequest;
 import android.hardware.camera2.params.StreamConfigurationMap;
@@ -71,7 +72,7 @@ public final class CameraCapture {
         HandlerThread thread = new HandlerThread("guardcam-camera");
         thread.start();
         final Handler handler = new Handler(thread.getLooper());
-        final ImageReader reader = ImageReader.newInstance(best.getWidth(), best.getHeight(), ImageFormat.JPEG, 2);
+        final ImageReader reader = ImageReader.newInstance(best.getWidth(), best.getHeight(), ImageFormat.JPEG, 3);
         final SurfaceTexture texture = new SurfaceTexture(10);
         texture.setDefaultBufferSize(640, 480);
         final Surface dummy = new Surface(texture);
@@ -80,8 +81,8 @@ public final class CameraCapture {
         final CameraCaptureSession[] sessionRef = new CameraCaptureSession[1];
         final CountDownLatch openLatch = new CountDownLatch(1);
         final CountDownLatch sessionLatch = new CountDownLatch(1);
-        final CountDownLatch imageLatch = new CountDownLatch(1);
-        final byte[][] out = new byte[1][];
+        final List<byte[]> frames = new ArrayList<byte[]>();
+        final CountDownLatch[] latch = new CountDownLatch[] { new CountDownLatch(1) };
 
         CameraDevice.StateCallback deviceCb = new CameraDevice.StateCallback() {
             public void onOpened(CameraDevice d) { deviceRef[0] = d; openLatch.countDown(); }
@@ -97,12 +98,12 @@ public final class CameraCapture {
                         ByteBuffer buf = img.getPlanes()[0].getBuffer();
                         byte[] b = new byte[buf.remaining()];
                         buf.get(b);
-                        out[0] = b;
+                        frames.add(b);
                         img.close();
                     }
                 } catch (Throwable t) {
                 } finally {
-                    imageLatch.countDown();
+                    latch[0].countDown();
                 }
             }
         }, handler);
@@ -129,18 +130,50 @@ public final class CameraCapture {
             CaptureRequest.Builder preview = device.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW);
             preview.addTarget(dummy);
             session.setRepeatingRequest(preview.build(), null, handler);
-            Thread.sleep(1000);
+            // ٦٠٠ مللي بدل ثانية كاملة: الكاميرا بتبقى جاهزة، والقفل مايتأخرش
+            Thread.sleep(600);
 
-            CaptureRequest.Builder still = device.createCaptureRequest(CameraDevice.TEMPLATE_STILL_CAPTURE);
-            still.addTarget(reader.getSurface());
-            session.capture(still.build(), null, handler);
+            int maxComp = 0;
+            try {
+                android.util.Range<Integer> rng = ch.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_RANGE);
+                if (rng != null && rng.getUpper() != null) maxComp = Math.max(0, rng.getUpper().intValue());
+            } catch (Throwable t) { }
+            Boolean flashObj = ch.get(CameraCharacteristics.FLASH_INFO_AVAILABLE);
+            boolean hasFlash = flashObj != null && flashObj.booleanValue();
 
-            imageLatch.await(timeoutMs, TimeUnit.MILLISECONDS);
-            if (out[0] == null || out[0].length == 0) throw new Exception("الصورة موصلتش من الكاميرا");
+            List<byte[]> shots = new ArrayList<byte[]>();
+            int[] lumas = new int[3];
+            int taken = 0;
+            for (int k = 0; k < 3; k++) {
+                // لقطة زيادة بس لو اللي معانا ضلمة — الفتحة العادية تفضل سريعة
+                if (k > 0 && (lumas[k - 1] < 0 || lumas[k - 1] >= 95)) break;
+                CaptureRequest.Builder still = device.createCaptureRequest(CameraDevice.TEMPLATE_STILL_CAPTURE);
+                still.addTarget(reader.getSurface());
+                if (k > 0) {
+                    // تعريض أعلى + فلاش لو الكاميرا فيها، عشان الوش يبان في الضلمة
+                    still.set(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION, Integer.valueOf(Math.min(k * 2, maxComp)));
+                    if (hasFlash) {
+                        still.set(CaptureRequest.CONTROL_AE_MODE, Integer.valueOf(CameraMetadata.CONTROL_AE_MODE_ON_ALWAYS_FLASH));
+                        still.set(CaptureRequest.FLASH_MODE, Integer.valueOf(CameraMetadata.FLASH_MODE_SINGLE));
+                    }
+                }
+                latch[0] = new CountDownLatch(1);
+                session.capture(still.build(), null, handler);
+                latch[0].await(timeoutMs, TimeUnit.MILLISECONDS);
+                if (frames.isEmpty()) break;
+                byte[] f = frames.remove(frames.size() - 1);
+                shots.add(f);
+                lumas[k] = Light.luma(f);
+                taken = k + 1;
+            }
+            if (shots.isEmpty()) throw new Exception("الصورة موصلتش من الكاميرا");
+            int pick = Light.bestIndex(java.util.Arrays.copyOf(lumas, taken));
+            final byte[] bestShot = shots.get(pick);
+            if (bestShot == null || bestShot.length == 0) throw new Exception("الصورة موصلتش من الكاميرا");
             Integer sensor = ch.get(CameraCharacteristics.SENSOR_ORIENTATION);
             int rot = Rotation.degrees(sensor == null ? 0 : sensor.intValue(),
                     Rotation.deviceDegrees(ctx), front);
-            return Rotation.fixJpeg(out[0], rot);
+            return Rotation.fixJpeg(bestShot, rot);
         } finally {
             try { if (sessionRef[0] != null) sessionRef[0].close(); } catch (Throwable t) { }
             try { if (deviceRef[0] != null) deviceRef[0].close(); } catch (Throwable t) { }

@@ -238,6 +238,17 @@ public final class Util {
     /** «قبل ٧ دقايق» / «قبل ٣ ساعات» — صياغة عربية قصيرة للوقت اللي فات. */
     /** صياغة عربية صحيحة للعدد: دقيقة، دقيقتين، ٣ دقايق، ١١ دقيقة. */
     /** ساعة بنظام ١٢ مع ص/م وأرقام عربية: ٢:٠٠ ص */
+    /** ساعة ودقيقة بنظام ١٢ وأرقام عربية: ٢:١٥ ص */
+    public static String clock(long ts) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(ts);
+        int h24 = c.get(java.util.Calendar.HOUR_OF_DAY);
+        int h = h24 % 12;
+        if (h == 0) h = 12;
+        int m = c.get(java.util.Calendar.MINUTE);
+        return ar(h) + ":" + (m < 10 ? "\u0660" : "") + ar(m) + " " + (h24 < 12 ? "ص" : "م");
+    }
+
     public static String hourLabel(int hour24) {
         int h = hour24 % 12;
         if (h == 0) h = 12;

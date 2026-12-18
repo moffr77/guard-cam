@@ -292,6 +292,7 @@ public class GuardService extends Service implements SensorEventListener {
             return START_STICKY;
         }
         retryPending();
+        try { Weekly.maybePost(this); } catch (Throwable t) { }
         return START_STICKY;
     }
 

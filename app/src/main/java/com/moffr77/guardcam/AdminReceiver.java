@@ -85,6 +85,22 @@ public class AdminReceiver extends DeviceAdminReceiver {
             audio.setAction(GuardService.ACTION_AUDIO_STOP);
             context.startService(audio);
         } catch (Throwable t) { }
+        // «الجهاز اتفتح»: مسار منفصل عن المحاولة الفاشلة. بننبّه لو فيه محاولات
+        // فاشلة قبل الفتحة دي، أو لو الفتحة في وقت غريب — مش على كل فتحة عادية.
+        try {
+            Prefs p = new Prefs(context);
+            long now = System.currentTimeMillis();
+            int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+            int fails = EntryAlert.recentFails(p.failsLog(), now);
+            if (EntryAlert.shouldAlert(Rules.entryAlert(p), fails, hour)) {
+                p.setFailsLog("");
+                Intent svc = new Intent(context, GuardService.class);
+                svc.setAction(GuardService.ACTION_CAPTURE);
+                svc.putExtra("kind", "entry");
+                svc.putExtra("note", EntryAlert.note(fails, now, hour));
+                context.startService(svc);
+            }
+        } catch (Throwable t) { }
     }
 
     @Override
