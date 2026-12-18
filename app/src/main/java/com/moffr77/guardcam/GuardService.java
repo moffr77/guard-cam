@@ -89,6 +89,8 @@ public class GuardService extends Service implements SensorEventListener {
     private final Runnable retryTick = new Runnable() {
         public void run() {
             try {
+                // نبضة الحرس: بنسجّل إن الخدمة عايشة، وفحص الحالة بيعرض آخر تأكيد
+                new Prefs(GuardService.this).setWatchdogAt(System.currentTimeMillis());
                 if (Net.online(GuardService.this)) retryPending();
                 warnStuckQueue();
             } catch (Throwable t) { }
@@ -204,6 +206,7 @@ public class GuardService extends Service implements SensorEventListener {
         mainHandler = new Handler(getMainLooper());
         registerWatchers();
         registerNetworkWatch();
+        try { new Prefs(this).setWatchdogAt(System.currentTimeMillis()); } catch (Throwable t) { }
         mainHandler.postDelayed(locationTick, 5000);
         mainHandler.postDelayed(retryTick, RETRY_PERIOD_MS);
         mainHandler.postDelayed(pauseTick, 60000);

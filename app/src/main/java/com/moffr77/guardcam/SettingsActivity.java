@@ -1023,7 +1023,7 @@ public class SettingsActivity extends Activity {
             public void onClick(View v) {
                 int d = v.getId() == R.id.btnKeep30 ? 30 : (v.getId() == R.id.btnKeep180 ? 180 : 90);
                 p.setRetentionDays(d);
-                Toast.makeText(SettingsActivity.this, "بنحتفظ بالأحداث " + d + " يوم", Toast.LENGTH_SHORT).show();
+                Toast.makeText(SettingsActivity.this, "بنحتفظ بالأحداث " + Util.ar(d) + " يوم", Toast.LENGTH_SHORT).show();
             }
         };
         findViewById(R.id.btnKeep30).setOnClickListener(keep);
@@ -1034,7 +1034,7 @@ public class SettingsActivity extends Activity {
             public void onClick(View v) {
                 int ms = v.getId() == R.id.btnOverlay2 ? 2000 : (v.getId() == R.id.btnOverlay6 ? 6000 : 4000);
                 p.setOverlayMs(ms);
-                Toast.makeText(SettingsActivity.this, "صورة المتطفل هتظهر " + (ms / 1000) + " ثانية", Toast.LENGTH_SHORT).show();
+                Toast.makeText(SettingsActivity.this, "صورة المتطفل هتظهر " + Util.ar(ms / 1000) + " ثانية", Toast.LENGTH_SHORT).show();
             }
         };
         findViewById(R.id.btnOverlay2).setOnClickListener(overlay);
@@ -1369,7 +1369,7 @@ public class SettingsActivity extends Activity {
         String locked = prefs.lockedApps();
         int n = 0;
         if (locked != null && locked.length() > 0) n = locked.split(",").length;
-        txtAppLock.setText(n == 0 ? "لا توجد تطبيقات مختارة" : ("مقفل: " + n + " تطبيق"));
+        txtAppLock.setText(n == 0 ? "لا توجد تطبيقات مختارة" : ("مقفل: " + Util.ar(n) + " تطبيق"));
     }
 
     private void updateBootInfo() {

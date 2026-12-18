@@ -81,7 +81,7 @@
             android:background="@drawable/btn_dark"
             android:stateListAnimator="@null"
             android:text="سياسة الخصوصية"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
         <Button
@@ -114,7 +114,7 @@
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
             android:text="صفحة الإصدارات (آخر نسخة)"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
         <Button

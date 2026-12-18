@@ -297,7 +297,7 @@ public class DiagnosticActivity extends Activity {
                     Toast.makeText(DiagnosticActivity.this, "مفيش حاجة معلّقة، كل حاجة اتبعتت", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                Toast.makeText(DiagnosticActivity.this, "بنحاول نبعت " + before + " حدث…", Toast.LENGTH_SHORT).show();
+                Toast.makeText(DiagnosticActivity.this, "بنحاول نبعت " + Util.ar(before) + " حدث…", Toast.LENGTH_SHORT).show();
                 final DiagnosticActivity self = DiagnosticActivity.this;
                 new Thread(new Runnable() {
                     public void run() {
@@ -421,7 +421,7 @@ public class DiagnosticActivity extends Activity {
             int qc = Queue.pendingCount(this);
             if (queueRow != null) {
                 queueRow.detail.setText(qc <= 0 ? "مفيش حاجة معلّقة، كل حاجة اتبعتت"
-                        : (qc + " حدث مستني الإرسال، اضغط الزرار تحت"));
+                        : (Util.ar(qc) + " حدث مستني الإرسال، اضغط الزرار تحت"));
             }
         } catch (Throwable t) { }
     }
@@ -611,8 +611,8 @@ public class DiagnosticActivity extends Activity {
                             paint(row, Boolean.FALSE);
                             return;
                         }
-                        String acc = loc.accuracyM > 0 ? (" • دقة " + Math.round(loc.accuracyM) + " متر") : "";
-                        String age = loc.ageMs > 60000L ? (" • منذ " + (loc.ageMs / 60000L) + " دقيقة") : "";
+                        String acc = loc.accuracyM > 0 ? (" • دقة " + Util.ar(Math.round(loc.accuracyM)) + " متر") : "";
+                        String age = loc.ageMs > 60000L ? (" • منذ " + Util.ar(loc.ageMs / 60000L) + " دقيقة") : "";
                         row.detail.setText(String.format(Locale.US, "%.5f, %.5f", loc.lat, loc.lon)
                                 + " • المصدر: " + loc.sourceText() + acc + age
                                 + (loc.address != null && loc.address.length() > 0 ? "\n" + loc.address : ""));

@@ -75,21 +75,21 @@ public final class SmsFallback {
     }
 
     public static String body(Context c, Attempt a) {
-        SimpleDateFormat f = new SimpleDateFormat("dd/MM HH:mm", Locale.US);
+        SimpleDateFormat f = new SimpleDateFormat("dd/MM HH:mm", Util.AR_LOCALE);
         StringBuilder sb = new StringBuilder();
         sb.append("كاشف اللصوص: ");
         sb.append(typeText(a.type));
         sb.append(" - ").append(f.format(new Date(a.ts)));
         if (a.hasLoc) {
             sb.append("\nالموقع: https://maps.google.com/?q=")
-              .append(String.format(Locale.US, "%.6f,%.6f", a.lat, a.lon));
+              .append(Util.ar(String.format(Locale.US, "%.6f,%.6f", a.lat, a.lon)));
             if (a.address != null && a.address.length() > 0) sb.append("\n").append(a.address);
         } else {
             Prefs p = new Prefs(c);
             long ts = p.lastLocTs();
             if (ts > 0) {
                 sb.append("\nآخر موقع معروف: https://maps.google.com/?q=")
-                  .append(String.format(Locale.US, "%.6f,%.6f", p.lastLat(), p.lastLon()))
+                  .append(Util.ar(String.format(Locale.US, "%.6f,%.6f", p.lastLat(), p.lastLon())))
                   .append("\nوقته: ").append(f.format(new Date(ts)));
             } else {
                 sb.append("\nلا يوجد موقع متاح");

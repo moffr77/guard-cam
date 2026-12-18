@@ -78,7 +78,7 @@
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
                 android:text="اعمل كود ربط"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
             <TextView
@@ -143,7 +143,7 @@
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
                 android:text="اربط الجهاز"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp" />
         </LinearLayout>
 

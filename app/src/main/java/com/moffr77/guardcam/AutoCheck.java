@@ -117,7 +117,7 @@ public final class AutoCheck {
         int pending = Queue.pendingCount(ctx);
         long oldestPending = Queue.oldestPendingTs(ctx);
         add(out, "الأحداث المعلّقة", pending == 0,
-                pending == 0 ? "مفيش حاجة معلّقة" : (pending + " مستني الإرسال • أقدمها " + Util.ago(oldestPending)));
+                pending == 0 ? "مفيش حاجة معلّقة" : (Util.ar(pending) + " مستني الإرسال، أقدمها " + Util.ago(oldestPending)));
 
         long sentAt = AttemptStore.lastSentAt(ctx);
         add(out, "آخر إرسال ناجح", sentAt > 0L, sentAt > 0L ? Util.ago(sentAt) : "لسه مفيش إرسال ناجح");
@@ -172,7 +172,7 @@ public final class AutoCheck {
             String vh = mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT);
             long ms = 0;
             try { ms = Long.parseLong(dur == null ? "0" : dur); } catch (Throwable t) { }
-            add(out, "فيديو الشرح", ms > 1000, ms > 1000 ? ((ms / 1000) + " ثانية • " + vw + "×" + vh) : "تعذّرت قراءته");
+            add(out, "فيديو الشرح", ms > 1000, ms > 1000 ? (Util.ar(ms / 1000) + " ثانية، " + Util.ar(vw) + "×" + Util.ar(vh)) : "تعذّرت قراءته");
             try { afd.close(); } catch (Throwable t) { }
             mmr.release();
         } catch (Throwable t) {

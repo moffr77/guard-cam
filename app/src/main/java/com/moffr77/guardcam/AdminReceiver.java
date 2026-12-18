@@ -53,7 +53,7 @@ public class AdminReceiver extends DeviceAdminReceiver {
                 Intent rep = new Intent(context, GuardService.class);
                 rep.setAction(GuardService.ACTION_CAPTURE);
                 rep.putExtra("kind", "repeat");
-                rep.putExtra("note", "محاولة فتح متكررة: " + repeats + " محاولة في ١٠ دقائق");
+                rep.putExtra("note", "محاولة فتح متكررة: " + Util.ar(repeats) + " محاولة في ١٠ دقائق");
                 context.startService(rep);
                 return;
             }

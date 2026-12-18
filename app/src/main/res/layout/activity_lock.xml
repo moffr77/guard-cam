@@ -58,7 +58,7 @@
         android:background="@drawable/btn_outline"
         android:stateListAnimator="@null"
         android:text="فتح بالبصمة"
-        android:textColor="@color/gold"
+        android:textColor="@color/text_primary"
         android:textSize="14sp"
         android:visibility="gone" />
 

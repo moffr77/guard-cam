@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="270" android:startColor="@color/bg_top" android:endColor="@color/bg" android:type="linear" />
-</shape>
+<!-- خلفية الشاشة: كحلي متدرّج + نجوم خفيفة زي سما الأيقونة -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="@color/bg_top" android:endColor="@color/bg" android:type="linear" />
+        </shape>
+    </item>
+    <item>
+        <bitmap android:src="@drawable/bg_stars" android:gravity="fill" />
+    </item>
+</layer-list>

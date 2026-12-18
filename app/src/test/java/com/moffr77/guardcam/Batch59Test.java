@@ -58,7 +58,7 @@ public class Batch59Test {
         Activity act = Robolectric.buildActivity(DiagnosticActivity.class).setup().get();
         String queue = detailFor(act, "الإرسال المعلّق");
         assertNotNull(queue);
-        assertTrue("الصف بيقول فيه واحد مستني: " + queue, queue.contains("1"));
+        assertTrue("الصف بيقول فيه واحد مستني بالعربي: " + queue, queue.contains("١"));
         String appSettings = detailFor(act, "إعدادات التطبيق");
         assertNotNull(appSettings);
         assertTrue("صف الإعدادات محتفظ بشرحه: " + appSettings, appSettings.contains("الصلاحيات"));

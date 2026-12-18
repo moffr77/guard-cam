@@ -139,7 +139,7 @@
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
                 android:text="صلاحية مدير الجهاز"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
             <View
@@ -1004,7 +1004,7 @@
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
                 android:text="إرسال رسالة نصية تجريبية الآن"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
             <Button
@@ -1026,7 +1026,7 @@
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
                 android:text="تغيير بريد التنبيهات"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp" />
         </LinearLayout>
         <LinearLayout
@@ -1501,7 +1501,7 @@
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
                 android:text="تصدير نسخة احتياطية (ملف مضغوط)"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
             <Button
@@ -1512,7 +1512,7 @@
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
                 android:text="مشاركة آخر نسخة احتياطية"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
             <Button
@@ -1523,7 +1523,7 @@
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
                 android:text="استرجاع نسخة احتياطية"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp" />
             <Button
                 android:id="@+id/btnSaveAllPhotos"
@@ -1533,7 +1533,7 @@
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
                 android:text="حفظ كل الصور في المعرض"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
             <Button
@@ -1544,7 +1544,7 @@
                 android:background="@drawable/btn_dark"
                 android:stateListAnimator="@null"
                 android:text="تصدير جدول الأحداث (ملف جدول)"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp" />
         </LinearLayout>
         <LinearLayout
@@ -1629,7 +1629,7 @@
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
                 android:text="استثناء من تحسين البطارية"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp" />
         </LinearLayout>
         <LinearLayout
@@ -1715,7 +1715,7 @@
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
             android:text="▶ كيفية الاستخدام، فيديو الشرح"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
         <Button
@@ -1857,7 +1857,7 @@
             android:background="@drawable/btn_dark"
             android:stateListAnimator="@null"
             android:text="افحص لو فيه نسخة أحدث"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
         <TextView

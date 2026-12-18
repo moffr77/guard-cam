@@ -203,7 +203,7 @@
             android:background="@drawable/btn_dark"
             android:stateListAnimator="@null"
             android:text="مشاركة الملخص"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
         <Button

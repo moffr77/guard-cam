@@ -60,12 +60,12 @@ public class MapActivity extends Activity {
         if (pts.isEmpty()) {
             coords.setText("لا توجد قراءة موقع بعد");
             place.setText("فعّل الحماية واترك التطبيق يسجّل الموقع مع كل حدث.");
-            meta.setText("عدد النقاط: 0");
+            meta.setText("عدد النقاط: صفر");
             open.setEnabled(false);
             open.setText("لا يوجد موقع لفتحه بعد");
             open.setAlpha(0.45f);
         } else {
-            coords.setText(String.format(Locale.US, "%.5f, %.5f", lastLat, lastLon));
+            coords.setText(Util.ar(String.format(Locale.US, "%.5f, %.5f", lastLat, lastLon)));
             place.setText(lastAddr.length() > 0 ? lastAddr : "مكان غير معروف");
             String when = new SimpleDateFormat("dd/MM HH:mm", Util.AR_LOCALE).format(new Date(newest));
             meta.setText("عدد النقاط: " + Util.ar(pts.size()) + " • آخر قراءة: " + when);

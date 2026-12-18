@@ -240,44 +240,7 @@
                     android:textSize="11sp" />
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:background="@drawable/card"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="10dp">
-
-                <ImageView
-                    android:id="@+id/imgDashLevel"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:layout_marginBottom="4dp"
-                    android:alpha="0.95"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_v_warning"
-                    android:tint="@color/gold" />
-
-                <TextView
-                    android:id="@+id/txtDashLevel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text=""
-                    android:textColor="@color/text_primary"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="مستوى الأمان"
-                    android:textColor="@color/text_muted"
-                    android:textSize="11sp" />
             </LinearLayout>
-        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/cardHero"
@@ -297,17 +260,31 @@
                 android:contentDescription="درع الحماية"
                 android:src="@drawable/shield_ok" />
 
-            <TextView
-                android:id="@+id/txtStatus"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:gravity="center"
-                android:letterSpacing="0.01"
-                android:text="الحماية غير مُفعّلة"
-                android:textColor="@color/text_primary"
-                android:textSize="23sp"
-                android:textStyle="bold" />
+                android:orientation="horizontal">
+
+                <View
+                    android:id="@+id/dotLive"
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/dot_live"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/txtStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.01"
+                    android:text="الحماية غير مُفعّلة"
+                    android:textColor="@color/text_primary"
+                    android:textSize="23sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/txtStatusSub"
@@ -319,20 +296,6 @@
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
-            <TextView
-                android:id="@+id/txtPill"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/pill_gold"
-                android:letterSpacing="0.06"
-                android:paddingStart="12dp"
-                android:paddingTop="6dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="6dp"
-                android:text="غير نشِط"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"

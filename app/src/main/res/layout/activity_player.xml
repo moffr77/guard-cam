@@ -115,7 +115,7 @@
             android:background="@drawable/btn_dark"
             android:stateListAnimator="@null"
             android:text="إغلاق"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_primary"
             android:textSize="15sp" />
     </LinearLayout>
 </LinearLayout>

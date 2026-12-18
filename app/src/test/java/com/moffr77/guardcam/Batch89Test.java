@@ -92,7 +92,7 @@ public class Batch89Test {
         assertNotNull(pos);
         assertNotNull(neg);
         assertEquals("الموجب ذهبي", 0xFFD4AF37, pos.getCurrentTextColor());
-        assertEquals("السالب هادي", 0xFFB3A3A7, neg.getCurrentTextColor());
+        assertEquals("السالب هادي", 0xFFCFC4B4, neg.getCurrentTextColor());
     }
 
     @Test

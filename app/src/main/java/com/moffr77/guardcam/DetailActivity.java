@@ -92,9 +92,9 @@ public class DetailActivity extends Activity {
             String extra = "";
             if (attempt.locSource != null && attempt.locSource.length() > 0) {
                 extra = " • المصدر: " + attempt.locSource;
-                if (attempt.locAgeMs > 60000L) extra += " (قديم " + (attempt.locAgeMs / 60000L) + " دقيقة)";
+                if (attempt.locAgeMs > 60000L) extra += " (قديم " + Util.ar(attempt.locAgeMs / 60000L) + " دقيقة)";
             }
-            coords.setText(String.format(Locale.US, "الإحداثيات: %.6f, %.6f", attempt.lat, attempt.lon) + extra);
+            coords.setText(Util.ar(String.format(Locale.US, "الإحداثيات: %.6f, %.6f", attempt.lat, attempt.lon)) + extra);
         } else {
             coords.setText("الإحداثيات: غير متاحة");
         }

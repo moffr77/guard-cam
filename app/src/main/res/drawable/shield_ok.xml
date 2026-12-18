@@ -1,19 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- الحماية شغالة: درع ذهبي بحد رفيع ولمعة، جواه قفل عاجي هادي (مش علامة خطر) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="120dp"
     android:height="132dp"
     android:viewportWidth="120"
     android:viewportHeight="132">
-    <path
-        android:fillColor="#12261B"
-        android:pathData="M60,4 L112,24 L112,66 C112,98 88,120 60,128 C32,120 8,98 8,66 L8,24 Z"
-        android:strokeColor="#2FD97A"
-        android:strokeWidth="4" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M38,66 L54,84 L84,46"
-        android:strokeColor="#2FD97A"
+    <path android:pathData="M60,4 L112,24 L112,66 C112,98 88,120 60,128 C32,120 8,98 8,66 L8,24 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="8" android:startY="4" android:endX="112" android:endY="128">
+                <item android:offset="0" android:color="#FF14224A" />
+                <item android:offset="0.55" android:color="#FF0A1226" />
+                <item android:offset="1" android:color="#FF060A14" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M60,4 L112,24 L112,66 C112,98 88,120 60,128 C32,120 8,98 8,66 L8,24 Z"
+        android:fillColor="#00000000" android:strokeColor="#D4AF37" android:strokeWidth="2.6" />
+    <path android:pathData="M60,13 L104,30 L104,66 C104,93 83,112 60,119 C37,112 16,93 16,66 L16,30 Z"
+        android:fillColor="#00000000" android:strokeColor="#66D4AF37" android:strokeWidth="1.2" />
+    <path android:fillColor="#F0E7D6"
+        android:pathData="M46,58 L74,58 A4,4 0 0 1 78,62 L78,84 A4,4 0 0 1 74,88 L46,88 A4,4 0 0 1 42,84 L42,62 A4,4 0 0 1 46,58 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#F0E7D6" android:strokeWidth="5"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="9" />
+        android:pathData="M49,58 L49,50 A11,11 0 0 1 71,50 L71,58" />
+    <path android:fillColor="#0A1226" android:pathData="M58,68 L62,68 L62,78 L58,78 Z" />
 </vector>

@@ -35,7 +35,7 @@ public class StatsActivity extends Activity {
                 + " • آخر ٧ أيام: " + Util.ar(s.last7));
         ((TextView) findViewById(R.id.txtStatHour)).setText(s.busiestHour < 0
                 ? "مفيش ساعة أغلب من غيرها لسه"
-                : "أكتر ساعة فيها محاولات: " + Util.ar(two(s.busiestHour)) + ":00");
+                : "أكتر ساعة فيها محاولات: " + Util.ar(two(s.busiestHour)) + ":٠٠");
 
         if (s.total == 0) {
             TextView hour = (TextView) findViewById(R.id.txtStatHour);

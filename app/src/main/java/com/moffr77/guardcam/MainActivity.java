@@ -100,7 +100,7 @@ public class MainActivity extends Activity {
         bannerSetup = (TextView) findViewById(R.id.bannerSetup);
         bannerBattery = (TextView) findViewById(R.id.bannerBattery);
         txtAutoCheck = (TextView) findViewById(R.id.txtAutoCheck);
-        txtPill = (TextView) findViewById(R.id.txtPill);
+        // txtPill اتشال من الشاشة: الحالة بقت في مكان واحد (عنوان الدرع + النقطة السماوية)
         txtPraise = (TextView) findViewById(R.id.txtPraise);
         txtStatLast = (TextView) findViewById(R.id.txtStatLast);
         txtStatLoc = (TextView) findViewById(R.id.txtStatLoc);
@@ -382,16 +382,7 @@ public class MainActivity extends Activity {
             setDashNumber(R.id.txtDashAttempts, attempts);
             setDashNumber(R.id.txtDashPhotos, photos);
             setDashNumber(R.id.txtDashVideos, videos);
-            TextView level = (TextView) findViewById(R.id.txtDashLevel);
-            String lvl = securityLevel();
-            if (level != null) level.setText(lvl);
-            ImageView lvlIcon = (ImageView) findViewById(R.id.imgDashLevel);
-            if (lvlIcon != null) {
-                int res = "قوي".equals(lvl) ? R.drawable.ic_v_check
-                        : ("جيد".equals(lvl) ? R.drawable.ic_v_shield
-                        : ("ناقص".equals(lvl) ? R.drawable.ic_v_warning : R.drawable.ic_v_stop));
-                lvlIcon.setImageResource(res);
-            }
+            // مستوى الأمان بقى في كارت الحالة نفسه، مش كارت خامس مكرر
         } catch (Throwable t) { }
     }
 
@@ -515,7 +506,7 @@ public class MainActivity extends Activity {
                 if (last == null) txtStatLast.setText("لا يوجد");
                 else {
                     long mins = Math.max(0, (System.currentTimeMillis() - last.ts) / 60000L);
-                    txtStatLast.setText(mins < 1 ? "الآن" : ("منذ " + (mins < 60 ? (mins + " دقيقة") : ((mins / 60) + " ساعة"))));
+                    txtStatLast.setText(mins < 1 ? "الآن" : ("منذ " + Util.duration((int) Math.max(1L, mins))));
                 }
             }
             if (txtStatLoc != null) {
@@ -524,6 +515,9 @@ public class MainActivity extends Activity {
                 else txtStatLoc.setText(Util.ago(lts));
             }
         }
+        // الحالة بقت في مكان واحد: عنوان الدرع + النقطة السماوية الحيّة
+        View liveDot = findViewById(R.id.dotLive);
+        if (liveDot != null) liveDot.setVisibility(running ? View.VISIBLE : View.GONE);
         if (txtPill != null) {
             txtPill.setText(running ? "● نشِطة" : "● متوقفة");
             txtPill.setTextColor(Color.parseColor(running ? "#4ED07A" : "#9A97A6"));
@@ -536,18 +530,18 @@ public class MainActivity extends Activity {
                 bLog.setBackgroundResource(R.drawable.btn_primary);
                 bLog.setTextColor(Color.parseColor("#0B0B0E"));
                 bToggle.setBackgroundResource(R.drawable.btn_dark);
-                bToggle.setTextColor(Color.parseColor("#D4AF37"));
+                bToggle.setTextColor(Color.parseColor("#F5EFE6"));
             } else {
                 bToggle.setBackgroundResource(R.drawable.btn_primary);
                 bToggle.setTextColor(Color.parseColor("#0B0B0E"));
                 bLog.setBackgroundResource(R.drawable.btn_dark);
-                bLog.setTextColor(Color.parseColor("#D4AF37"));
+                bLog.setTextColor(Color.parseColor("#F5EFE6"));
             }
         }
 
         if (running) {
             txtStatus.setText("الحماية شغالة");
-            txtStatus.setTextColor(Color.parseColor("#4ED07A"));
+            txtStatus.setTextColor(Color.parseColor("#35D6E8"));
             txtStatusSub.setText(uptimeLine(prefs, mail, AttemptStore.lastSentAt(this)));
             btnToggle.setText("إيقاف الحماية");
         } else if (needsStart) {

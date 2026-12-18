@@ -110,7 +110,7 @@
             android:background="@drawable/btn_dark"
             android:stateListAnimator="@null"
             android:text="ابعت المعلّق الآن"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_primary"
             android:textSize="13sp"
             android:visibility="gone" />
 
@@ -146,7 +146,7 @@
                 android:background="@drawable/btn_outline"
                 android:stateListAnimator="@null"
                 android:text="تصدير التقرير بي دي إف"
-                android:textColor="@color/gold"
+                android:textColor="@color/text_primary"
                 android:textSize="13sp" />
         </LinearLayout>
 

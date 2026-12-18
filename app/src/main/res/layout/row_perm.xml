@@ -50,6 +50,6 @@
         android:minWidth="80dp"
         android:stateListAnimator="@null"
         android:text="منح"
-        android:textColor="@color/gold"
+        android:textColor="@color/text_primary"
         android:textSize="12sp" />
 </LinearLayout>

@@ -58,7 +58,7 @@ public class Batch37Test {
         Activity act = Robolectric.buildActivity(DiagnosticActivity.class).setup().get();
         String d = detailFor(act, "الإرسال المعلّق");
         assertNotNull("الصف موجود", d);
-        assertTrue("بيقول فيه واحد مستني: " + d, d.contains("1"));
+        assertTrue("بيقول فيه واحد مستني بالعربي: " + d, d.contains("١"));
 
         AttemptStore.clear(c);
     }

@@ -41,12 +41,9 @@ public class Batch71Test {
         assertEquals("٣", String.valueOf(((TextView) act.findViewById(R.id.txtDashAttempts)).getText()));
         assertEquals("٢", String.valueOf(((TextView) act.findViewById(R.id.txtDashPhotos)).getText()));
         assertEquals("١", String.valueOf(((TextView) act.findViewById(R.id.txtDashVideos)).getText()));
-        String level = String.valueOf(((TextView) act.findViewById(R.id.txtDashLevel)).getText());
-        System.out.println("DASH-DUMP attempts=" + ((TextView) act.findViewById(R.id.txtDashAttempts)).getText()
-                + " | photos=" + ((TextView) act.findViewById(R.id.txtDashPhotos)).getText()
-                + " | videos=" + ((TextView) act.findViewById(R.id.txtDashVideos)).getText()
-                + " | level=" + level);
-        assertTrue("مستوى الأمان لازم يبان: " + level, level.length() > 0);
+        // كارت «مستوى الأمان» اتشال (كان مكرر مع عنوان الدرع)، فالحالة بتتقرأ من العنوان
+        String level = String.valueOf(((TextView) act.findViewById(R.id.txtStatus)).getText());
+        assertTrue("حالة الحماية لازم تبان: " + level, level.length() > 0);
         assertFalse("مفيش أرقام إنجليزية: " + level, level.matches(".*[0-9].*"));
         AttemptStore.clear(RuntimeEnvironment.getApplication());
         p.setEnabled(false);

@@ -109,7 +109,8 @@ public class SecurityTest {
         a.lon = 31.38;
         String body = SmsFallback.body(ctx(), a);
         assertTrue(body.contains("maps.google.com"));
-        assertTrue(body.contains("31.0400"));
+        // الإحداثيات بتتكتب بأرقام عربية، والرابط بيفضل لاتيني عشان يفتح
+        assertTrue(body.contains(Util.ar("31.0400")));
     }
 
     @Test

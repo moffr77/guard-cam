@@ -109,7 +109,7 @@
                     android:background="@drawable/btn_outline"
                     android:stateListAnimator="@null"
                     android:text="مشاركة"
-                    android:textColor="@color/gold"
+                    android:textColor="@color/text_primary"
                     android:textSize="13sp" />
 
                 <Button
@@ -204,7 +204,7 @@
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
             android:text="فتح المكان في الخرائط"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_primary"
             android:textSize="13sp" />
 
         <Button
@@ -215,7 +215,7 @@
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
             android:text="شارك الموقع مع شخص موثوق"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_primary"
             android:textSize="13sp"
             android:visibility="gone" />
 
@@ -250,7 +250,7 @@
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
             android:text="إعادة الإرسال"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_primary"
             android:textSize="13sp" />
 
         <Button
@@ -261,7 +261,7 @@
             android:background="@drawable/btn_outline"
             android:stateListAnimator="@null"
             android:text="مشاركة الحدث كنص"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
         <Button
