@@ -4,7 +4,12 @@ plugins {
 
 def endpointFile = rootProject.file('endpoint.txt')
 def endpoint = endpointFile.exists() ? endpointFile.text.trim() : '__ENDPOINT__'
-def ksPass = rootProject.file('keystore/ks.pass').text.trim()
+// كلمة سر مفتاح التوقيع مش في الريبو. نسخة جديدة (clone) من غير المفتاح
+// لازم تقدر تبني نسخة غير موقّعة بدل ما البناء يفشل عند الإعداد.
+def ksPassFile = rootProject.file('keystore/ks.pass')
+def ksFile = rootProject.file('keystore/guardcam.jks')
+def canSign = ksPassFile.exists() && ksFile.exists()
+def ksPass = canSign ? ksPassFile.text.trim() : ''
 // رقم الإصدار مكتوب في ملف VERSION في جذر الريبو — مصدر واحد للبناء ولـbuild.sh
 // وللاختبار اللي بيتأكد إن الملف والناس مش مختلفين. القيمة القديمة احتياطي لو الملف اتمسح.
 def versionFile = rootProject.file('VERSION')
@@ -44,14 +49,16 @@ android {
     }
 
     signingConfigs {
-        release {
-            storeFile rootProject.file('keystore/guardcam.jks')
-            storePassword ksPass
-            keyAlias 'guardcam'
-            keyPassword ksPass
-            enableV1Signing true
-            enableV2Signing true
-            enableV3Signing true
+        if (canSign) {
+            release {
+                storeFile ksFile
+                storePassword ksPass
+                keyAlias 'guardcam'
+                keyPassword ksPass
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
         }
     }
 
@@ -59,7 +66,7 @@ android {
         release {
             minifyEnabled false
             shrinkResources false
-            signingConfig signingConfigs.release
+            if (canSign) signingConfig signingConfigs.release
         }
         debug {
             minifyEnabled false
