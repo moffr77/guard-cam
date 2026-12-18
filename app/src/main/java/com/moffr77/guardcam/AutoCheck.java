@@ -72,11 +72,7 @@ public final class AutoCheck {
                 !p.autoCleanup() ? "مقفول من الإعدادات"
                         : (clnAt > 0L ? ("آخر تنظيف " + Util.ago(clnAt)) : "لسه ما اشتغلش"));
 
-        long updAt = p.updateAt();
-        String updTag = p.updateTag();
-        add(out, "فحص التحديث", updAt > 0L,
-                updAt <= 0L ? "لسه ما اتعملش"
-                        : ((updTag.length() > 0 ? ("آخر إصدار معروف " + updTag) : "مفيش إصدار أحدث") + "، " + Util.ago(updAt)));
+        add(out, "فحص التحديث", true, UpdateCheck.statusLine(p));
 
         long bk = p.lastBackupAt();
         add(out, "النسخة الاحتياطية", bk > 0L, bk > 0L ? ("آخر نسخة " + Util.ago(bk)) : "لسه مفيش نسخة احتياطية");

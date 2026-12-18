@@ -19,8 +19,8 @@ public final class UpdateCheck {
     public static final String API = "https://api.github.com/repos/moffr77/guard-cam/releases/latest";
     /** اللينك اللي مسموح نفتحه — من نفس مستودع التطبيق بس. */
     public static final String ALLOWED_PREFIX = "https://github.com/moffr77/guard-cam/";
-    public static final long EVERY_MS = 6L * 60L * 60L * 1000L;
-    /** لو الفحص فشل (نت أو سيرفر)، بنحاول تاني بعد نص ساعة مش بعد ٦ ساعات. */
+    public static final long EVERY_MS = 60L * 60L * 1000L;
+    /** لو الفحص فشل (نت أو سيرفر)، بنحاول تاني بعد نص ساعة مش بعد ساعة. */
     public static final long RETRY_AFTER_FAIL_MS = 30L * 60L * 1000L;
 
     private UpdateCheck() { }
@@ -68,23 +68,48 @@ public final class UpdateCheck {
 
     /** فحص فوري بطلب من المستخدم (بيتخطى فاصل الـ٦ ساعات). */
     public static void forceCheckAsync(final Context c) {
-        try { new Prefs(c).setUpdateAt(0L); } catch (Throwable t) { }
+        try {
+            Prefs p = new Prefs(c);
+            p.setUpdateAt(0L);
+            p.setUpdateTry(0L);
+        } catch (Throwable t) { }
         checkAsync(c);
+    }
+
+    /**
+     * سطر حالة التحديث بالعربي — مصدر واحد للشاشة والتشخيص.
+     * لو المخزّن مش أحدث من المثبّت، بنقول «إنت على أحدث نسخة» بدل ما نعرض
+     * رقم إصدار قديم المستخدم هيفتكره لسه موجود.
+     */
+    public static String statusLine(Prefs p) {
+        long at = p.updateAt();
+        if (at <= 0L) return "لسه ما اتعملش";
+        String tag = p.updateTag();
+        String cur = BuildConfig.VERSION_NAME;
+        if (tag.length() > 0 && isNewer(tag, cur)) {
+            return "فيه نسخة أحدث " + Util.ar(tag) + "، آخر فحص " + Util.ago(at);
+        }
+        return "إنت على أحدث نسخة (" + Util.ar(cur) + ")، آخر فحص " + Util.ago(at);
     }
 
     /** فحص في الخلفية. مش بيوقّف الشاشة، وأي خطأ بيتجاهل بهدوء. */
     public static void checkAsync(final Context c) {
         final Prefs p = new Prefs(c);
         long last = p.updateAt();
-        if (last > 0L && System.currentTimeMillis() - last < EVERY_MS) return;
+        long failAt = p.updateTry();
+        long now = System.currentTimeMillis();
+        long gap = failAt > 0L ? RETRY_AFTER_FAIL_MS : EVERY_MS;
+        long since = failAt > 0L ? (now - failAt) : (last > 0L ? (now - last) : Long.MAX_VALUE);
+        if (since < gap) return;
         if (!Net.online(c)) return;
         new Thread(new Runnable() {
             public void run() {
                 HttpURLConnection conn = null;
                 try {
                     Prefs q = new Prefs(c);
-                    // بنسجّل وقت المحاولة، ولو فشلت بنخلي المحاولة الجاية بعد نص ساعة
-                    q.setUpdateAt(System.currentTimeMillis() - EVERY_MS + RETRY_AFTER_FAIL_MS);
+                    // بنسجّل وقت المحاولة على حدة. لو فشلت، updateAt القديم بيفضل
+                    // زي ما هو (بمعلومته الحقيقية) والمحاولة الجاية بعد نص ساعة.
+                    q.setUpdateTry(System.currentTimeMillis());
                     URL url = new URL(API);
                     conn = (HttpURLConnection) url.openConnection();
                     conn.setConnectTimeout(8000);
@@ -102,6 +127,7 @@ public final class UpdateCheck {
                     if (tag.length() == 0) return;
                     q.setUpdate(tag, page == null ? "" : page);
                     q.setUpdateAt(System.currentTimeMillis());
+                    q.setUpdateTry(0L);
                 } catch (Throwable t) {
                     // مفيش نت أو السيرفر مش متاح — بنحاول تاني بعد ٦ ساعات
                 } finally {

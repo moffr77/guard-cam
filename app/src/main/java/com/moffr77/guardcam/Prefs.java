@@ -86,6 +86,9 @@ public class Prefs {
     public String updateUrl() { return sp.getString("updateUrl", ""); }
     public long updateAt() { return sp.getLong("updateAt", 0L); }
     public void setUpdateAt(long v) { sp.edit().putLong("updateAt", v).apply(); }
+    /** وقت آخر محاولة فحص فاشلة (صفر يعني آخر محاولة نجحت). */
+    public long updateTry() { return sp.getLong("updateTry", 0L); }
+    public void setUpdateTry(long v) { sp.edit().putLong("updateTry", v).apply(); }
     public void setUpdate(String tag, String url) {
         sp.edit().putString("updateTag", tag == null ? "" : tag)
                 .putString("updateUrl", url == null ? "" : url).apply();

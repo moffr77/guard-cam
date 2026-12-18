@@ -413,10 +413,7 @@ public class DiagnosticActivity extends Activity {
             ver.detail.setText(versionInfo());
             if (rows.size() > tailStart + 4) {
                 Prefs pp = new Prefs(this);
-                long ua = pp.updateAt();
-                String ut = pp.updateTag();
-                rows.get(tailStart + 4).detail.setText(ua <= 0L ? "لسه ما اتعملش"
-                        : ((ut.length() == 0 ? "مفيش إصدار أحدث معروف" : ("آخر إصدار معروف " + ut)) + "، " + Util.ago(ua)));
+                rows.get(tailStart + 4).detail.setText(UpdateCheck.statusLine(pp));
             }
             int qc = Queue.pendingCount(this);
             if (queueRow != null) {
