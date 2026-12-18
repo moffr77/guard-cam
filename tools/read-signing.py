@@ -17,10 +17,11 @@ try:
     ks = base64.b64decode(d['keystore_b64'])
 except Exception:
     sys.exit(1)
-os.makedirs('build', exist_ok=True)
-with open('build/ks.jks', 'wb') as f:
+out = os.path.dirname(src) or '.'
+os.makedirs(out, exist_ok=True)
+with open(os.path.join(out, 'ks.jks'), 'wb') as f:
     f.write(ks)
-for name, key in (('build/kspass', 'store_pass'), ('build/keypass', 'key_pass'), ('build/alias', 'key_alias')):
-    with open(name, 'w') as f:
+for name, key in (('kspass', 'store_pass'), ('keypass', 'key_pass'), ('alias', 'key_alias')):
+    with open(os.path.join(out, name), 'w') as f:
         f.write(d[key])
 print('signing key unpacked from the JSON bundle')
