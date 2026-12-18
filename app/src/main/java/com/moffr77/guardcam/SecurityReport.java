@@ -98,7 +98,7 @@ public final class SecurityReport {
         sb.append("اتبعتت: ").append(Util.count(sent))
           .append("، لسه: ").append(Util.count(waiting))
           .append("، فشلت: ").append(Util.count(failed)).append('\n');
-        if (other > 0) sb.append("حالة غير معروفة: ").append(Util.count(other)).append('\n');
+        if (other > 0) sb.append("حالة مش معروفة: ").append(Util.count(other)).append('\n');
         if (failed > 0) {
             sb.append("تحذير: ")
               .append(Util.span(failed, "حدث واحد مابعتش", "حدثين مابعتوش", "أحداث مابعتتش", "حدث مابعتش"))

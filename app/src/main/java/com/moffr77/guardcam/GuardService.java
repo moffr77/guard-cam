@@ -975,7 +975,7 @@ public class GuardService extends Service implements SensorEventListener {
             SimpleDateFormat f = new SimpleDateFormat("HH:mm", Util.AR_LOCALE);
             String when = f.format(new Date(a.ts));
             String place = a.address == null || a.address.length() == 0
-                    ? (a.hasLoc ? String.format(Locale.US, "%.5f, %.5f", a.lat, a.lon) : "مكان غير معروف")
+                    ? (a.hasLoc ? String.format(Locale.US, "%.5f, %.5f", a.lat, a.lon) : "مكان مش معروف")
                     : a.address;
             if (a.hasLoc && a.locSource != null && a.locSource.length() > 0) place = place + "، " + a.locSource;
             if (a.locMissing) place = place + " • الموقع مش متاح (مفيش GPS ولا شبكة)";

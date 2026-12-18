@@ -136,6 +136,6 @@ public final class Queue {
             try { AttemptStore.update(c, a); } catch (Throwable t) { }
         }
         if (sent == 0 && failed == 0) return "";
-        return "اتبعت " + Util.ar(sent) + (failed > 0 ? "، وفشل " + Util.ar(failed) : "");
+        return "اتبعت " + Util.ar(sent) + (failed > 0 ? "، وماوصلتش " + Util.ar(failed) : "");
     }
 }

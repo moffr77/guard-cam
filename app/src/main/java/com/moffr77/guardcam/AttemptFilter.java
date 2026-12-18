@@ -58,7 +58,7 @@ public final class AttemptFilter {
         if ("sms".equals(status)) return "اتبعت برسالة نصية";
         if ("failed".equals(status)) return "في الانتظار (هيعيد المحاولة)";
         if ("pending".equals(status)) return "لسه مااتبعتش";
-        return "غير معروفة";
+        return "مش معروفة";
     }
 
     public static String dateText(long ts) {

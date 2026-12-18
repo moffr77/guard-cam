@@ -66,7 +66,7 @@ public class MapActivity extends Activity {
             open.setAlpha(0.45f);
         } else {
             coords.setText(Util.ar(String.format(Locale.US, "%.5f, %.5f", lastLat, lastLon)));
-            place.setText(lastAddr.length() > 0 ? lastAddr : "مكان غير معروف");
+            place.setText(lastAddr.length() > 0 ? lastAddr : "مكان مش معروف");
             String when = new SimpleDateFormat("dd/MM HH:mm", Util.AR_LOCALE).format(new Date(newest));
             meta.setText("عدد النقاط: " + Util.ar(pts.size()) + " • آخر قراءة: " + when);
         }

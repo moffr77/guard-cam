@@ -85,7 +85,7 @@ public class DetailActivity extends Activity {
             String note = attempt.note == null || attempt.note.length() == 0 ? "" : attempt.note + "\n";
             place.setText(note + attempt.address);
         } else if (attempt.note == null || attempt.note.length() == 0) {
-            place.setText(attempt.hasLoc ? "العنوان التقريبي مش متاح" : "مكان غير معروف");
+            place.setText(attempt.hasLoc ? "العنوان التقريبي مش متاح" : "مكان مش معروف");
         }
 
         if (attempt.hasLoc) {
@@ -103,7 +103,7 @@ public class DetailActivity extends Activity {
         else if ("sent".equals(attempt.status)) state.setText("الحالة: أُرسلت إلى البريد الإلكتروني"
                 + (attempt.error != null && attempt.error.length() > 0 ? "، " + attempt.error : ""));
         else if ("failed".equals(attempt.status)) state.setText("الحالة: " + Queue.statusText(attempt)
-                + "\nآخر خطأ: " + (attempt.error == null || attempt.error.length() == 0 ? "غير معروف" : attempt.error));
+                + "\nآخر خطأ: " + (attempt.error == null || attempt.error.length() == 0 ? "مش معروف" : attempt.error));
         else state.setText("الحالة: " + Queue.statusText(attempt));
         if (attempt.mode >= 0) state.setText(state.getText() + "\nوضع الحماية وقت الحدث: " + ProtectionModes.label(attempt.mode));
 

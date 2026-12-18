@@ -34,7 +34,7 @@ public final class LocationCapture {
             if ("network".equals(source)) return "شبكة (Wi-Fi/أبراج)";
             if ("passive".equals(source)) return "موقع من تطبيق تاني";
             if ("lastKnown".equals(source)) return "آخر موقع معروف";
-            return "غير معروف";
+            return "مش معروف";
         }
     }
 

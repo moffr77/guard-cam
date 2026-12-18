@@ -114,7 +114,7 @@ public final class Health {
 
     /** دليل ماتحفظش على الجهاز. */
     public static boolean saveFailedAlert(Context c, String reason) {
-        String why = reason == null || reason.length() == 0 ? "سبب غير معروف" : reason;
+        String why = reason == null || reason.length() == 0 ? "سبب مش معروف" : reason;
         return alert(c, KIND_SAVE,
                 "دليل ماتحفظش",
                 "محاولة اتسجلت بس الملف ماتحفظش: " + why,

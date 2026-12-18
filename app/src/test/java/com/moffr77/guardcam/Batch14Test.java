@@ -39,7 +39,7 @@ public class Batch14Test {
 
         a.status = "pending";
         assertTrue(AttemptFilter.summary(a).contains("لسه مااتبعتش"));
-        assertEquals("غير معروفة", AttemptFilter.statusLabel("whatever"));
+        assertEquals("مش معروفة", AttemptFilter.statusLabel("whatever"));
     }
 
     @Test

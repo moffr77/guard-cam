@@ -25,16 +25,16 @@ public final class Device {
     public static String wifiName(Context c) {
         try {
             WifiManager wm = (WifiManager) c.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-            if (wm == null) return "غير معروف";
+            if (wm == null) return "مش معروف";
             WifiInfo info = wm.getConnectionInfo();
-            if (info == null) return "غير متصل";
+            if (info == null) return "مش متصل";
             String ssid = info.getSSID();
-            if (ssid == null || ssid.length() == 0) return "غير متصل";
+            if (ssid == null || ssid.length() == 0) return "مش متصل";
             ssid = ssid.replace("\"", "");
-            if ("<unknown ssid>".equals(ssid) || "0x".equals(ssid)) return "غير معروف";
+            if ("<unknown ssid>".equals(ssid) || "0x".equals(ssid)) return "مش معروف";
             return ssid;
         } catch (Throwable t) {
-            return "غير معروف";
+            return "مش معروف";
         }
     }
 

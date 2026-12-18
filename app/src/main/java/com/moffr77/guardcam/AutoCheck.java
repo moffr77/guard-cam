@@ -61,7 +61,7 @@ public final class AutoCheck {
         add(out, "الرسائل النصية (صلاحية)", sms, sms ? "ممنوحة" : "مرفوضة");
         String vnum = SmsFallback.normalizeNumber(p.smsNumber());
         add(out, "رقم الأمان للرسائل", vnum.length() >= 7, vnum.length() >= 7 ? vnum : "غير محفوظ أو غير صحيح");
-        add(out, "مدير الجهاز", admin, admin ? "مفعّل" : "غير مفعّل");
+        add(out, "مدير الجهاز", admin, admin ? "مفعّل" : "مش مفعّل");
         add(out, "إصدار التطبيق", true, Util.ar(BuildConfig.VERSION_NAME) + " (بناء " + Util.ar(BuildConfig.VERSION_CODE) + ")");
         boolean bioHw = Biometrics.available(ctx);
         add(out, "البصمة", bioHw || !p.bioUnlock(),
@@ -87,7 +87,7 @@ public final class AutoCheck {
         boolean svc = GuardService.isAlive(ctx);
         String svcDetail;
         if (svc) svcDetail = "تعمل في الخلفية";
-        else if (!p.enabled()) svcDetail = "مقفلة، الحماية غير مفعّلة";
+        else if (!p.enabled()) svcDetail = "مقفلة، الحماية مش مفعّلة";
         else if (p.paused()) svcDetail = "مقفلة، إيقاف مؤقت";
         else svcDetail = "مقفلة، افتح التطبيق ودوس تشغيل الحماية";
         add(out, "خدمة الحماية", svc, svcDetail);
@@ -98,7 +98,7 @@ public final class AutoCheck {
             PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
             batt = pm != null && pm.isIgnoringBatteryOptimizations(ctx.getPackageName());
         } catch (Throwable t) { }
-        add(out, "استثناء البطارية", batt, batt ? "مفعّل" : "غير مفعّل");
+        add(out, "استثناء البطارية", batt, batt ? "مفعّل" : "مش مفعّل");
 
         boolean online = Net.online(ctx);
         add(out, "الإنترنت", online, online ? Net.describe(ctx) : "مفيش نت");

@@ -492,7 +492,7 @@ public class MainActivity extends Activity {
         }
         if (txtStatBattery != null) {
             int bat = Device.batteryPct(this);
-            txtStatBattery.setText(bat >= 0 ? (Util.ar(bat) + "%") : "غير متاح");
+            txtStatBattery.setText(bat >= 0 ? (Util.ar(bat) + "%") : "مش متاح");
         }
         if (txtStatWifi != null) txtStatWifi.setText(Device.wifiName(this));
         if (txtStatLast != null || txtStatLoc != null) {
@@ -503,7 +503,7 @@ public class MainActivity extends Activity {
                 if (last == null || a2.ts > last.ts) last = a2;
             }
             if (txtStatLast != null) {
-                if (last == null) txtStatLast.setText("لسه مفيش محاولة");
+                if (last == null) txtStatLast.setText("لسه مفيش");
                 else {
                     long mins = Math.max(0, (System.currentTimeMillis() - last.ts) / 60000L);
                     txtStatLast.setText(mins < 1 ? "الآن" : ("منذ " + Util.duration((int) Math.max(1L, mins))));
@@ -511,7 +511,7 @@ public class MainActivity extends Activity {
             }
             if (txtStatLoc != null) {
                 long lts = prefs.lastLocTs();
-                if (lts <= 0) txtStatLoc.setText("غير متاح");
+                if (lts <= 0) txtStatLoc.setText("مش متاح");
                 else txtStatLoc.setText(Util.ago(lts));
             }
         }
@@ -1037,7 +1037,7 @@ public class MainActivity extends Activity {
             time.setText(typeLabel(a.type) + "، " + fmt.format(new Date(a.ts)));
             if (a.address != null && a.address.length() > 0) place.setText(a.address);
             else if (a.hasLoc) place.setText(String.format(Locale.US, "%.5f, %.5f", a.lat, a.lon));
-            else place.setText(a.note != null && a.note.length() > 0 ? a.note : "مكان غير معروف");
+            else place.setText(a.note != null && a.note.length() > 0 ? a.note : "مكان مش معروف");
 
             if ("sent".equals(a.status)) {
                 status.setText("أُرسلت إلى البريد");

@@ -40,7 +40,7 @@ public final class Net {
                 Network n = cm.getActiveNetwork();
                 if (n == null) return "لا توجد شبكة";
                 NetworkCapabilities caps = cm.getNetworkCapabilities(n);
-                if (caps == null) return "شبكة غير معروفة";
+                if (caps == null) return "شبكة مش معروفة";
                 if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return "Wi-Fi";
                 if (caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return "بيانات الجوال";
                 if (caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) return "إيثرنت";
