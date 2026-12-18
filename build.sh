@@ -30,9 +30,16 @@ fi
 
 echo "== resources"
 "$BT/aapt2" compile --dir app/src/main/res -o "$OUT/res/resources.zip"
+# The manifest is written for gradle, which injects the package from the build
+# file; aapt2 called directly needs it in the manifest itself.
+APPID="$(sed -n "s/.*applicationId *['\"]\([^'\"]*\)['\"].*/\1/p" app/build.gradle | head -1)"
+APPID="${APPID:-com.moffr77.guardcam}"
+mkdir -p "$OUT/manifest"
+sed "0,/<manifest/s//<manifest package=\"$APPID\"/" app/src/main/AndroidManifest.xml > "$OUT/manifest/AndroidManifest.xml"
+grep -q "package=\"$APPID\"" "$OUT/manifest/AndroidManifest.xml" || { echo "could not put the package into the manifest" >&2; exit 1; }
 "$BT/aapt2" link -o "$OUT/base.apk" \
   -I "$PLATFORM" \
-  --manifest app/src/main/AndroidManifest.xml \
+  --manifest "$OUT/manifest/AndroidManifest.xml" \
   -R "$OUT/res/resources.zip" \
   --java "$OUT/gen" \
   --min-sdk-version $MIN_SDK --target-sdk-version $TARGET_SDK \
